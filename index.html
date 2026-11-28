@@ -4582,12 +4582,18 @@
       } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
+      // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
+      // 実測（2026-11・94R）: 341点・的中20・回収201.6%・最大抜き81.1%（従来の全流しは580点・的中23・132.9%・最大抜き62.1%。
+      // 切ったのは3着=αでない無印の層: 236点・的中3・回収35.4%・最大抜き12.6%）。ペア側（厳選ペア）は的中の核のため不変。
       try {
         if (res.isGirlsRace) {
           const selPairsG = (selectExacta || []).map(t => [Number(t[0]), Number(t[1])]);
           const markByCarG = {};
           (res.entries || []).forEach(e => { markByCarG[Number(e.car)] = e.mark; });
           const allCarsG = (res.entries || []).map(e => Number(e.car));
+          const groupsG3 = res.lineSummaryList || [];
+          const alphaG3 = new Set();
+          groupsG3.forEach((g, gi) => { if (gi >= groupsG3.length - 1) return; (g.members || []).forEach(m => { const c = Number(m.car); if (markByCarG[c] === 'T' && c <= 5) alphaG3.add(c); }); });
           exacta.length = 0;
           selPairsG.forEach(p => exacta.push(p));
           selected.length = 0;
@@ -4595,7 +4601,7 @@
           selPairsG.forEach(([a, b]) => {
             allCarsG.forEach(x => {
               if (x === a || x === b) return;
-              if (markByCarG[x] === '✕') return;
+              if (!(['◎', '◯', '△'].includes(markByCarG[x]) || alphaG3.has(x))) return;
               const t = [a, b, x], k = t.join('-');
               if (!haveG.has(k)) { haveG.add(k); selected.push(t); }
             });
@@ -5508,8 +5514,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.88-20261128';
-    const APP_RELEASE_LABEL = '更新版 v3.166';
+    const APP_RELEASE_VERSION = '3.89-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.167';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
