@@ -4580,12 +4580,13 @@
           }
         }
       } catch (e) {}
-      // T0の補い（v3.170、帯67・T0のみ）: 本線3連単に含まれる1-2着ペアを本線2車単にも入れる。
-      // 実測（25,477R・帯67 T0）: 本線3連単が外れた8,073Rの補い率は19.5%と全タイプ最低で、無払戻5,664Rのうち
-      // 1,090Rは「実際のペアが3連単の中にあったのに2車単に無かった」ケース。この追加で補い率 19.5%→24.1%。
+      // T0・T3の補い（v3.170でT0、v3.171でT3、帯67のみ）: 本線3連単に含まれる1-2着ペアを本線2車単にも入れる。
+      // 実測（25,477R・帯67）: 本線3連単の外れのうち「1-2着ペアは合っていたのに3着で外れた」のは全体の28%
+      // （T0 35%・T3 31%）。T0は補い率 19.5%→24.1%。T3は新規に補う209R・補い率 27.2%→28.4%。
+      // 超堅は追加すると補い率が下がる（76.7%→74.8%）ため対象外。T1は同ケースが0件のため対象外。
       // 3連単には触れない。狙いは的中率ではなく、3連単が外れたときの払戻での補い。
       try {
-        if (!res.isGirlsRace && tierOfRace === 0 && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+        if (!res.isGirlsRace && (tierOfRace === 0 || tierOfRace === 3) && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
           const haveB = new Set(exacta.map(t => t.map(Number).join('-')));
           (selected || []).forEach(t => {
             const a = Number(t[0]), b = Number(t[1]);
@@ -5568,8 +5569,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.92-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.170';
+    const APP_RELEASE_VERSION = '3.93-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.171';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
