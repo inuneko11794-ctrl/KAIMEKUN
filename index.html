@@ -4616,6 +4616,25 @@
             const addPairG4 = (a, b) => { if (a === undefined || b === undefined || a === b) return; const k = a + '-' + b; if (!haveE4.has(k)) { haveE4.add(k); exacta.push([a, b]); } };
             if (honG4 !== undefined) { addPairG4(honG4, sanG4); addPairG4(honG4, maruG4); }
           } catch (e) {}
+          // v3.169: 補いの層として ▲頭・✖頭の全ペアを本線2車単に追加（▲✖は仮想変換で△✕が変換した無印）。
+          // 実測（2026-11・94R）: ▲頭 377点・的中2・回収130.2% / ✖頭 364点・的中2・回収117.7%。的中は薄いが、
+          // その4件は全て現行ブック（2車単+3連単）が両方外れたレースに出た＝本線が死んだレースだけを拾う補完。
+          // ブック全体では 598点・157.8%・最大抜き80.7% → 1,339点・139.2%・最大抜き104.7%（1発依存が下がる）。
+          try {
+            const queueG5 = groupsG3.flatMap(g => (g.members || []).map(m => Number(m.car)));
+            const CONVG5 = { '◎': '⑳', '◯': '●', '△': '▲', '✕': '✖' };
+            const convG5 = {};
+            queueG5.forEach(c => { convG5[c] = markByCarG[c] === 'T' ? '無' : markByCarG[c]; });
+            const claimedG5 = new Set();
+            queueG5.forEach((car, idx) => { const base = convG5[car]; if (!CONVG5[base]) return;
+              const L = queueG5[idx - 1], R = queueG5[idx + 1];
+              if (L !== undefined && convG5[L] === '無' && !claimedG5.has(L)) { convG5[L] = CONVG5[base]; claimedG5.add(L); }
+              else if (R !== undefined && convG5[R] === '無' && !claimedG5.has(R)) { convG5[R] = CONVG5[base]; claimedG5.add(R); } });
+            const haveE5 = new Set(exacta.map(t => t.map(Number).join('-')));
+            queueG5.forEach(h => { if (!['▲', '✖'].includes(convG5[h])) return;
+              queueG5.forEach(x => { if (x === h) return; const k = h + '-' + x;
+                if (!haveE5.has(k)) { haveE5.add(k); exacta.push([h, x]); } }); });
+          } catch (e) {}
           selected.length = 0;
           const haveG = new Set();
           selPairsG.forEach(([a, b]) => {
@@ -5534,8 +5553,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.90-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.168';
+    const APP_RELEASE_VERSION = '3.91-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.169';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
