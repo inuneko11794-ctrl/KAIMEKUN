@@ -4596,6 +4596,26 @@
           groupsG3.forEach((g, gi) => { if (gi >= groupsG3.length - 1) return; (g.members || []).forEach(m => { const c = Number(m.car); if (markByCarG[c] === 'T' && c <= 5) alphaG3.add(c); }); });
           exacta.length = 0;
           selPairsG.forEach(p => exacta.push(p));
+          // v3.168: ガールズ本線2車単に ◎→△（厳選セル漏れ分）と ◎→● を追加。●は並び全体を1ラインとみた仮想変換で
+          // ◯が変換した無印（左隣優先）。実測（2026-11・94R）: ◎→△ 55点・的中11・回収105.6% / ◎→● 51点・的中5・回収103.9%。
+          // 合体後の本線2車単は257点・的中43・約99.7%（従来151点・27・96.1%）。3連単のペアには広げない（2車単のみの追加）。
+          try {
+            const queueG4 = groupsG3.flatMap(g => (g.members || []).map(m => Number(m.car)));
+            const CONVG4 = { '◎': '⑳', '◯': '●', '△': '▲', '✕': '✖' };
+            const convG4 = {};
+            queueG4.forEach(c => { convG4[c] = markByCarG[c] === 'T' ? '無' : markByCarG[c]; });
+            const claimedG4 = new Set();
+            queueG4.forEach((car, idx) => { const base = convG4[car]; if (!CONVG4[base]) return;
+              const L = queueG4[idx - 1], R = queueG4[idx + 1];
+              if (L !== undefined && convG4[L] === '無' && !claimedG4.has(L)) { convG4[L] = CONVG4[base]; claimedG4.add(L); }
+              else if (R !== undefined && convG4[R] === '無' && !claimedG4.has(R)) { convG4[R] = CONVG4[base]; claimedG4.add(R); } });
+            const honG4 = allCarsG.find(c => markByCarG[c] === '◎');
+            const sanG4 = allCarsG.find(c => markByCarG[c] === '△');
+            const maruG4 = queueG4.find(c => convG4[c] === '●');
+            const haveE4 = new Set(exacta.map(t => t.map(Number).join('-')));
+            const addPairG4 = (a, b) => { if (a === undefined || b === undefined || a === b) return; const k = a + '-' + b; if (!haveE4.has(k)) { haveE4.add(k); exacta.push([a, b]); } };
+            if (honG4 !== undefined) { addPairG4(honG4, sanG4); addPairG4(honG4, maruG4); }
+          } catch (e) {}
           selected.length = 0;
           const haveG = new Set();
           selPairsG.forEach(([a, b]) => {
@@ -5514,8 +5534,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.89-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.167';
+    const APP_RELEASE_VERSION = '3.90-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.168';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
