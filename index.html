@@ -4580,6 +4580,21 @@
           }
         }
       } catch (e) {}
+      // T0の補い（v3.170、帯67・T0のみ）: 本線3連単に含まれる1-2着ペアを本線2車単にも入れる。
+      // 実測（25,477R・帯67 T0）: 本線3連単が外れた8,073Rの補い率は19.5%と全タイプ最低で、無払戻5,664Rのうち
+      // 1,090Rは「実際のペアが3連単の中にあったのに2車単に無かった」ケース。この追加で補い率 19.5%→24.1%。
+      // 3連単には触れない。狙いは的中率ではなく、3連単が外れたときの払戻での補い。
+      try {
+        if (!res.isGirlsRace && tierOfRace === 0 && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const haveB = new Set(exacta.map(t => t.map(Number).join('-')));
+          (selected || []).forEach(t => {
+            const a = Number(t[0]), b = Number(t[1]);
+            if (a === b) return;
+            const k = a + '-' + b;
+            if (!haveB.has(k)) { haveB.add(k); exacta.push([a, b]); }
+          });
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -5553,8 +5568,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.91-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.169';
+    const APP_RELEASE_VERSION = '3.92-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.170';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
