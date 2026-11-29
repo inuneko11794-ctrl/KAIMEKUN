@@ -949,6 +949,24 @@
           <p class="text-xs text-slate-500">原子は選手、結合は隣り合い、鎖はライン。DNAが中身の性質なら、こちらは形そのものの安定さ。</p>
         </div>
 
+        <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-fuchsia-200">🎨 薬用石鹸 個展 // SOLO EXHIBITION</div>
+            <span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <div class="text-[10px] text-slate-400 pb-1">第一室 ― 並びの絵</div>
+              <div id="paintFormation" class="rounded-lg overflow-hidden border border-slate-800 bg-black"><div class="text-xs text-slate-500 p-3">出走表を読み込むと展示します</div></div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 pb-1">第二室 ― 結果の絵</div>
+              <div id="paintResult" class="rounded-lg overflow-hidden border border-slate-800 bg-black"><div class="text-xs text-slate-500 p-3">結果が出ると展示します</div></div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">配置は並び、色は印、光の大きさは印の実績。結果の絵では、着順がそのまま構図になる。</p>
+        </div>
+
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-amber-200">車番差分比率 // LINE GAP RATIO</div>
@@ -2766,6 +2784,82 @@
       if (meta) meta.textContent = '分析完了';
     }
 
+    // 薬用石鹸 個展（表示専用・v3.179）: レースを絵画として展示する。第一室＝並びの絵（配置は並び、色は印、光は印の実績点）、
+    // 第二室＝結果の絵（着順が構図：表彰台の3車が大きく光り、着外は小さく沈む）。予測・買い目・学習には一切触れない。
+    const PAINT_COLORS = { '◎': '#FFD34D', '◯': '#9FD8FF', '△': '#FF9A3D', '✕': '#3DDBB9', '⑳': '#C39BFF', '●': '#8FB8FF', '▲': '#FFB03D', '✖': '#E07AD7', '☆': '#FFB3C8', '★': '#FFE27A', 'T': '#B8C4CE', '星': '#FFD3A0', '☽': '#A0C8E8', '☾': '#A0C8E8' };
+    function paintCanvas(w, h) {
+      const cv = document.createElement('canvas');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = w * dpr; cv.height = h * dpr;
+      cv.style.width = '100%'; cv.style.height = 'auto'; cv.style.display = 'block';
+      const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+      const g = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.75);
+      g.addColorStop(0, '#11142e'); g.addColorStop(1, '#05060f');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      return [cv, ctx];
+    }
+    function paintOrb(ctx, x, y, mark, pts, opt) {
+      const o = opt || {};
+      const col = PAINT_COLORS[mark] || '#64748B';
+      const r = (o.r != null ? o.r : 9 + pts * 7.5) * (o.scale || 1);
+      const dim = o.dim ? 0.35 : 1;
+      const gr = ctx.createRadialGradient(x, y, 0, x, y, r * 2.1);
+      gr.addColorStop(0, col); gr.addColorStop(0.35, col + 'AA'); gr.addColorStop(1, 'transparent');
+      ctx.save(); ctx.globalAlpha = 0.55 * dim;
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = dim;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r * 0.58, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(x, y, r * 0.34, 0, 7); ctx.fill();
+      if (o.halo) { ctx.strokeStyle = 'rgba(255,240,200,0.9)'; ctx.lineWidth = 1.6;
+        for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, r + 5 + k * 5, 0, 7); ctx.stroke(); } }
+      ctx.fillStyle = 'rgba(5,6,15,0.85)'; ctx.font = 'bold ' + Math.max(9, r * 0.5) + 'px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(o.car || ''), x, y + 0.5);
+      ctx.restore();
+      return r;
+    }
+    function renderPaintings(res, race) {
+      const fBox = document.getElementById('paintFormation');
+      const rBox = document.getElementById('paintResult');
+      const meta = document.getElementById('paintMeta');
+      if (!fBox || !rBox || !res) return;
+      const ptsOf = m => (typeof EMPIRICAL_MARK_POINTS !== 'undefined' && EMPIRICAL_MARK_POINTS[m] != null) ? EMPIRICAL_MARK_POINTS[m] : 0.5;
+      const groups = (res.lineSummaryList || []).map(g => (g.members || []).map(m => ({ car: Number(m.car), mark: m.convertedMark })));
+      // 第一室：並びの絵
+      {
+        const [cv, ctx] = paintCanvas(640, 400);
+        const rows = groups.filter(g => g.length >= 2);
+        const solos = groups.filter(g => g.length === 1).map(g => g[0]);
+        const totalRows = rows.length + (solos.length ? 1 : 0);
+        rows.forEach((g, ri) => {
+          const y = totalRows <= 1 ? 200 : 78 + ri * ((400 - 130) / Math.max(1, totalRows - 1)) * (solos.length ? 0.82 : 1);
+          const pts = g.map((m, i) => ({ x: g.length === 1 ? 320 : 84 + i * (472 / (g.length - 1)), y: y + 20 * Math.sin(i * 1.1 + ri), m }));
+          ctx.save(); ctx.strokeStyle = 'rgba(120,135,220,0.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore();
+          pts.forEach(p => paintOrb(ctx, p.x, p.y, p.m.mark, ptsOf(p.m.mark), { car: p.m.car }));
+        });
+        if (solos.length) {
+          const y = 400 - 52;
+          solos.forEach((m, i) => paintOrb(ctx, 110 + i * 86, y, m.mark, ptsOf(m.mark), { car: m.car, scale: 0.8 }));
+        }
+        fBox.innerHTML = ''; fBox.appendChild(cv);
+      }
+      // 第二室：結果の絵
+      const fin = String((race && race.resultOrder) || '').match(/[1-9]/g) ? String(race.resultOrder).match(/[1-9]/g).map(Number).slice(0, 3) : [];
+      if (fin.length === 3) {
+        const [cv, ctx] = paintCanvas(640, 400);
+        const byCar = {}; (res.entries || []).forEach(e => { byCar[Number(e.car)] = e.mark; });
+        const spots = [{ x: 320, y: 148, s: 1.5 }, { x: 168, y: 218, s: 1.15 }, { x: 472, y: 218, s: 1.15 }];
+        fin.forEach((car, i) => paintOrb(ctx, spots[i].x, spots[i].y, byCar[car], ptsOf(byCar[car]), { car, halo: true, scale: spots[i].s }));
+        const rest = (res.entries || []).filter(e => !fin.includes(Number(e.car)));
+        rest.forEach((e, i) => paintOrb(ctx, 92 + i * (456 / Math.max(1, rest.length - 1 || 1)), 348, e.mark, ptsOf(e.mark), { car: Number(e.car), scale: 0.62, dim: true }));
+        rBox.innerHTML = ''; rBox.appendChild(cv);
+      } else {
+        rBox.innerHTML = '<div class="text-xs text-slate-500 p-3">まだ白いキャンバス（結果待ち）</div>';
+      }
+      if (meta) meta.textContent = (race && race.id ? String(race.id) : 'レース') + ' を展示中';
+    }
+
     function renderEchoScan(res) {
       const body = document.getElementById('echoScanBody');
       if (!body) return;
@@ -2862,6 +2956,7 @@
       try { renderEchoScan(res); } catch (error) { console.error('[KAIMEKUN] ECHO描画エラー', error); }
       try { renderVitalSigns(res); } catch (error) { console.error('[KAIMEKUN] バイタル描画エラー', error); }
       try { renderStructure(res); } catch (error) { console.error('[KAIMEKUN] 構造式描画エラー', error); }
+      try { renderPaintings(res, race); } catch (error) { console.error('[KAIMEKUN] 個展描画エラー', error); }
 
       document.getElementById('coupAlertBadge').textContent = `下剋上:${res.coupScore} / ちぎれ:${res.abandonScore}`;
       document.getElementById('lineDramaContainer').innerHTML = res.dramaDetails.map(d => {
@@ -5768,8 +5863,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.100-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.178';
+    const APP_RELEASE_VERSION = '3.101-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.179';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
