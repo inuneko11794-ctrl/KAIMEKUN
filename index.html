@@ -4671,6 +4671,35 @@
           if (kept175.length && kept175.length !== selected.length) { selected.length = 0; kept175.forEach(t => selected.push(t)); }
         }
       } catch (e) {}
+      // 二分戦×◯が相手ラインの形は本線3連単をB-5に置き換える（v3.176、帯67のみ）: この形は◎が沈みやすく（CSV沈み率が最も高い顔、
+      // 実データでも25.5%）、現行は21.8点使って的中26.6%・回収68.7%止まりだった。B-5＝各ラインの先頭⇔番手ペア×3着流し
+      // （3着から相手ラインの3番手と自ラインの4番手以降を外す）で 16.3点・的中32.6%・回収68.7%（CSV 2,380R）。
+      // 評価は点数・的中・回収のみ（カレッタ決定で万車捕捉は物差しから外した）。2車単・厳選は対象外。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const groups176 = (res.lineSummaryList || []).map(l => (l.members || []).map(m => ({ car: Number(m.car), mark: m.convertedMark }))).filter(g => g.length);
+          const multi176 = groups176.filter(g => g.length >= 2);
+          const honLine176 = multi176.find(g => g.some(m => m.mark === '◎'));
+          if (multi176.length === 2 && honLine176 && !honLine176.some(m => m.mark === '◯')) {
+            const allCars176 = (res.entries || []).map(e => Number(e.car));
+            const out176 = [], seen176 = new Set();
+            multi176.forEach(g => {
+              const opp = multi176.find(x => x !== g);
+              const oppThird = opp && opp.length >= 3 ? opp[2].car : null;
+              [[g[0], g[1]], [g[1], g[0]]].forEach(([a, b]) => {
+                allCars176.forEach(c => {
+                  if (c === a.car || c === b.car) return;
+                  if (c === oppThird) return;
+                  if (g.findIndex(m => m.car === c) >= 3) return;
+                  const t = [a.car, b.car, c], k = t.join('-');
+                  if (!seen176.has(k)) { seen176.add(k); out176.push(t); }
+                });
+              });
+            });
+            if (out176.length) { selected.length = 0; out176.forEach(t => selected.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -5651,8 +5680,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.97-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.175';
+    const APP_RELEASE_VERSION = '3.98-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.176';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
