@@ -4700,6 +4700,33 @@
           }
         }
       } catch (e) {}
+      // T1×三分戦×◎ライン[◎◯●]型はF1をP2に置き換える（v3.177、帯67のみ）: F1（頭◎△✕×相手◎▲・◎→◯を買わない万車軸設計）は
+      // その他のT1では回収103.6%と効いているが、この型では 20.0点・的中8.9%・回収55.8% と全軸で沈んでいた。
+      // P2＝◎絡み4ペア（◎→◯・◯→◎・◎→△・◎→✕）×3着全流しで 20.0点・的中56.1%・回収85.8%（CSV 531R）。
+      // 評価は点数・的中・回収のみ（万車は物差しから外した）。対象外のT1はF1のまま。2車単・厳選は対象外。
+      try {
+        if (!res.isGirlsRace && tierOfRace === 1 && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const groups177 = (res.lineSummaryList || []).map(l => (l.members || []).map(m => ({ car: Number(m.car), mark: m.convertedMark }))).filter(g => g.length);
+          const multi177 = groups177.filter(g => g.length >= 2);
+          const honLine177 = multi177.find(g => g.some(m => m.mark === '◎'));
+          if (multi177.length === 3 && honLine177 && honLine177.map(m => m.mark).join('') === '◎◯●') {
+            const carByMark177 = {};
+            (res.entries || []).forEach(e => { if (e.mark && !(e.mark in carByMark177)) carByMark177[e.mark] = Number(e.car); });
+            const allCars177 = (res.entries || []).map(e => Number(e.car));
+            const out177 = [], seen177 = new Set();
+            [['◎', '◯'], ['◯', '◎'], ['◎', '△'], ['◎', '✕']].forEach(([hm, pm]) => {
+              const a = carByMark177[hm], b = carByMark177[pm];
+              if (a == null || b == null) return;
+              allCars177.forEach(c => {
+                if (c === a || c === b) return;
+                const t = [a, b, c], k = t.join('-');
+                if (!seen177.has(k)) { seen177.add(k); out177.push(t); }
+              });
+            });
+            if (out177.length) { selected.length = 0; out177.forEach(t => selected.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -5680,8 +5707,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.98-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.176';
+    const APP_RELEASE_VERSION = '3.99-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.177';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
