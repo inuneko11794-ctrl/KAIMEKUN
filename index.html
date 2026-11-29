@@ -5146,6 +5146,28 @@
           if (kept184.length) { selected.length = 0; kept184.forEach(t => selected.push(t)); }
         }
       } catch (e) {}
+      // ●の核（v3.186、帯67のみ）: ●がライン先頭で直後が◯の「惑星直列」では●の勝率が8.0%（通常3.3%の2.4倍）に跳ね上がり、
+      // 勝ち88件の52%は番手の◯が2着だった。現行ブックはその勝ちを3連単で19件しか拾えていなかった（実測25,477R）。
+      // ●→◯×3着全流しを追加: 対象1,103Rで+2.6点/R・新規的中27・新規万車13・追加層回収151%（最大抜き133%）。
+      // 全体では17.90→18.02点/R・回収86.3→86.7%。C+（●→◎も流す捕捉型・層95.8%）は採らず効率型のCで確定（カレッタ決定）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const markByCar186 = {};
+          (res.entries || []).forEach(e => { markByCar186[Number(e.car)] = e.mark; });
+          const allCars186 = (res.entries || []).map(e => Number(e.car));
+          (res.lineSummaryList || []).forEach(g => {
+            const mem = (g.members || []).map(m => Number(m.car));
+            if (mem.length < 2) return;
+            const head186 = mem[0], second186 = mem[1];
+            if (markByCar186[head186] !== '●' || markByCar186[second186] !== '◯') return;
+            allCars186.forEach(th => {
+              if (th === head186 || th === second186) return;
+              const tk = [head186, second186, th];
+              if (!selected.some(t => t[0] === tk[0] && t[1] === tk[1] && t[2] === tk[2])) selected.push(tk);
+            });
+          });
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6127,7 +6149,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.185';
+    const APP_RELEASE_LABEL = '更新版 v3.186';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
