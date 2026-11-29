@@ -952,7 +952,7 @@
         <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-fuchsia-200">🎨 薬用石鹸 個展 // SOLO EXHIBITION</div>
-            <span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span>
+            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
@@ -965,6 +965,18 @@
             </div>
           </div>
           <p class="text-xs text-slate-500">配置は並び、色は印、光の大きさは印の実績。結果の絵では、着順がそのまま構図になる。</p>
+        </div>
+
+        <div id="galleryOverlay" class="fixed inset-0 z-50 hidden overflow-y-auto" style="background:linear-gradient(180deg,#f7f1e1 0%,#f3ead6 55%,#efe3cb 100%);color:#3d3225">
+          <div class="sticky top-0 z-10 px-4 py-3 flex items-center justify-between" style="background:rgba(247,241,225,0.92);backdrop-filter:blur(6px);border-bottom:1px solid #d9c9a3">
+            <div>
+              <div class="text-base font-bold tracking-wide">🎨 薬用石鹸 個展場</div>
+              <div class="text-[11px]" style="color:#8a7a5c">レースを絵画として展示する部屋。研究室の暗さとは別の、昼の光の場所。</div>
+            </div>
+            <button type="button" onclick="closeGallery()" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#3d3225;color:#f7f1e1">研究室へ戻る</button>
+          </div>
+          <div id="galleryWall" class="px-4 py-5 space-y-8 max-w-3xl mx-auto"></div>
+          <div class="text-center text-[11px] pb-8" style="color:#8a7a5c">― 展示は保存済みレースの新しい順（最大24点）―</div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -2787,14 +2799,15 @@
     // 薬用石鹸 個展（表示専用・v3.179）: レースを絵画として展示する。第一室＝並びの絵（配置は並び、色は印、光は印の実績点）、
     // 第二室＝結果の絵（着順が構図：表彰台の3車が大きく光り、着外は小さく沈む）。予測・買い目・学習には一切触れない。
     const PAINT_COLORS = { '◎': '#FFD34D', '◯': '#9FD8FF', '△': '#FF9A3D', '✕': '#3DDBB9', '⑳': '#C39BFF', '●': '#8FB8FF', '▲': '#FFB03D', '✖': '#E07AD7', '☆': '#FFB3C8', '★': '#FFE27A', 'T': '#B8C4CE', '星': '#FFD3A0', '☽': '#A0C8E8', '☾': '#A0C8E8' };
-    function paintCanvas(w, h) {
+    function paintCanvas(w, h, light) {
       const cv = document.createElement('canvas');
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       cv.width = w * dpr; cv.height = h * dpr;
       cv.style.width = '100%'; cv.style.height = 'auto'; cv.style.display = 'block';
       const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
       const g = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.75);
-      g.addColorStop(0, '#11142e'); g.addColorStop(1, '#05060f');
+      if (light) { g.addColorStop(0, '#fdfaf1'); g.addColorStop(1, '#f1e6cd'); }
+      else { g.addColorStop(0, '#11142e'); g.addColorStop(1, '#05060f'); }
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       return [cv, ctx];
     }
@@ -2810,54 +2823,110 @@
       ctx.save(); ctx.globalAlpha = dim;
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r * 0.58, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(x, y, r * 0.34, 0, 7); ctx.fill();
-      if (o.halo) { ctx.strokeStyle = 'rgba(255,240,200,0.9)'; ctx.lineWidth = 1.6;
+      if (o.halo) { ctx.strokeStyle = o.light ? 'rgba(176,132,40,0.85)' : 'rgba(255,240,200,0.9)'; ctx.lineWidth = 1.6;
         for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x, y, r + 5 + k * 5, 0, 7); ctx.stroke(); } }
-      ctx.fillStyle = 'rgba(5,6,15,0.85)'; ctx.font = 'bold ' + Math.max(9, r * 0.5) + 'px sans-serif';
+      ctx.fillStyle = o.light ? 'rgba(61,50,37,0.9)' : 'rgba(5,6,15,0.85)'; ctx.font = 'bold ' + Math.max(9, r * 0.5) + 'px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(o.car || ''), x, y + 0.5);
       ctx.restore();
       return r;
+    }
+    function paintPtsOf(m) { return (typeof EMPIRICAL_MARK_POINTS !== 'undefined' && EMPIRICAL_MARK_POINTS[m] != null) ? EMPIRICAL_MARK_POINTS[m] : 0.5; }
+    function drawFormationPainting(ctx, w, h, res, light) {
+      const groups = (res.lineSummaryList || []).map(g => (g.members || []).map(m => ({ car: Number(m.car), mark: m.convertedMark })));
+      const rows = groups.filter(g => g.length >= 2);
+      const solos = groups.filter(g => g.length === 1).map(g => g[0]);
+      const totalRows = rows.length + (solos.length ? 1 : 0);
+      rows.forEach((g, ri) => {
+        const y = totalRows <= 1 ? h / 2 : (h * 0.2) + ri * ((h * 0.68) / Math.max(1, totalRows - 1)) * (solos.length ? 0.82 : 1);
+        const pts = g.map((m, i) => ({ x: g.length === 1 ? w / 2 : (w * 0.13) + i * ((w * 0.74) / (g.length - 1)), y: y + 20 * Math.sin(i * 1.1 + ri), m }));
+        ctx.save(); ctx.strokeStyle = light ? 'rgba(150,124,80,0.4)' : 'rgba(120,135,220,0.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore();
+        pts.forEach(p => paintOrb(ctx, p.x, p.y, p.m.mark, paintPtsOf(p.m.mark), { car: p.m.car, light }));
+      });
+      if (solos.length) {
+        const y = h - 52;
+        solos.forEach((m, i) => paintOrb(ctx, 110 + i * 86, y, m.mark, paintPtsOf(m.mark), { car: m.car, scale: 0.8, light }));
+      }
+    }
+    function drawResultPainting(ctx, w, h, res, race, light) {
+      const fin = String((race && race.resultOrder) || '').match(/[1-9]/g) ? String(race.resultOrder).match(/[1-9]/g).map(Number).slice(0, 3) : [];
+      if (fin.length !== 3) return false;
+      const byCar = {}; (res.entries || []).forEach(e => { byCar[Number(e.car)] = e.mark; });
+      const spots = [{ x: w / 2, y: h * 0.37, s: 1.5 }, { x: w * 0.26, y: h * 0.55, s: 1.15 }, { x: w * 0.74, y: h * 0.55, s: 1.15 }];
+      fin.forEach((car, i) => paintOrb(ctx, spots[i].x, spots[i].y, byCar[car], paintPtsOf(byCar[car]), { car, halo: true, scale: spots[i].s, light }));
+      const rest = (res.entries || []).filter(e => !fin.includes(Number(e.car)));
+      rest.forEach((e, i) => paintOrb(ctx, 92 + i * (456 / Math.max(1, (rest.length - 1) || 1)), h - 52, e.mark, paintPtsOf(e.mark), { car: Number(e.car), scale: 0.62, dim: true, light }));
+      return true;
     }
     function renderPaintings(res, race) {
       const fBox = document.getElementById('paintFormation');
       const rBox = document.getElementById('paintResult');
       const meta = document.getElementById('paintMeta');
       if (!fBox || !rBox || !res) return;
-      const ptsOf = m => (typeof EMPIRICAL_MARK_POINTS !== 'undefined' && EMPIRICAL_MARK_POINTS[m] != null) ? EMPIRICAL_MARK_POINTS[m] : 0.5;
-      const groups = (res.lineSummaryList || []).map(g => (g.members || []).map(m => ({ car: Number(m.car), mark: m.convertedMark })));
-      // 第一室：並びの絵
       {
-        const [cv, ctx] = paintCanvas(640, 400);
-        const rows = groups.filter(g => g.length >= 2);
-        const solos = groups.filter(g => g.length === 1).map(g => g[0]);
-        const totalRows = rows.length + (solos.length ? 1 : 0);
-        rows.forEach((g, ri) => {
-          const y = totalRows <= 1 ? 200 : 78 + ri * ((400 - 130) / Math.max(1, totalRows - 1)) * (solos.length ? 0.82 : 1);
-          const pts = g.map((m, i) => ({ x: g.length === 1 ? 320 : 84 + i * (472 / (g.length - 1)), y: y + 20 * Math.sin(i * 1.1 + ri), m }));
-          ctx.save(); ctx.strokeStyle = 'rgba(120,135,220,0.35)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-          ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore();
-          pts.forEach(p => paintOrb(ctx, p.x, p.y, p.m.mark, ptsOf(p.m.mark), { car: p.m.car }));
-        });
-        if (solos.length) {
-          const y = 400 - 52;
-          solos.forEach((m, i) => paintOrb(ctx, 110 + i * 86, y, m.mark, ptsOf(m.mark), { car: m.car, scale: 0.8 }));
-        }
+        const [cv, ctx] = paintCanvas(640, 400, false);
+        drawFormationPainting(ctx, 640, 400, res, false);
         fBox.innerHTML = ''; fBox.appendChild(cv);
       }
-      // 第二室：結果の絵
-      const fin = String((race && race.resultOrder) || '').match(/[1-9]/g) ? String(race.resultOrder).match(/[1-9]/g).map(Number).slice(0, 3) : [];
-      if (fin.length === 3) {
-        const [cv, ctx] = paintCanvas(640, 400);
-        const byCar = {}; (res.entries || []).forEach(e => { byCar[Number(e.car)] = e.mark; });
-        const spots = [{ x: 320, y: 148, s: 1.5 }, { x: 168, y: 218, s: 1.15 }, { x: 472, y: 218, s: 1.15 }];
-        fin.forEach((car, i) => paintOrb(ctx, spots[i].x, spots[i].y, byCar[car], ptsOf(byCar[car]), { car, halo: true, scale: spots[i].s }));
-        const rest = (res.entries || []).filter(e => !fin.includes(Number(e.car)));
-        rest.forEach((e, i) => paintOrb(ctx, 92 + i * (456 / Math.max(1, rest.length - 1 || 1)), 348, e.mark, ptsOf(e.mark), { car: Number(e.car), scale: 0.62, dim: true }));
-        rBox.innerHTML = ''; rBox.appendChild(cv);
-      } else {
-        rBox.innerHTML = '<div class="text-xs text-slate-500 p-3">まだ白いキャンバス（結果待ち）</div>';
+      {
+        const [cv, ctx] = paintCanvas(640, 400, false);
+        if (drawResultPainting(ctx, 640, 400, res, race, false)) { rBox.innerHTML = ''; rBox.appendChild(cv); }
+        else rBox.innerHTML = '<div class="text-xs text-slate-500 p-3">まだ白いキャンバス（結果待ち）</div>';
       }
       if (meta) meta.textContent = (race && race.id ? String(race.id) : 'レース') + ' を展示中';
+    }
+    // 個展場（v3.180）: 研究室（ダーク）とは別の、明るく和やかな展示室。保存済みレースを額装して壁に掛ける。
+    function openGallery() {
+      const ov = document.getElementById('galleryOverlay');
+      if (!ov) return;
+      ov.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderGallery();
+      ov.scrollTop = 0;
+    }
+    function closeGallery() {
+      const ov = document.getElementById('galleryOverlay');
+      if (!ov) return;
+      ov.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function renderGallery() {
+      const wall = document.getElementById('galleryWall');
+      if (!wall) return;
+      const list = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => Array.isArray(r.entries) && r.entries.length)
+        .slice().sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || ''))).slice(0, 24);
+      wall.innerHTML = '';
+      if (!list.length) { wall.innerHTML = '<div class="text-sm" style="color:#8a7a5c">まだ作品がありません。出走表を読み込むと、ここに絵が掛かります。</div>'; return; }
+      for (const race of list) {
+        let res = null;
+        try { res = analyzeRace(race); } catch (e) { res = null; }
+        if (!res) continue;
+        const ex = document.createElement('div');
+        const cap = document.createElement('div');
+        cap.className = 'pt-3 text-center';
+        const finTxt = race.resultOrder ? '結果 ' + race.resultOrder + (race.payout ? ' ／ 3連単 ' + Number(race.payout).toLocaleString() + '円' : '') : '結果待ち';
+        cap.innerHTML = '<div class="text-sm font-bold">' + String(race.id || '無題') + '</div><div class="text-[11px]" style="color:#8a7a5c">' + (race.eventDate || '') + ' ― ' + finTxt + '</div>';
+        const pair = document.createElement('div');
+        pair.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        for (const kind of ['formation', 'result']) {
+          const frame = document.createElement('div');
+          frame.style.cssText = 'background:#fffdf7;padding:10px;border:1px solid #d9c9a3;box-shadow:0 10px 24px rgba(90,70,30,0.18);border-radius:4px';
+          const label = document.createElement('div');
+          label.className = 'text-[10px] pb-1';
+          label.style.color = '#8a7a5c';
+          label.textContent = kind === 'formation' ? '並びの絵' : '結果の絵';
+          frame.appendChild(label);
+          const [cv, ctx] = paintCanvas(640, 400, true);
+          const okDraw = kind === 'formation' ? (drawFormationPainting(ctx, 640, 400, res, true), true) : drawResultPainting(ctx, 640, 400, res, race, true);
+          if (okDraw) frame.appendChild(cv);
+          else { const ph = document.createElement('div'); ph.className = 'text-xs p-3'; ph.style.color = '#8a7a5c'; ph.textContent = 'まだ白いキャンバス（結果待ち）'; frame.appendChild(ph); }
+          pair.appendChild(frame);
+        }
+        ex.appendChild(pair);
+        ex.appendChild(cap);
+        wall.appendChild(ex);
+      }
     }
 
     function renderEchoScan(res) {
@@ -5863,8 +5932,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.101-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.179';
+    const APP_RELEASE_VERSION = '3.102-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.180';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
