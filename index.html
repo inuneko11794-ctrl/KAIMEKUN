@@ -1297,12 +1297,16 @@
       blocks.forEach((blk, idx) => {
         const lines = blk.split(/\r?\n/);
         const title = lines[0].trim() || `MD-RACE #${idx + 1}`;
-        let rawFormation = '', parsedLines = [], resultOrder = '', payout = null, exactaPayout = null, eventDate = '';
+        let rawFormation = '', parsedLines = [], resultOrder = '', payout = null, exactaPayout = null, eventDate = '', startTime = '';
         const entries = [];
         lines.forEach(line => {
           if (!eventDate && line.includes('開催日')) {
             const dm = line.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/) || line.match(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/);
             if (dm) eventDate = `${dm[1]}-${String(dm[2]).padStart(2, '0')}-${String(dm[3]).padStart(2, '0')}`;
+          }
+          if (!startTime && line.includes('発走')) {
+            const sm = line.match(/(\d{1,2}):(\d{2})/);
+            if (sm) startTime = String(sm[1]).padStart(2, '0') + ':' + sm[2];
           }
           if (!resultOrder && line.includes('結果')) {
             const rm = line.match(/([1-9])\s*[-ー－]\s*([1-9])\s*[-ー－]\s*([1-9])/);
@@ -1326,7 +1330,7 @@
             entries.push({ car: parseInt(tableMatch[1], 10), name: tableMatch[2].trim(), rawMark: tableMatch[7].trim() });
           }
         });
-        if (entries.length >= 5) races.push({ id: normalizeGirlsTitle(title), recordedAt: new Date().toISOString(), eventDate, rawFormation, lines: parsedLines, resultOrder, payout, exactaPayout, entries });
+        if (entries.length >= 5) races.push({ id: normalizeGirlsTitle(title), recordedAt: new Date().toISOString(), eventDate, startTime, rawFormation, lines: parsedLines, resultOrder, payout, exactaPayout, entries });
       });
       return races;
     }
@@ -2051,6 +2055,7 @@
         dupCount++;
         const ex = allRaces[idx];
         if (!ex.eventDate && race.eventDate) ex.eventDate = race.eventDate;
+        if (!ex.startTime && race.startTime) ex.startTime = race.startTime;
         if (parseFinish(ex).length < 3 && parseFinish(race).length >= 3) {
           ex.resultOrder = race.resultOrder;
           ex.payout = race.payout;
@@ -3416,7 +3421,7 @@
       const sel = document.getElementById('raceSelector'), limit = allRaces.length;
       sel.innerHTML = '';
       for (let i = 0; i < limit; i++) {
-        const opt = document.createElement('option'); opt.value = i; const r0 = allRaces[i]; const dateTxt = r0.eventDate ? `（開催 ${r0.eventDate}）` : (r0.dataEntryDate ? `（入力 ${r0.dataEntryDate}）` : ''); opt.textContent = `[${i + 1}/${allRaces.length}] ${r0.id}${dateTxt}`; sel.appendChild(opt);
+        const opt = document.createElement('option'); opt.value = i; const r0 = allRaces[i]; const dateTxt = r0.eventDate ? `（開催 ${r0.eventDate}）` : (r0.dataEntryDate ? `（入力 ${r0.dataEntryDate}）` : ''); opt.textContent = `[${i + 1}/${allRaces.length}] ${r0.id}${r0.startTime ? ' 発走' + r0.startTime : ''}${dateTxt}`; sel.appendChild(opt);
       }
       sel.value = currentRaceIdx;
       if (typeof applyRaceSearch === 'function') applyRaceSearch();
@@ -4021,6 +4026,17 @@
         if (ok) { hits++; if (first < 0) first = parseInt(o.value, 10); }
       });
       if (cnt) cnt.textContent = (q || raceNoResultOnly || raceManshaOnly) ? (hits ? hits + '件' : '該当なし') : '';
+      {
+        const curVal = sel.value;
+        const opts = [...sel.options];
+        if (raceNoResultOnly) {
+          const keyOf = o => { const r = allRaces[parseInt(o.value, 10)] || {}; const rn = String(r.id || '').match(/(\d+)R/); return (r.eventDate || r.dataEntryDate || '9999-99-99') + '|' + (r.startTime || '99:99') + '|' + String(rn ? Number(rn[1]) : 999).padStart(3, '0') + '|' + String(parseInt(o.value, 10)).padStart(6, '0'); };
+          opts.sort((a, b) => keyOf(a) < keyOf(b) ? -1 : 1).forEach(o => sel.appendChild(o));
+        } else {
+          opts.sort((a, b) => parseInt(a.value, 10) - parseInt(b.value, 10)).forEach(o => sel.appendChild(o));
+        }
+        sel.value = curVal;
+      }
       return first;
     }
     const raceNoResultBtnEl = document.getElementById('raceNoResultBtn');
@@ -6331,7 +6347,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.191';
+    const APP_RELEASE_LABEL = '更新版 v3.192';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
