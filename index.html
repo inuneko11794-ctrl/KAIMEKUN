@@ -940,6 +940,15 @@
           <p class="text-xs text-slate-500">熱は波乱の気配、血圧は一番上と一番下の力、脈は形の騒ぎ、酸素は本命の呼吸。</p>
         </div>
 
+        <div class="mt-4 rounded-xl border border-indigo-400/30 bg-slate-950/80 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-indigo-200">🧪 構造式 // STRUCTURAL FORMULA</div>
+            <span id="structMeta" class="text-xs font-mono-code text-slate-400">分析待機中</span>
+          </div>
+          <div id="structBody"><div class="text-xs text-slate-500 p-1">出走表を読み込むと構造式を表示</div></div>
+          <p class="text-xs text-slate-500">原子は選手、結合は隣り合い、鎖はライン。DNAが中身の性質なら、こちらは形そのものの安定さ。</p>
+        </div>
+
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-amber-200">車番差分比率 // LINE GAP RATIO</div>
@@ -2706,6 +2715,57 @@
       if (meta) meta.textContent = '測定完了';
     }
 
+    // 構造式（表示専用・v3.178）：レースを分子の構造式として読む。原子＝選手、結合＝ライン内の隣り合い、鎖＝ライン、単騎＝遊離原子。
+    // 安定さの物差しは実測（帯67・25,477R、前期/後期とも再現）: ◎の鎖長 2→3→4以上で沈み約28%→20%→14%、
+    // ◯が別鎖だと約+10pt、◎の隣の原子は◯が最安定（約17%）・△✕が約27〜28%・⑳が約32%で最も切れやすい。買い目・確率・学習には触れない。
+    function computeStructure(res) {
+      const groups = (res && res.lineSummaryList) || [];
+      const chains = groups.filter(g => !g.isTanki).map(g => (g.members || []).map(m => m.convertedMark));
+      const solos = groups.filter(g => g.isTanki).map(g => ((g.members || [])[0] || {}).convertedMark || 'T');
+      const formula = chains.map(c => c.join('—')).join(' ／ ') + (solos.length ? ' ＋ 遊離:' + solos.join('・') : '');
+      const honChain = chains.find(c => c.includes('◎')) || (solos.includes('◎') ? ['◎'] : null);
+      let score = null; const notes = [];
+      if (honChain) {
+        if (honChain.length === 1) notes.push('◎は遊離している。誰とも結合していない。');
+        const len = honChain.length;
+        score = len <= 1 ? 24 : len === 2 ? 28 : len === 3 ? 20 : 14;
+        if (len >= 4) notes.push('長い直鎖。本印が真っ直ぐ並んでいる。');
+        else if (len === 2) notes.push('◎の鎖が短い。支えが薄い。');
+        const taiChain = chains.find(c => c.includes('◯'));
+        if (taiChain && taiChain !== honChain) { score += 10; notes.push('相棒は別の鎖にいる。'); }
+        const pos = honChain.indexOf('◎');
+        if (pos === 0 && len >= 2) {
+          const nb = honChain[1];
+          if (nb === '⑳') { score += 14; notes.push('◎の隣は⑳。一番切れやすい結合。'); }
+          else if (nb !== '◯') { score += 9; notes.push('◎の隣は' + nb + '。結合は中くらい。'); }
+          else notes.push('◎―◯の結合。一番安定な並び。');
+        } else if (pos > 0) { score += 3; notes.push('◎は鎖の内側にいる。'); }
+        if (solos.length >= 2) notes.push('遊離した原子が' + solos.length + '個さまよっている。');
+      }
+      const grade = score == null ? null : score >= 28 ? '不安定' : score >= 21 ? 'やや不安定' : '安定';
+      return { formula, score, grade, notes, chainCount: chains.length, soloCount: solos.length };
+    }
+    function renderStructure(res) {
+      const body = document.getElementById('structBody');
+      if (!body) return;
+      const meta = document.getElementById('structMeta');
+      if (res && res.isGirlsRace) {
+        body.innerHTML = '<div class="text-xs text-slate-500 p-1">構造式の判定対象外（全員が遊離原子）</div>';
+        if (meta) meta.textContent = '対象外';
+        return;
+      }
+      const s = computeStructure(res);
+      const col = s.grade === '不安定' ? '#f87171' : s.grade === 'やや不安定' ? '#fbbf24' : '#7dd3fc';
+      body.innerHTML = '<div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2">'
+        + '<div class="text-sm font-bold font-mono-code text-indigo-100 break-all">' + s.formula + '</div>'
+        + '<div class="flex flex-wrap items-center gap-2 pt-1"><span class="text-[10px] text-slate-400">安定度</span>'
+        + '<span class="text-sm font-bold" style="color:' + col + '">' + (s.grade || '測定不能') + '</span>'
+        + '<span class="text-[10px] text-slate-400">鎖 ' + s.chainCount + ' 本 / 遊離 ' + s.soloCount + ' 個</span></div>'
+        + (s.notes.length ? '<div class="text-xs text-indigo-100/90 pt-1">' + s.notes.join(' ') + '</div>' : '')
+        + '</div>';
+      if (meta) meta.textContent = '分析完了';
+    }
+
     function renderEchoScan(res) {
       const body = document.getElementById('echoScanBody');
       if (!body) return;
@@ -2801,6 +2861,7 @@
       } catch (error) { console.error('[KAIMEKUN] 形のDNA描画エラー', error); }
       try { renderEchoScan(res); } catch (error) { console.error('[KAIMEKUN] ECHO描画エラー', error); }
       try { renderVitalSigns(res); } catch (error) { console.error('[KAIMEKUN] バイタル描画エラー', error); }
+      try { renderStructure(res); } catch (error) { console.error('[KAIMEKUN] 構造式描画エラー', error); }
 
       document.getElementById('coupAlertBadge').textContent = `下剋上:${res.coupScore} / ちぎれ:${res.abandonScore}`;
       document.getElementById('lineDramaContainer').innerHTML = res.dramaDetails.map(d => {
@@ -5707,8 +5768,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.99-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.177';
+    const APP_RELEASE_VERSION = '3.100-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.178';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
