@@ -279,7 +279,7 @@
     <div class="hazard-stripes" aria-hidden="true"></div>
 
     <section id="meetingListSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-3">
-      <div><div class="text-xs font-mono-code text-rose-300 font-bold">☣ MEETING HOT LIST // SPECIMEN INDEX</div><h2 class="text-lg font-bold">同じ開催のレース一覧</h2><p class="text-xs text-slate-400">タップでそのレースへ移動。各レースに荒れ度タイプ（💎超堅🦥・🧊鉄板級・T0堅め🐕・T1印集中🐈・T2荒れ🐒・T3荒れ強🐦）を表示。厳選の買い目があるレースには印が付く。</p></div>
+      <div><div class="text-xs font-mono-code text-rose-300 font-bold">☣ MEETING HOT LIST // SPECIMEN INDEX</div><h2 class="text-lg font-bold">同じ開催のレース一覧</h2></div>
       <div id="meetingListPanel" class="space-y-2"></div>
       <div class="flex gap-2">
         <button id="ticketSheetBtn" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-sm font-bold">📋 この開催の買い目一覧</button>
@@ -314,35 +314,35 @@
       </div>
       <div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3 space-y-3">
         <div class="space-y-2"><div class="text-sm font-bold">期間指定成績</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="betStatsDateBasis" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm"><option value="event">開催日で検索</option><option value="entry" selected>データ入力日で検索</option></select><label class="text-xs text-slate-300">開始日<input id="betStatsFrom" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label><label class="text-xs text-slate-300">終了日<input id="betStatsTo" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label></div><div class="flex justify-end"><button id="clearBetStatsRangeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs">期間をクリア</button></div></div>
-        <div id="betStatsSummary" class="text-xs text-slate-200">結果・配当を登録すると集計します。</div>
+        <div id="betStatsSummary" class="text-xs text-slate-200"></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="betStatsRows"></tbody></table></div>
         <details class="pt-3"><summary class="text-sm font-bold text-amber-200 mb-2 cursor-pointer select-none">洛書フィルター別成績（各条件1点・100円）</summary>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">条件</th><th>発動R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="rakushoStatsRows"></tbody></table></div>
-        <div id="rakushoStatsSummary" class="text-xs text-slate-400 mt-2">洛書条件の発動データを集計します。</div></details>
+        <div id="rakushoStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
         <details class="pt-3"><summary class="text-sm font-bold text-amber-200 mb-2 cursor-pointer select-none">会場別成績（自動買い目全体）</summary>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">会場</th><th>対象R</th><th>2車単的中率</th><th>2車単回収率</th><th>3連単的中率</th><th>3連単回収率</th></tr></thead><tbody id="venueStatsRows"></tbody></table></div>
-        <div id="venueStatsSummary" class="text-xs text-slate-400 mt-2">会場ごとの集計を表示します。</div></details>
+        <div id="venueStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
         <div class="pt-3"><div class="text-sm font-bold text-cyan-200 mb-2">厳選 成績（別表）</div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-cyan-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>平均点数</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="selectStatsRows"></tbody></table></div>
-        <div id="selectStatsSummary" class="text-xs text-slate-400 mt-2">厳選2車単が生成されたレースのみ集計します。</div></div>
+        <div id="selectStatsSummary" class="text-xs text-slate-400 mt-2"></div></div>
         <div class="pt-3"><div class="text-sm font-bold text-rose-200 mb-2">荒れ度タイプ別成績</div>
         <div id="tierStatsRows" class="space-y-2"></div>
-        <div id="tierStatsSummary" class="text-xs text-slate-400 mt-2">荒れ度タイプごとの集計を表示します。</div></div>
+        <div id="tierStatsSummary" class="text-xs text-slate-400 mt-2"></div></div>
         <div class="pt-3"><div class="text-sm font-bold text-pink-200 mb-2">ガールズ成績</div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-pink-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>合計点数</th><th>合計払戻</th><th>回収率</th></tr></thead><tbody id="girlsStatsRows"></tbody></table></div>
-        <div id="girlsStatsSummary" class="text-xs text-slate-400 mt-2">ガールズのレースがあると集計します。</div></div>
+        <div id="girlsStatsSummary" class="text-xs text-slate-400 mt-2"></div></div>
         <div class="pt-3"><div class="text-sm font-bold text-amber-200 mb-2">帯別 過去最高配当</div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">帯</th><th>券種</th><th>的中の最高</th></tr></thead><tbody id="maxPayoutRows"></tbody></table></div>
-        <div id="maxPayoutSummary" class="text-xs text-slate-400 mt-2">保存済みレース全体から集計します。</div></div>
+        <div id="maxPayoutSummary" class="text-xs text-slate-400 mt-2"></div></div>
         <div class="pt-3"><div class="text-sm font-bold text-amber-200 mb-2">1着-2着の出目 // FINISH PAIR MAP</div>
-        <div class="text-xs text-slate-400 mb-2">明るいほど回数が多い。万車だけに絞れます。</div>
+        
         <div class="flex gap-2 mb-2">
           <button id="demeTabAll" type="button" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-100 text-slate-900 border border-amber-200" style="min-height:40px">全体</button>
           <button id="demeTabMansha" type="button" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-slate-200 border border-slate-600" style="min-height:40px">万車だけ</button>
         </div>
         <div id="demeHeatmap" class="overflow-x-auto"></div>
         <div id="demeNote" class="text-xs text-amber-200 mt-2"></div>
-        <div id="demeSummary" class="text-xs text-slate-400 mt-1">保存済みレース全体から集計します。</div>
+        <div id="demeSummary" class="text-xs text-slate-400 mt-1"></div>
         <div class="mt-3"><div class="text-xs font-bold text-slate-200 mb-1">1着車番別（全体）</div><div id="demeFirstTable"></div></div></div>
       </div>
     </section>
@@ -354,7 +354,7 @@
           <div id="paTitle" class="text-base sm:text-lg font-bold">🎬 予想アニメ</div>
           <button id="paCloseBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-600 text-sm font-bold" style="min-height:48px">✕ 閉じる</button>
         </div>
-        <div class="text-xs text-slate-400">予想時点のパターンの模式再現です（実際の結果・映像ではありません）。並びと予想順位は保存済みの予想スナップショットを使います。</div>
+        
         <canvas id="paCv" width="900" height="570" class="w-full h-auto block rounded-xl" style="background:#175c2e"></canvas>
         <div id="paTelop" class="flex items-center justify-center text-center rounded-lg font-extrabold px-3 py-2" style="min-height:46px;font-size:17px;color:#ffffff;background:linear-gradient(90deg,#7a1020,#c2273a,#7a1020)">▶ スタートボタンで発走</div>
         <div class="flex flex-wrap gap-2 items-center">
@@ -378,7 +378,7 @@
         <div>
           <div class="text-xs font-mono-code text-amber-300 font-bold">RAKUSHO × KEIRIN MARK MATRIX // GENOME ASSAY</div>
           <h2 class="text-lg font-bold">洛書・九宮図 買い目判定</h2>
-          <p class="text-xs text-slate-300 mt-1">独自変換印・正位盤面・左90度回転・全12フィルターを独立判定します。既存の予測ポイントや自動買い目には影響しません。</p>
+          
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -387,7 +387,7 @@
             <option value="auto">選択中のレースに連動（自動）</option>
             <option value="manual">手入力</option>
           </select>
-          <span class="block mt-1 text-xs text-slate-400">登録済みレースを選ぶと、並びと印を自動で読み込んで判定します。手入力も今まで通り使えます。</span>
+          
         </label>
         <label class="text-xs text-slate-300">戦型
           <select id="rakushoRaceType" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm">
@@ -399,7 +399,7 @@
         </label>
         <label class="text-xs text-slate-300 md:col-span-2">基本印（車番と印を入力）
           <input id="rakushoMarks" type="text" value="◎1 ◯3 △2 ✕4" placeholder="例：◎1 ◯3 △2 ✕4" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm font-mono-code">
-          <span class="block mt-1 text-xs text-slate-400">入力例：◎1 ◯3 △2 ✕4。基本印のない車番はライン配置に従って変換します。</span>
+          
         </label>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -410,7 +410,7 @@
       <div id="rakushoGridOutput" class="space-y-3"></div>
       <div id="rakushoPickOutput" class="rounded-xl bg-slate-950/70 border border-slate-700 p-3 space-y-2">
         <div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div>
-        <div class="text-xs text-slate-300">ラインと基本印を入力して判定してください。</div>
+        <div class="text-xs text-slate-300"></div>
       </div>
     </section>
 
@@ -420,9 +420,7 @@
         <div>
           <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-mono-code font-bold">INSTANT MD & TEXT RADAR // SPECIMEN INTAKE</span>
           <h2 class="text-base sm:text-lg font-bold text-white mt-1">⚡ マークダウン読込 ＆ テキスト貼り付け即席診断</h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Markdownファイル(.md)の読み込み、またはテキスト貼り付けの瞬間に「ここは荒れそう？（波乱度％）」を即時判定します。
-          </p>
+          
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="saveRecordsNowBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-xs text-emerald-200 font-mono-code">💾 保存</button>
@@ -439,12 +437,7 @@
           </button>
         </div>
       </div>
-      <div class="rounded-lg border border-amber-400/25 bg-amber-500/5 px-3 py-2 text-xs leading-relaxed text-slate-300">
-        <span class="font-bold text-amber-200">コードの旧版復元：</span>
-        「コード履歴・旧版確認」から過去の更新を選び、その時点の index.html を確認できます。
-        コード変更はGitHubのコミット履歴に保存されます。旧版へ戻す場合はGitHub側で復元してください。
-        レース記録はコードとは別管理です。復元前に「全記録バックアップ」でJSONを保存してください。
-      </div>
+      
 
       <!-- MD読込＆コピペ即席診断ボックス -->
       <div class="bg-slate-950/80 rounded-xl p-4 border border-cyan-500/30 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
@@ -468,10 +461,10 @@
             <button id="copyInstantTextBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">コピー</button>
             <span id="instantReadStatus" class="text-xs text-slate-400 self-center">テキスト未確認</span>
           </div>
-          <textarea id="instantPasteInput" rows="4" placeholder="ここにMarkdown表や出走表テキストを貼り付けるか、右上の『📄 MDファイル読込』からファイルを選択してください！レース表MDを貼ると並び・印を取り込んで『反映・登録』できます。" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-xs font-mono-code text-slate-200 focus:border-cyan-400 focus:outline-none"></textarea>
+          <textarea id="instantPasteInput" rows="4" placeholder="ここにレース表を流し込む" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-xs font-mono-code text-slate-200 focus:border-cyan-400 focus:outline-none"></textarea>
           <div id="instantResultEntryArea" class="hidden mt-3 rounded-xl border border-amber-400/30 bg-slate-900/80 p-3 space-y-3">
             <div class="text-xs font-bold text-amber-200">読み込みレースの結果・日付入力</div>
-            <p class="text-xs text-slate-300">各レースの確定着順・開催日・データ入力日・2車単配当・3連単配当を入力してから「反映・登録」を押してください。Y・Nも予想したレースはチェックを入れると一緒に保存されます。</p>
+            
             <div id="instantResultEntryRows" class="space-y-3"></div>
           </div>
         </div>
@@ -486,7 +479,7 @@
               <div id="instantRadarHeadline" class="text-sm font-bold text-slate-400">MD読込 / テキスト入力で即判定</div>
             </div>
             <p id="instantRadarDetail" class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              並び予想と印（◎◯▲△✕や本命/対抗など）を含むMDファイル・テキストを貼ると、5大奇抜指標を即時計算します。
+              
             </p>
           </div>
           <button id="importInstantPasteBtn" type="button" disabled class="mt-3 w-full py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 disabled:opacity-40 border border-cyan-400/50 text-cyan-200 font-bold text-xs transition">
@@ -512,7 +505,7 @@
       <section id="numberLorePanel" class="rounded-xl border border-violet-400/35 bg-slate-950/90 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2"><div><div class="text-xs font-mono-code text-violet-300 font-bold">TETRACTYS × ENNEAGRAM // STRUCTURE ASSAY</div><h3 class="text-base font-bold text-violet-100">数理構造・15フィルター判定</h3></div><span id="numberLoreStatus" class="text-xs text-slate-400">7車立て出走表を認識すると判定</span></div>
         <div id="numberLoreDimension" class="text-sm text-slate-200">次元構造：--</div><div id="numberLoreConvertedLines" class="text-xs text-cyan-200 whitespace-pre-wrap">変換後ライン：--</div><div id="numberLoreFilters" class="space-y-2 text-xs text-slate-200">該当フィルター：--</div><div id="numberLoreResult" class="border-t border-slate-700 pt-3 text-xs text-amber-200 whitespace-pre-wrap">結果検証：結果入力時に表示</div>
-        <p class="text-xs text-slate-400">過去実測値は提示された集計値を表示。今回のコードで独立再集計した値ではありません。</p>
+        
       </section>
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div class="xl:col-span-7 bg-slate-950/70 rounded-xl p-4 border border-slate-800 space-y-3">
@@ -752,9 +745,7 @@
           </div>
           <h2 class="text-lg font-bold text-white mt-2">🧠 5大解析・自己学習ニューラルエンジン（荒れる／荒れない基準値判定）</h2>
           <p class="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-200 to-emerald-300 mt-1 tracking-wide">――敗北は教師であり、的中は報酬である。この機械は眠らない。学び続ける。</p>
-          <p class="text-xs text-slate-400 mt-0.5">
-            波乱度は過去CSVの実績をもとに基準キャリブレーション済み（表示レンジ20〜90%）。手元のCSV読込後も即座に再調整可能です。
-          </p>
+          
         </div>
         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <button id="calibrate70Btn" class="px-3.5 py-2.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/60 text-amber-200 font-bold text-xs transition flex-1 md:flex-initial">
@@ -843,7 +834,7 @@
           </div>
           <h3 class="text-lg font-bold text-white mt-3">🎼 出走表の音楽化（形の聞き分け）</h3>
           <p class="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-amber-200 to-cyan-300 mt-1.5 tracking-wide">――並びは楽譜、印は音色。号砲の前に、レースはもう鳴っている。</p>
-          <p class="text-xs text-slate-400 mt-1">並び順に1人ずつ、車番＝音程・変換後印＝音色と強さで演奏します。形が整ったレースは流れが揃い、単騎や印の散らばりは音の散らばりとして聞こえます。荒れ判定は波乱度とタイプ表示の担当で、こちらは聞いて形を掴むための楽器です。</p>
+          
           <div id="noteBars" class="grid grid-cols-9 gap-1.5 mt-4 h-24 items-end bg-slate-950/70 p-3 rounded-xl border border-slate-800"></div>
         </div>
         <div class="mt-4 space-y-2.5">
@@ -864,7 +855,7 @@
             <span id="musicStorageInfo" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-pink-200">保存: --</span>
           </div>
           <h3 class="text-lg font-bold text-white mt-3">🎧 マイミュージック（MP3 / MP4）</h3>
-          <p class="text-xs text-slate-400 mt-1">手持ちの音楽ファイルを読み込むと、この端末の中に保存されて、次に開いたときもそのまま再生できます。ファイルが外に送信されることはありません。MP4は音声として再生されます。</p>
+          
           <div class="flex flex-wrap items-center gap-2 mt-4">
             <label for="musicFileInput" class="px-3.5 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-slate-950 font-bold text-xs shadow-lg shadow-pink-500/20 transition cursor-pointer">📂 ファイルを追加</label>
             <input id="musicFileInput" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.mp4,.wav,.ogg,.aac" multiple class="hidden" />
@@ -886,7 +877,7 @@
           </div>
           <h3 class="text-lg font-bold text-white mt-3">🪐 競輪重力場・三体問題シミュレーター</h3>
           <p class="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-amber-200 to-purple-300 mt-1.5 tracking-wide">――引力に逆らう軌道は、必ず乱れる。三つの力が拮抗するとき、宇宙はカオスを選ぶ。</p>
-          <p class="text-xs text-slate-400 mt-1">ライン①②③④の引力・反発力と単騎(T)の浮遊を物理演算。力の拮抗が基準値を超えると軌道がカオス化。</p>
+          
           <div class="mt-3 relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 h-44">
             <canvas id="gravityCanvas" class="w-full h-full block"></canvas>
           </div>
@@ -906,7 +897,7 @@
           </div>
           <h3 class="text-lg font-bold text-white mt-3">🧬 レースDNA配列・進化系統樹</h3>
           <p class="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-amber-200 to-emerald-300 mt-1.5 tracking-wide">――全てのレースは遺伝子で書かれている。双子なき者は「固有種」。前例なき一戦にこそ、深淵は微笑む。</p>
-          <p class="text-xs text-slate-400 mt-1">車立て・ライン①②③④構成・変換後印配列を遺伝子コード化し、同型クローンレースを照合。</p>
+          
           <div class="mt-4 p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 font-mono-code text-center">
             <div class="text-xs text-slate-400 uppercase tracking-widest">ENCODED RACE DNA SEQUENCE</div>
             <div id="dnaSequenceText" class="text-sm sm:text-base font-bold text-emerald-300 mt-1 tracking-wider break-all">--</div>
@@ -955,7 +946,7 @@
             <span id="chartMeta" class="text-xs font-mono-code text-slate-400">分析待機中</span>
           </div>
           <div id="chartBody"><div class="text-xs text-slate-500 p-1">出走表を読み込むとチャートを表示</div></div>
-          <p class="text-xs text-slate-500">並び順に印の実績点を並べた価格チャート。青い帯は移動平均±1σ、帯の幅がレースのボラティリティ。</p>
+          
         </div>
 
         <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
@@ -1005,7 +996,7 @@
           </div>
           <div id="lineGapCurrent" class="text-xs text-slate-200">ライン内の隣接車番差を計算します（2と1の並びだけ差3として加算）。</div>
           <div id="lineGapSignal" class="text-xs text-amber-200">注目条件：差分3が25〜50％、差分5が0〜25％</div>
-          <div id="lineGapHistory" class="text-xs text-slate-300">過去の該当レースを集計します。</div>
+          <div id="lineGapHistory" class="text-xs text-slate-300"></div>
         </div>
       </article>
 
@@ -1017,7 +1008,7 @@
           </div>
           <h3 class="text-lg font-bold text-white mt-3">🎭 裏切りと下剋上インデックス</h3>
           <p class="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-amber-200 to-rose-300 mt-1.5 tracking-wide">――忠誠の裏側で、刃は研がれている。番手が先頭を超える日、王朝は終わる。</p>
-          <p class="text-xs text-slate-400 mt-1">ライン①②③④の「先頭」と「番手」の変換後印ギャップから、番手差し・ちぎれを検出。</p>
+          
           <div id="lineDramaContainer" class="mt-4 space-y-2 max-h-40 overflow-y-auto"></div>
         </div>
         <div class="mt-3 text-xs text-slate-400 font-mono-code">※番手評価＞先頭評価で「下剋上(差し)」、大差で「置き去り(ちぎれ)」判定</div>
@@ -1104,11 +1095,11 @@
       <div id="carMarkCalibration" class="rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-3 text-xs leading-relaxed">
         <div class="font-bold text-cyan-200 mb-2">印別・実績基礎点（全25,477レース）</div>
         <div id="carMarkCalibrationGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 font-mono-code"></div>
-        <div class="text-slate-400 mt-2">着順実績を1着3点・2着2点・3着1点で集計し、◎=5.00に正規化。直近20%でも大枠の順位を確認済み。既存の音楽・重力解析スコアとは独立。</div>
+        
       </div>
       <div id="fanoMathLab" class="rounded-xl border border-amber-400/35 bg-amber-950/20 p-3 text-xs leading-relaxed space-y-2">
         <div class="font-bold text-amber-200">MATHEMATICAL PATTERN LAB // 1〜7・ファノ平面検証</div>
-        <div id="fanoMathCurrent" class="text-slate-100">現在レースのライン構造を照合します。</div>
+        <div id="fanoMathCurrent" class="text-slate-100"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div class="rounded-lg bg-slate-950/70 p-2">
             <div class="text-amber-200 font-bold">3連単・10,000円以上</div>
@@ -1121,10 +1112,10 @@
             <div>該当なし：33.47%（最新20% 33.23%）</div>
           </div>
         </div>
-        <div class="text-slate-400">全25,477レース（6〜9車立てを含む）で照合。該当あり n=6,283、該当なし n=19,194。ファノ平面の三つ組が同一ライン内にそろう条件。ライン本数・最大ライン長との重なりがあるため、独立した加点・減点ではなく波乱基準の参考値として表示。</div>
-        <div class="text-slate-400">1〜7の総和28・二乗和140、7! = 5040、123−4+5+6+7 = 137は、通常の7車立てでは全車番がそろうと固定値になるため、単独ではレース間の波乱差を判別できません。</div>
+        
+        
       </div>
-      <p class="text-xs text-slate-400">※これは既存の印点とライン内の印配置から計算する説明可能な初期スコアです。過去結果から学習した車番別AI点数ではありません。実績検証を通すまでは買い目の自動決定に使いません。</p>
+      
     </section>
 
     <script>
@@ -3225,7 +3216,7 @@
             <div class="text-amber-200 mt-1">直近20%では1着率差がほぼ消失。減点は保留。</div>
           </div>
         </div>
-        <div class="text-slate-400 mt-2">通常＝印の逆転・大きな印差のどちらにも該当しない番手。率は番手選手の着順を集計。条件の因果効果を証明するものではなく、今後も全期間と直近データを継続比較します。</div>`;
+        `;
 
       document.getElementById('polygonDiagnosis').textContent = res.gravityBias < activeBaseline.biasMean
         ? `重心偏り ${res.gravityBias} ／ 基準 ${activeBaseline.biasMean}：均衡寄り`
@@ -6195,14 +6186,14 @@
       try { autoJudge(); } catch (e) {}
       $('rakushoClearBtn').addEventListener('click', () => {
         $('rakushoLines').value=''; $('rakushoMarks').value=''; $('rakushoGridOutput').innerHTML='';
-        $('rakushoPickOutput').innerHTML='<div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div><div class="text-xs text-slate-300">ラインと基本印を入力して判定してください。</div>';
+        $('rakushoPickOutput').innerHTML='<div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div><div class="text-xs text-slate-300"></div>';
         $('rakushoError').classList.add('hidden');
       });
     })();
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.189';
+    const APP_RELEASE_LABEL = '更新版 v3.190';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -6286,7 +6277,7 @@
       });
       const dataCard = document.createElement('section');
       dataCard.className = 'workspace-data-card space-y-3';
-      dataCard.innerHTML = '<div class="text-sm font-bold text-cyan-200">保存・書き出し・旧版確認</div><p class="text-xs text-slate-300 leading-relaxed">レース記録のバックアップとCSV書き出し、コードの更新履歴をここにまとめています。コードの復元とレース記録の復元は別操作です。</p><div id="workspaceDataActions" class="flex flex-wrap gap-2"></div>';
+      dataCard.innerHTML = '<div class="text-sm font-bold text-cyan-200">保存・書き出し・旧版確認</div><div id="workspaceDataActions" class="flex flex-wrap gap-2"></div>';
       panels.data.appendChild(dataCard);
       const actionBox = dataCard.querySelector('#workspaceDataActions');
       ['saveRecordsNowBtn','exportBackupJsonBtn','importBackupJsonBtn','jsonBackupInput','exportCustomCsvBtn','codeVersionHistoryLink'].forEach(id => {
