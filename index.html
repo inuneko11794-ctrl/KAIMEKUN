@@ -5124,6 +5124,28 @@
           }
         }
       } catch (e) {}
+      // 同時処方（v3.184、帯67のみ）: 解剖で見つけた余分な皮下脂肪3か所を同時切除（必須脂肪には触れない）。
+      // 「弱い頭が◎を2着に受ける＋3着が無難な顔」の層は帯を問わず脂肪だった（体組成×三分割の解剖、25,477R）:
+      // T>◎×3着△（6,677点・49.3%・371点/件）/ ✕>◎×3着◯☆★（31,597点・65.0%・183点/件）/
+      // △>◎×3着◯☆✕（33,637点・61.1%・98点/件）。必須脂肪の代表 ◎>◯×3着△（7.9点/件・的中1,776件）は温存。
+      // 事前シミュレーション: 21.02→17.90点/R・的中37.5→35.2%・回収82.6→86.3%・万車捕捉865→764（捕捉減は許容方針）。
+      // 空になるレースには適用しない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && selected.length) {
+          const markByCar184 = {};
+          (res.entries || []).forEach(e => { markByCar184[Number(e.car)] = e.mark; });
+          const isFat184 = t => {
+            const h = markByCar184[Number(t[0])], p = markByCar184[Number(t[1])], th = markByCar184[Number(t[2])];
+            if (p !== '◎') return false;
+            if (h === 'T') return th === '△';
+            if (h === '✕') return th === '◯' || th === '☆' || th === '★';
+            if (h === '△') return th === '◯' || th === '☆' || th === '✕';
+            return false;
+          };
+          const kept184 = selected.filter(t => !isFat184(t));
+          if (kept184.length) { selected.length = 0; kept184.forEach(t => selected.push(t)); }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6105,7 +6127,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.183';
+    const APP_RELEASE_LABEL = '更新版 v3.184';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
