@@ -2790,6 +2790,24 @@
           else notes.push('◎―◯の結合。一番安定な並び。');
         } else if (pos > 0) { score += 3; notes.push('◎は鎖の内側にいる。'); }
         if (solos.length >= 2) notes.push('遊離した原子が' + solos.length + '個さまよっている。');
+        // 分子量の差とバンド幅（v3.183、表示のみ）: 一強分子は安定、拮抗と大きな揺れは不安定。
+        // 実測（実データ936R）: gap≥3で◎沈み18.5%、gap<1で26.8%。バンド幅の4分位で沈み17.4→29.8%。
+        const PTS183 = (typeof FEATURE_POINT_BASELINE !== 'undefined' && FEATURE_POINT_BASELINE.markPoints) || {};
+        const weights183 = chains.map(c => c.reduce((a, m) => a + (PTS183[m] ?? 0.5), 0)).sort((a, b) => b - a);
+        if (weights183.length >= 2) {
+          const gap183 = weights183[0] - weights183[1];
+          if (gap183 >= 3) { score -= 4; notes.push('重い分子が一つだけある。一強の安定。'); }
+          else if (gap183 < 1) { score += 5; notes.push('分子同士が拮抗している。'); }
+        }
+        const seq183 = [];
+        groups.forEach(g => (g.members || []).forEach(m => seq183.push(PTS183[m.convertedMark] ?? 0.5)));
+        if (seq183.length >= 3) {
+          let ws183 = 0;
+          for (let i = 0; i < seq183.length; i++) { const w = seq183.slice(Math.max(0, i - 1), Math.min(seq183.length, i + 2)); const mm = w.reduce((a, b) => a + b, 0) / w.length; ws183 += Math.sqrt(w.reduce((a, b) => a + (b - mm) * (b - mm), 0) / w.length); }
+          const width183 = ws183 / seq183.length;
+          if (width183 >= 1.25) { score += 4; notes.push('並びの揺れが大きい。'); }
+          else if (width183 < 0.90) { score -= 3; notes.push('並びの揺れが小さい。凪の海。'); }
+        }
       }
       const grade = score == null ? null : score >= 28 ? '不安定' : score >= 21 ? 'やや不安定' : '安定';
       return { formula, score, grade, notes, chainCount: chains.length, soloCount: solos.length };
@@ -5072,6 +5090,40 @@
           }
         }
       } catch (e) {}
+      // 落とし込み（v3.183、帯67のみ）: 体組成と凪の測定からの2つの切除（カレッタ「全部行こう」）。
+      // ① ⑳頭の全カット: ⑳頭の3連単層は8,819点・回収55.9%で体組成唯一の内臓脂肪（3着の⑳は100.9%の筋肉なので頭だけ切る）。
+      //    全体効果（25,477R・事前測定）: 21.97→21.59点/R・的中38.0→37.8%・回収81.9→82.4%・万車捕捉907→892。
+      // ② 凪サインがちょうど3つのレースだけ、弱印の頭（変換印・☆・T・星）をカット: 凪3（3,571R）で現行26.0点・87.9%
+      //    → 21.5点・90.6%（万車捕捉175→142は許容、カレッタ「万車捕捉率は気にすんな」）。凪6は筋肉なので切らない。
+      //    凪サイン＝バンド幅<0.90／◎の鎖3車以上／◯が◎と同鎖／◎の隣が◯／単騎1以下／◎の鎖の直前が単騎でない、の6つ。
+      //    どちらも空になるレースには適用しない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && selected.length) {
+          const markByCar183 = {};
+          (res.entries || []).forEach(e => { markByCar183[Number(e.car)] = e.mark; });
+          const kept183 = selected.filter(t => markByCar183[Number(t[0])] !== '⑳');
+          if (kept183.length) { selected.length = 0; kept183.forEach(t => selected.push(t)); }
+          const groups183 = res.lineSummaryList || [];
+          const seqPts183 = [];
+          groups183.forEach(g => (g.members || []).forEach(m => seqPts183.push((FEATURE_POINT_BASELINE.markPoints || {})[m.convertedMark] ?? 0.5)));
+          let calm183 = 0;
+          let wsum183 = 0;
+          for (let i = 0; i < seqPts183.length; i++) { const w = seqPts183.slice(Math.max(0, i - 1), Math.min(seqPts183.length, i + 2)); const mm = w.reduce((a, b) => a + b, 0) / w.length; wsum183 += Math.sqrt(w.reduce((a, b) => a + (b - mm) * (b - mm), 0) / w.length); }
+          if (seqPts183.length && wsum183 / seqPts183.length < 0.90) calm183++;
+          const honIdx183 = groups183.findIndex(g => (g.members || []).some(m => m.convertedMark === '◎'));
+          const honG183 = honIdx183 >= 0 ? groups183[honIdx183] : null;
+          if (honG183 && !honG183.isTanki && (honG183.members || []).length >= 3) calm183++;
+          if (honG183 && (honG183.members || []).some(m => m.convertedMark === '◯')) calm183++;
+          if (honG183) { const ms183 = honG183.members || []; const p183 = ms183.findIndex(m => m.convertedMark === '◎'); const nb183 = [ms183[p183 - 1], ms183[p183 + 1]].filter(Boolean).map(m => m.convertedMark); if (nb183.includes('◯')) calm183++; }
+          if (groups183.filter(g => g.isTanki).length <= 1) calm183++;
+          if (!(honIdx183 > 0 && groups183[honIdx183 - 1].isTanki)) calm183++;
+          if (calm183 === 3) {
+            const WEAK183 = new Set(['★', '☆', '⑳', '●', '▲', '✖', 'T', '星']);
+            const keptW183 = selected.filter(t => !WEAK183.has(markByCar183[Number(t[0])]));
+            if (keptW183.length) { selected.length = 0; keptW183.forEach(t => selected.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6053,7 +6105,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.182';
+    const APP_RELEASE_LABEL = '更新版 v3.183';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
