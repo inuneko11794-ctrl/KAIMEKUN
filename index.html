@@ -4654,6 +4654,23 @@
           });
         }
       } catch (e) {}
+      // 3着◯の手術（v3.175、帯67・超堅/T2のみ）: 実レースの「当たったレースの中のハズレ券」で最大の塊が3着◯（21.8%）で、
+      // CSVでも超堅 2,780点・39.3% / T2 11,122点・57.1% と弱い層のため、本線3連単から外す。ただし芯は残す:
+      // 超堅は ◎→△×3着◯（838点・75.7%・的中55件＝この層の的中のほぼ全部）、T2は △→▲×3着◯（1,557点・90.2%）と
+      // ◎→✕×3着◯（252点・103.5%）。切り過ぎて3連単が空になるレース（超堅で最大31R）には適用しない。2車単・厳選は対象外。
+      try {
+        if (!res.isGirlsRace && (tierOfRace === -1 || tierOfRace === 2) && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && selected.length) {
+          const markByCar175 = {};
+          (res.entries || []).forEach(e => { markByCar175[Number(e.car)] = e.mark; });
+          const keepPair175 = tierOfRace === -1 ? ['◎>△'] : ['△>▲', '◎>✕'];
+          const kept175 = selected.filter(t => {
+            if (markByCar175[Number(t[2])] !== '◯') return true;
+            const pk = (markByCar175[Number(t[0])] || '') + '>' + (markByCar175[Number(t[1])] || '');
+            return keepPair175.includes(pk);
+          });
+          if (kept175.length && kept175.length !== selected.length) { selected.length = 0; kept175.forEach(t => selected.push(t)); }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -5634,8 +5651,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.96-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.174';
+    const APP_RELEASE_VERSION = '3.97-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.175';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
