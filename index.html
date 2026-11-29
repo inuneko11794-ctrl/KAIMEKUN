@@ -4593,9 +4593,12 @@
       // 3連単でそのペアが持っていた万車は手放す（T3✕>◎で13件など）。荒れるレースでは2車単の配当自体が上がる
       // （万車レースの2車単中央値4,560円 vs それ以外580円）ため、補いは2車単側で受ける設計。
       // 結果を見て再調整する前提の第一弾。補いブロック（次のブロック）より前に置き、移籍ペアを補いで戻さない。
+      // v3.174: T2/T3に ◎>◯・◯>◎ も移籍へ追加。万車レースで◎◯決着はT2 8件・T3 9件しかなく（本命ペア決着は
+      // ほぼ△絡み: T2 118件中94件・T3 138件中115件）、◎◯は2車単でだけ持つ形にする。対象はT2/T3のみで、
+      // T0の芯（◎>◯ 48,744点）と超堅（◯>◎ 104.2%）には触れない。
       try {
         if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
-          const MOVE_PAIRS = { '0': ['◎>T', '◎>⑳'], '1': ['△>▲'], '2': ['◎>⑳', '◯>✕', '△>◯'], '3': ['◯>✕', '☆>◎', '▲>△', '✕>◎'] };
+          const MOVE_PAIRS = { '0': ['◎>T', '◎>⑳'], '1': ['△>▲'], '2': ['◎>⑳', '◯>✕', '△>◯', '◎>◯', '◯>◎'], '3': ['◯>✕', '☆>◎', '▲>△', '✕>◎', '◎>◯', '◯>◎'] };
           const rulesM = MOVE_PAIRS[String(tierOfRace)] || [];
           if (rulesM.length && selected.length) {
             const markByCarM = {};
@@ -4614,6 +4617,24 @@
               const haveM = new Set(exacta.map(t => t.map(Number).join('-')));
               movedPairsM.forEach(([a, b]) => { const k = a + '-' + b; if (!haveM.has(k)) { haveM.add(k); exacta.push([a, b]); } });
             }
+          }
+        }
+      } catch (e) {}
+      // △絡みの2車単は常時入れる（v3.174、帯67・T2/T3のみ）: △は荒れの入口（万車の本命ペア決着はほぼ△絡み）。
+      // △→全車・全車→△ を本線2車単に必ず入れる。追加分の実測（25,477R）: T2 9.36点/R・的中496件・回収67.0% /
+      // T3 5.26点/R・的中198件・回収55.4%。T2/T3以外には入れない。
+      try {
+        if (!res.isGirlsRace && (tierOfRace === 2 || tierOfRace === 3) && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const daiCar174 = carByMarkShared['△'];
+          if (daiCar174 != null) {
+            const have174 = new Set(exacta.map(t => t.map(Number).join('-')));
+            (res.entries || []).map(e => Number(e.car)).forEach(c => {
+              if (c === Number(daiCar174)) return;
+              [[Number(daiCar174), c], [c, Number(daiCar174)]].forEach(([a, b]) => {
+                const k = a + '-' + b;
+                if (!have174.has(k)) { have174.add(k); exacta.push([a, b]); }
+              });
+            });
           }
         }
       } catch (e) {}
@@ -5613,8 +5634,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.95-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.173';
+    const APP_RELEASE_VERSION = '3.96-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.174';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
