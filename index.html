@@ -5207,6 +5207,20 @@
           }
         }
       } catch (e) {}
+      // 【第2段階：単勝台数ステージ】(v3.187〜) 買い目が決まった後に台数を数え、台数ごとに実測した調整だけを最後に掛ける。
+      // 台数5の内臓脂肪カット（v3.189、帯67のみ）: 同じペアでも台数で生死が分かれる（✕>✖は台数4で94.1%・台数6/7で83.7%の筋肉だが
+      // 台数5では52.0%の脂肪）。台数5のレースだけ、回収55%未満の内臓脂肪ペア（✕>✖ 52.0%・◎>⑳ 47.5%・◎>▲ 41.3%・
+      // ✕>◯ 36.1%・△>✖ 33.7%）を本線3連単から外す。皮下脂肪（◯>● 59.0%・△>◎ 65.5%・◯>△ 68.5%）はクッションとして残す。
+      // 事前シミュレーション: 切除層14,416点・回収46.0%。全体では18.91→18.29点/R・的中37.7→37.2%・回収86.2→87.5%・万車791→773。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (win || []).length === 5 && selected.length) {
+          const markByCar189 = {};
+          (res.entries || []).forEach(e => { markByCar189[Number(e.car)] = e.mark; });
+          const cut189 = ['✕>✖', '◎>⑳', '◎>▲', '✕>◯', '△>✖'];
+          const kept189 = selected.filter(t => !cut189.includes((markByCar189[Number(t[0])] || '') + '>' + (markByCar189[Number(t[1])] || '')));
+          if (kept189.length && kept189.length !== selected.length) { selected.length = 0; kept189.forEach(t => selected.push(t)); }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6188,7 +6202,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.188';
+    const APP_RELEASE_LABEL = '更新版 v3.189';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
