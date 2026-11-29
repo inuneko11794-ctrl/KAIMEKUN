@@ -279,7 +279,7 @@
     <div class="hazard-stripes" aria-hidden="true"></div>
 
     <section id="meetingListSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-3">
-      <div><div class="text-xs font-mono-code text-rose-300 font-bold">☣ MEETING HOT LIST // SPECIMEN INDEX</div><h2 class="text-lg font-bold">同じ開催のレース一覧</h2><p class="text-xs text-slate-400">タップでそのレースへ移動。各レースに荒れ度タイプ（💎超堅・🧊鉄板級・T0堅め・T1印集中・T2荒れ・T3荒れ強）を表示。厳選の買い目があるレースには印が付く。</p></div>
+      <div><div class="text-xs font-mono-code text-rose-300 font-bold">☣ MEETING HOT LIST // SPECIMEN INDEX</div><h2 class="text-lg font-bold">同じ開催のレース一覧</h2><p class="text-xs text-slate-400">タップでそのレースへ移動。各レースに荒れ度タイプ（💎超堅🦥・🧊鉄板級・T0堅め🐕・T1印集中🐈・T2荒れ🐒・T3荒れ強🐦）を表示。厳選の買い目があるレースには印が付く。</p></div>
       <div id="meetingListPanel" class="space-y-2"></div>
       <div class="flex gap-2">
         <button id="ticketSheetBtn" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-sm font-bold">📋 この開催の買い目一覧</button>
@@ -4337,18 +4337,18 @@
       if (multiGroups.every(g => (g.members || []).length <= 2)) chaos++;
       if (units >= 3) chaos++;
       if (honP.len === 1) chaos++;
-      if (chaos - wall <= -3) return { tier: -1, label: '💎 超堅', rec: ['sExa', 'sTri'], detail: '堅さ' + wall + '・散り' + chaos + '（印が長いラインに集中）' };
+      if (chaos - wall <= -3) return { tier: -1, label: '💎 超堅 🦥ナマケモノ', rec: ['sExa', 'sTri'], detail: '堅さ' + wall + '・散り' + chaos + '（印が長いラインに集中）' };
       if (units < 3) {
-        if (honHead && honLen >= 4) return { tier: 0, label: '🛡️ T0 堅め・◎厚壁', rec: ['sExa', 'sTri'], detail: '印ユニット' + units + '・◎が4車ラインの先頭' };
-        return { tier: 0, label: '🛡️ T0 堅め', rec: ['sExa', 'sTri'], detail: '印ユニット' + units };
+        if (honHead && honLen >= 4) return { tier: 0, label: '🛡️ T0 堅め・◎厚壁 🐕イヌ', rec: ['sExa', 'sTri'], detail: '印ユニット' + units + '・◎が4車ラインの先頭' };
+        return { tier: 0, label: '🛡️ T0 堅め 🐕イヌ', rec: ['sExa', 'sTri'], detail: '印ユニット' + units };
       }
-      if (honHeadLong) return { tier: 1, label: '🎯 T1 印集中・◎頭長', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・◎が長いラインの先頭' };
+      if (honHeadLong) return { tier: 1, label: '🎯 T1 印集中・◎頭長 🐈ネコ', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・◎が長いラインの先頭' };
       if (tanki >= 1) {
-        if (!honHead && honLen === 2) return { tier: 3, label: '🔥 T3 荒れ強・◎番手', rec: ['tro', 'sExa', 'sTri'], detail: '印ユニット' + units + '・単騎' + tanki + '・◎は2車ラインの番手' };
-        if (!honHead && honLen >= 3) return { tier: 3, label: '🔥 T3 荒れ強・◎ライン中', rec: ['tro', 'sTri'], detail: '印ユニット' + units + '・単騎' + tanki + '・◎はラインの中' };
-        return { tier: 3, label: '🔥 T3 荒れ強', rec: ['tro', 'sTri'], detail: '印ユニット' + units + '・単騎' + tanki };
+        if (!honHead && honLen === 2) return { tier: 3, label: '🔥 T3 荒れ強・◎番手 🐦ハチドリ', rec: ['tro', 'sExa', 'sTri'], detail: '印ユニット' + units + '・単騎' + tanki + '・◎は2車ラインの番手' };
+        if (!honHead && honLen >= 3) return { tier: 3, label: '🔥 T3 荒れ強・◎ライン中 🐦ハチドリ', rec: ['tro', 'sTri'], detail: '印ユニット' + units + '・単騎' + tanki + '・◎はラインの中' };
+        return { tier: 3, label: '🔥 T3 荒れ強 🐦ハチドリ', rec: ['tro', 'sTri'], detail: '印ユニット' + units + '・単騎' + tanki };
       }
-      return { tier: 2, label: '🌊 T2 荒れ', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・単騎なし' };
+      return { tier: 2, label: '🌊 T2 荒れ 🐒サル', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・単騎なし' };
     }
     // 鉄板級：超堅の中でも特に堅い形（7車立てのみ・2026年検証で非万車率84.0%・◎勝率71.9%）
     function solidLockOf(res, p) {
@@ -6127,7 +6127,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.184';
+    const APP_RELEASE_LABEL = '更新版 v3.185';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
