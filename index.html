@@ -5168,6 +5168,22 @@
           });
         }
       } catch (e) {}
+      // 単勝台数の切除（v3.187、帯67のみ）: 単勝の台数（＝2車単の頭の散らばり）は荒れの物差しで、台数6以上では
+      // ◎◯決着率が18.5%まで落ちる（3台では47.8%）。その帯で本線3連単に残っていた ◯→◎（3,410点・回収52.5%）/
+      // T→◎（545点・的中0）/ ◯→☆（987点・44.2%）を切除する（実測25,477R、カレッタ発案）。
+      // 事前シミュレーション: 18.02→17.81点/R・回収86.7→87.2%・万車捕捉777→775。空になるレースには適用しない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && selected.length && (win || []).length >= 6) {
+          const markByCar187 = {};
+          (res.entries || []).forEach(e => { markByCar187[Number(e.car)] = e.mark; });
+          const isCut187 = t => {
+            const h = markByCar187[Number(t[0])], p = markByCar187[Number(t[1])];
+            return (h === '◯' && (p === '◎' || p === '☆')) || (h === 'T' && p === '◎');
+          };
+          const kept187 = selected.filter(t => !isCut187(t));
+          if (kept187.length) { selected.length = 0; kept187.forEach(t => selected.push(t)); }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6149,7 +6165,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.186';
+    const APP_RELEASE_LABEL = '更新版 v3.187';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
