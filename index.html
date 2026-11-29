@@ -977,6 +977,16 @@
           </div>
           <div id="galleryWall" class="px-4 py-5 space-y-8 max-w-3xl mx-auto"></div>
           <div class="text-center text-[11px] pb-8" style="color:#8a7a5c">― 展示は保存済みレースの新しい順（最大24点）―</div>
+          <div style="background:linear-gradient(180deg,#0b0b1a 0%,#05050f 100%);color:#e8e2cf">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-7">
+                <div class="text-lg font-bold tracking-widest" style="color:#f0d48a">特別展 ― 堅い目の終焉</div>
+                <div class="text-[11px] pt-1" style="color:#9a92a8">作者：薬用石鹸 ／ ◎が沈み、いちばん暗い光が勝ったレースだけを集めた部屋</div>
+              </div>
+              <div id="galleryBHWall" class="space-y-9"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#6d6780">― ブラックホール・コレクション ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -2923,6 +2933,60 @@
           else { const ph = document.createElement('div'); ph.className = 'text-xs p-3'; ph.style.color = '#8a7a5c'; ph.textContent = 'まだ白いキャンバス（結果待ち）'; frame.appendChild(ph); }
           pair.appendChild(frame);
         }
+        ex.appendChild(pair);
+        ex.appendChild(cap);
+        wall.appendChild(ex);
+      }
+      renderGalleryBH();
+    }
+    // 特別展「堅い目の終焉」（v3.181）: ◎が3着内に沈み、勝ち車が★・星・⑳・●のレース（ブラックホール）だけを暗い壁に掛ける。
+    function renderGalleryBH() {
+      const wall = document.getElementById('galleryBHWall');
+      if (!wall) return;
+      wall.innerHTML = '';
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && r.resultOrder && Array.isArray(r.entries) && r.entries.length)
+        .slice().sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || '')));
+      const exhibits = [];
+      for (const race of src) {
+        if (exhibits.length >= 12) break;
+        let res = null;
+        try { res = analyzeRace(race); } catch (e) { res = null; }
+        if (!res || res.isGirlsRace) continue;
+        const fin = String(race.resultOrder || '').match(/[1-9]/g) ? String(race.resultOrder).match(/[1-9]/g).map(Number).slice(0, 3) : [];
+        if (fin.length < 3) continue;
+        const hon = (res.entries || []).find(e => e.mark === '◎');
+        const win = (res.entries || []).find(e => Number(e.car) === fin[0]);
+        if (!hon || !win) continue;
+        if (fin.includes(Number(hon.car))) continue;
+        if (!['★', '星', '⑳', '●'].includes(win.mark)) continue;
+        exhibits.push({ race, res, win });
+      }
+      if (!exhibits.length) {
+        wall.innerHTML = '<div class="text-sm text-center" style="color:#6d6780">まだ崩壊した星はありません。</div>';
+        return;
+      }
+      for (const { race, res, win } of exhibits) {
+        const ex = document.createElement('div');
+        const pair = document.createElement('div');
+        pair.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        for (const kind of ['formation', 'result']) {
+          const frame = document.createElement('div');
+          frame.style.cssText = 'background:#10101f;padding:10px;border:1px solid #8a7433;box-shadow:0 0 24px rgba(240,212,138,0.12);border-radius:4px';
+          const label = document.createElement('div');
+          label.className = 'text-[10px] pb-1';
+          label.style.color = '#9a92a8';
+          label.textContent = kind === 'formation' ? '並びの絵' : '結果の絵';
+          frame.appendChild(label);
+          const [cv, ctx] = paintCanvas(640, 400, false);
+          const okDraw = kind === 'formation' ? (drawFormationPainting(ctx, 640, 400, res, false), true) : drawResultPainting(ctx, 640, 400, res, race, false);
+          if (okDraw) frame.appendChild(cv);
+          pair.appendChild(frame);
+        }
+        const cap = document.createElement('div');
+        cap.className = 'pt-3 text-center';
+        const finTxt = '結果 ' + race.resultOrder + (race.payout ? ' ／ 3連単 ' + Number(race.payout).toLocaleString() + '円' : '');
+        cap.innerHTML = '<div class="text-sm font-bold" style="color:#f0d48a">' + String(race.id || '無題') + '</div>'
+          + '<div class="text-[11px]" style="color:#9a92a8">' + (race.eventDate || '') + ' ― ' + finTxt + ' ― 勝ち車は ' + Number(win.car) + '番（' + win.mark + '）、いちばん暗い光</div>';
         ex.appendChild(pair);
         ex.appendChild(cap);
         wall.appendChild(ex);
@@ -5933,7 +5997,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.180';
+    const APP_RELEASE_LABEL = '更新版 v3.181';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
