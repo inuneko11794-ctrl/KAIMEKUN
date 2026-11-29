@@ -645,6 +645,22 @@
       </div>
     </section>
 
+    <!-- 結果まとめて貼り付け合体 -->
+    <section class="glass-panel rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-mono-code text-amber-300 font-bold">▼ STEP 3: 結果まとめて貼り付け合体</span>
+        <select id="bulkResultMeetingSelect" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+      </div>
+      <textarea id="bulkResultInput" rows="5" placeholder="1行に1レース： 6R 3-5-2 108550&#10;7R 1-2-4 3240 850&#10;（R番号 着順 3連単払戻 [2車単払戻] [単勝払戻]）" class="w-full bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 text-xs font-mono-code text-slate-200 focus:border-amber-400 focus:outline-none"></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button id="bulkResultCheckBtn" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs text-cyan-200 font-bold">照合する</button>
+        <button id="bulkResultApplyBtn" type="button" disabled class="px-3 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs text-amber-200 font-bold disabled:opacity-40">合体する</button>
+        <button id="manshaExportBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-200 font-bold">🔥 万車ノートJSON書き出し</button>
+        <span id="bulkResultStatus" class="text-xs text-slate-400 self-center"></span>
+      </div>
+      <div id="bulkResultPreview" class="space-y-1"></div>
+    </section>
+
     <!-- コントロール & レースセレクター + iframe埋め込みコード発行 -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="glass-panel rounded-2xl p-4 lg:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
@@ -3503,6 +3519,128 @@
       } catch (e) { sfx('save'); }
     });
 
+    // ===== 結果まとめて貼り付け合体 =====
+    const bulkVenueOf = r => { const m = String(r.id || '').match(/^(.+?)\d+R/); return m ? m[1] : String(r.id || ''); };
+    const bulkMeetingKeyOf = r => (r.eventDate || r.dataEntryDate || '') + '|' + bulkVenueOf(r);
+    const bulkRaceNoOf = r => { const m = String(r.id || '').match(/(\d+)R/); return m ? Number(m[1]) : null; };
+    let bulkParsedRows = [];
+    function refreshBulkMeetingSelect() {
+      const sel = document.getElementById('bulkResultMeetingSelect'); if (!sel) return;
+      const prev = sel.value;
+      const groups = new Map();
+      (allRaces || []).forEach(r => { const k = bulkMeetingKeyOf(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+      const keys = [...groups.keys()].sort();
+      sel.innerHTML = keys.map(k => {
+        const rs = groups.get(k), noRes = rs.filter(r => !r.resultOrder).length;
+        const label = k.replace('|', ' ') + '（' + rs.length + 'R・結果未入力' + noRes + '）';
+        return '<option value="' + k.replace(/"/g, '&quot;') + '">' + label + '</option>';
+      }).join('');
+      if (keys.includes(prev)) sel.value = prev;
+    }
+    function parseBulkResultLines() {
+      const key = document.getElementById('bulkResultMeetingSelect').value;
+      const targets = (allRaces || []).filter(r => bulkMeetingKeyOf(r) === key);
+      const byNo = new Map(); targets.forEach(r => { const n = bulkRaceNoOf(r); if (n != null && !byNo.has(n)) byNo.set(n, r); });
+      const seen = new Set();
+      const text = document.getElementById('bulkResultInput').value || '';
+      return text.split(/\n/).map(raw => raw.trim()).filter(Boolean).map(line => {
+        const row = { line, ok: false, warn: '', race: null, raceNo: null, order: null, payout: null, exactaPayout: null, winPayout: null };
+        const clean = line.replace(/,/g, '');
+        const rm = clean.match(/(\d{1,2})\s*R/i), om = clean.match(/([1-9])\s*[-ー－]\s*([1-9])\s*[-ー－]\s*([1-9])/);
+        let restNums = [];
+        if (om) { row.order = [Number(om[1]), Number(om[2]), Number(om[3])]; restNums = clean.slice(om.index + om[0].length).match(/\d+/g) || []; }
+        else {
+          const parts = clean.split(/\s+/), ti = parts.findIndex(t => /^([1-9])([1-9])([1-9])$/.test(t));
+          if (ti >= 0) { const tm = parts[ti].match(/^([1-9])([1-9])([1-9])$/); row.order = [Number(tm[1]), Number(tm[2]), Number(tm[3])]; restNums = parts.slice(ti + 1).map(t => (t.match(/\d+/) || [])[0]).filter(Boolean); }
+        }
+        if (!rm || !row.order) { row.warn = '書式エラー'; return row; }
+        row.raceNo = Number(rm[1]);
+        if (restNums.length >= 1) row.payout = Number(restNums[0]);
+        if (restNums.length >= 2) row.exactaPayout = Number(restNums[1]);
+        if (restNums.length >= 3) row.winPayout = Number(restNums[2]);
+        if (seen.has(row.raceNo)) { row.warn = '行が重複'; return row; }
+        seen.add(row.raceNo);
+        const race = byNo.get(row.raceNo);
+        if (!race) { row.warn = '対象レースなし'; return row; }
+        row.race = race;
+        const cars = new Set((race.entries || []).map(e => Number(e.car)));
+        if (new Set(row.order).size !== 3 || !row.order.every(c => cars.has(c))) { row.warn = '車番が並びに無い'; return row; }
+        if (!row.payout) { row.warn = '3連単払戻なし'; return row; }
+        if (race.resultOrder) row.warn = '結果あり（上書き）';
+        row.ok = true;
+        return row;
+      });
+    }
+    function renderBulkPreview() {
+      const box = document.getElementById('bulkResultPreview'); if (!box) return;
+      box.innerHTML = bulkParsedRows.map(r => {
+        const chip = r.ok
+          ? (r.warn ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">' + r.warn + '</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">合体OK</span>')
+          : '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">' + (r.warn || 'エラー') + '</span>';
+        const body = r.order ? (r.raceNo + 'R ' + r.order.join('-') + ' ／ 3連単 ' + (r.payout ? r.payout.toLocaleString() + '円' : '--') + (r.exactaPayout ? ' ／ 2車単 ' + r.exactaPayout.toLocaleString() + '円' : '')) : r.line;
+        return '<div class="flex items-center justify-between gap-2 text-xs font-mono-code bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-1.5"><span class="text-slate-200 truncate">' + body + '</span>' + chip + '</div>';
+      }).join('');
+      const okCount = bulkParsedRows.filter(r => r.ok).length;
+      document.getElementById('bulkResultStatus').textContent = bulkParsedRows.length ? ('照合 ' + bulkParsedRows.length + '件 ／ 合体可能 ' + okCount + '件') : '';
+      document.getElementById('bulkResultApplyBtn').disabled = okCount === 0;
+    }
+    const bulkMeetingSel = document.getElementById('bulkResultMeetingSelect');
+    if (bulkMeetingSel) bulkMeetingSel.addEventListener('focus', refreshBulkMeetingSelect);
+    const bulkCheckBtn = document.getElementById('bulkResultCheckBtn');
+    if (bulkCheckBtn) bulkCheckBtn.addEventListener('click', () => { refreshBulkMeetingSelect(); bulkParsedRows = parseBulkResultLines(); renderBulkPreview(); sfx('tap'); });
+    const bulkApplyBtn = document.getElementById('bulkResultApplyBtn');
+    if (bulkApplyBtn) bulkApplyBtn.addEventListener('click', () => {
+      let applied = 0;
+      bulkParsedRows.filter(r => r.ok).forEach(r => {
+        const race = r.race;
+        race.resultOrder = r.order.join('-');
+        race.payout = r.payout;
+        if (r.exactaPayout) race.exactaPayout = r.exactaPayout;
+        if (r.winPayout) race.winPayout = r.winPayout;
+        race.resultRecordedAt = new Date().toISOString();
+        if (!race.autoTickets) ensureRaceTickets(race);
+        learnAdaptiveReasonPoints(race);
+        applied++;
+      });
+      if (applied) {
+        persistRaces(); refreshVerticalStockList(); updateBatchStats(); renderCurrentRace(); renderBetLab();
+        showToast('💾 ' + applied + '件の結果を合体しました！'); sfx('save');
+      }
+      bulkParsedRows = []; renderBulkPreview(); refreshBulkMeetingSelect();
+      document.getElementById('bulkResultInput').value = '';
+    });
+    const manshaBtn = document.getElementById('manshaExportBtn');
+    if (manshaBtn) manshaBtn.addEventListener('click', () => {
+      refreshBulkMeetingSelect();
+      const key = document.getElementById('bulkResultMeetingSelect').value;
+      const list = (allRaces || []).filter(r => r.resultOrder && Number(r.payout) >= 10000 && (!key || bulkMeetingKeyOf(r) === key));
+      const nameOf = (r, car) => { const e = (r.entries || []).find(e => Number(e.car) === car); return e ? (e.name || '') : ''; };
+      const races = list.map(r => {
+        const fin = String(r.resultOrder).match(/[1-9]/g).map(Number).slice(0, 3);
+        const idm = String(r.id || '').match(/^(.+?)(\d+)R\s*(.*)$/);
+        return {
+          id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const x = Math.random() * 16 | 0; return (c === 'x' ? x : (x & 0x3 | 0x8)).toString(16); }),
+          date: r.eventDate || '', venue: idm ? idm[1] : '', cup: '', dayLabel: '', stack: null,
+          raceNo: idm ? Number(idm[2]) : bulkRaceNoOf(r), klass: idm ? idm[3] : '',
+          first: { car: fin[0], name: nameOf(r, fin[0]), tech: '' },
+          second: { car: fin[1], name: nameOf(r, fin[1]), tech: '' },
+          third: { car: fin[2], name: nameOf(r, fin[2]), tech: '' },
+          sanrentan: Number(r.payout), sanPop: null,
+          nirentan: r.exactaPayout ? Number(r.exactaPayout) : null, niPop: null,
+          source: 'user'
+        };
+      });
+      if (!races.length) { showToast('万車レースがありません'); return; }
+      const blob = new Blob([JSON.stringify({ races }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mansha_note_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      showToast('🔥 万車 ' + races.length + '件を書き出しました');
+    });
+    refreshBulkMeetingSelect();
+
     // ===== 効果音（WebAudio合成・音源ファイル不要） =====
     let sfxCtx = null;
     const sfxOn = () => { try { return localStorage.getItem('kaimekun_sfx') !== 'off'; } catch (e) { return true; } };
@@ -6193,7 +6331,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.190';
+    const APP_RELEASE_LABEL = '更新版 v3.191';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
