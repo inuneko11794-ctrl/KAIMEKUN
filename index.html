@@ -949,6 +949,15 @@
           <p class="text-xs text-slate-500">原子は選手、結合は隣り合い、鎖はライン。DNAが中身の性質なら、こちらは形そのものの安定さ。</p>
         </div>
 
+        <div class="mt-4 rounded-xl border border-sky-400/30 bg-slate-950/80 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-sky-200">📈 チャート // BOLLINGER CHART</div>
+            <span id="chartMeta" class="text-xs font-mono-code text-slate-400">分析待機中</span>
+          </div>
+          <div id="chartBody"><div class="text-xs text-slate-500 p-1">出走表を読み込むとチャートを表示</div></div>
+          <p class="text-xs text-slate-500">並び順に印の実績点を並べた価格チャート。青い帯は移動平均±1σ、帯の幅がレースのボラティリティ。</p>
+        </div>
+
         <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-fuchsia-200">🎨 薬用石鹸 個展 // SOLO EXHIBITION</div>
@@ -2806,6 +2815,52 @@
       if (meta) meta.textContent = '分析完了';
     }
 
+    // チャート（表示専用・v3.182）: 並び順の印点数を価格に見立て、移動平均（3車窓）±1σのボリンジャーバンドを描く。買い目・学習には触れない。
+    function renderRaceChart(res) {
+      const body = document.getElementById('chartBody');
+      if (!body) return;
+      const meta = document.getElementById('chartMeta');
+      const groups = (res && res.lineSummaryList) || [];
+      const seq = [];
+      for (const g of groups) for (const m of (g.members || [])) seq.push({ car: Number(m.car), mark: m.convertedMark, pts: paintPtsOf(m.convertedMark) });
+      if (seq.length < 3) { body.innerHTML = '<div class="text-xs text-slate-500 p-1">チャートを描くデータが足りません</div>'; return; }
+      const vals = seq.map(s => s.pts);
+      const ma = [], up = [], dn = []; let widthSum = 0;
+      for (let i = 0; i < vals.length; i++) {
+        const w = vals.slice(Math.max(0, i - 1), Math.min(vals.length, i + 2));
+        const m = w.reduce((a, b) => a + b, 0) / w.length;
+        const sd = Math.sqrt(w.reduce((a, b) => a + (b - m) * (b - m), 0) / w.length);
+        ma.push(m); up.push(m + sd); dn.push(m - sd); widthSum += sd;
+      }
+      const width = widthSum / vals.length;
+      const sea = width < 0.85 ? '凪' : width < 1.05 ? '小波' : width < 1.25 ? '大波' : '嵐';
+      const [cv, ctx] = paintCanvas(640, 300, false);
+      const W = 640, H = 300, padL = 26, padR = 14, padT = 18, padB = 24;
+      const maxV = 5.6, minV = 0;
+      const X = i => padL + (i / (vals.length - 1)) * (W - padL - padR);
+      const Y = v => padT + (1 - (v - minV) / (maxV - minV)) * (H - padT - padB);
+      ctx.beginPath();
+      up.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+      for (let i = vals.length - 1; i >= 0; i--) ctx.lineTo(X(i), Y(dn[i]));
+      ctx.closePath(); ctx.fillStyle = 'rgba(61,90,153,0.45)'; ctx.fill();
+      const line = (arr, col, dash, wdt) => { ctx.beginPath(); ctx.setLineDash(dash || []); arr.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.strokeStyle = col; ctx.lineWidth = wdt || 1.4; ctx.stroke(); ctx.setLineDash([]); };
+      line(up, 'rgba(127,159,212,0.8)', [4, 4], 1); line(dn, 'rgba(127,159,212,0.8)', [4, 4], 1);
+      line(ma, '#9FD8FF', null, 2);
+      line(vals, '#FFD34D', null, 2.4);
+      seq.forEach((s, i) => {
+        ctx.beginPath(); ctx.arc(X(i), Y(s.pts), 7, 0, 7); ctx.fillStyle = PAINT_COLORS[s.mark] || '#FFD34D'; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(s.car), X(i), Y(s.pts) - 11);
+      });
+      body.innerHTML = '';
+      body.appendChild(cv);
+      const note = document.createElement('div');
+      note.className = 'text-xs text-sky-100/90 pt-1';
+      note.textContent = 'ボラティリティ（帯の平均幅）' + width.toFixed(2) + ' ― 海は「' + sea + '」。帯を突き抜ける光は、周りから浮いた強さと弱さ。';
+      body.appendChild(note);
+      if (meta) meta.textContent = '分析完了';
+    }
+
     // 薬用石鹸 個展（表示専用・v3.179）: レースを絵画として展示する。第一室＝並びの絵（配置は並び、色は印、光は印の実績点）、
     // 第二室＝結果の絵（着順が構図：表彰台の3車が大きく光り、着外は小さく沈む）。予測・買い目・学習には一切触れない。
     const PAINT_COLORS = { '◎': '#FFD34D', '◯': '#9FD8FF', '△': '#FF9A3D', '✕': '#3DDBB9', '⑳': '#C39BFF', '●': '#8FB8FF', '▲': '#FFB03D', '✖': '#E07AD7', '☆': '#FFB3C8', '★': '#FFE27A', 'T': '#B8C4CE', '星': '#FFD3A0', '☽': '#A0C8E8', '☾': '#A0C8E8' };
@@ -3089,6 +3144,7 @@
       try { renderEchoScan(res); } catch (error) { console.error('[KAIMEKUN] ECHO描画エラー', error); }
       try { renderVitalSigns(res); } catch (error) { console.error('[KAIMEKUN] バイタル描画エラー', error); }
       try { renderStructure(res); } catch (error) { console.error('[KAIMEKUN] 構造式描画エラー', error); }
+      try { renderRaceChart(res); } catch (error) { console.error('[KAIMEKUN] チャート描画エラー', error); }
       try { renderPaintings(res, race); } catch (error) { console.error('[KAIMEKUN] 個展描画エラー', error); }
 
       document.getElementById('coupAlertBadge').textContent = `下剋上:${res.coupScore} / ちぎれ:${res.abandonScore}`;
@@ -5997,7 +6053,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.181';
+    const APP_RELEASE_LABEL = '更新版 v3.182';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
