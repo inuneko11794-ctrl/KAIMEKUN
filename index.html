@@ -4580,6 +4580,37 @@
           }
         }
       } catch (e) {}
+      // ペアの移籍（v3.172、帯67のみ）: 点数あたり2車単が勝つペアは、本線3連単から外して本線2車単にだけ残す。
+      // 実測（25,477R・CSV、3連単→2車単の点数あたり回収）: T3◯>✕ 42.7%→85.8% / T0◎>T 79.6%→109.2% /
+      // T1△>▲ 81.4%→108.0% / T2◎>⑳ 70.4%→87.9% / T2◯>✕ 60.5%→76.9% / T3☆>◎ 59.5%→83.1% /
+      // T3✕>◎ 48.4%→65.3% / T3▲>△ 56.2%→78.5% / T2△>◯ 54.4%→64.2% / T0◎>⑳ 61.1%→71.5%。
+      // 3連単でそのペアが持っていた万車は手放す（T3✕>◎で13件など）。荒れるレースでは2車単の配当自体が上がる
+      // （万車レースの2車単中央値4,560円 vs それ以外580円）ため、補いは2車単側で受ける設計。
+      // 結果を見て再調整する前提の第一弾。補いブロック（次のブロック）より前に置き、移籍ペアを補いで戻さない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const MOVE_PAIRS = { '0': ['◎>T', '◎>⑳'], '1': ['△>▲'], '2': ['◎>⑳', '◯>✕', '△>◯'], '3': ['◯>✕', '☆>◎', '▲>△', '✕>◎'] };
+          const rulesM = MOVE_PAIRS[String(tierOfRace)] || [];
+          if (rulesM.length && selected.length) {
+            const markByCarM = {};
+            (res.entries || []).forEach(e => { markByCarM[Number(e.car)] = e.mark; });
+            const ruleSetM = new Set(rulesM);
+            const movedPairsM = new Map();
+            const keptM = [];
+            selected.forEach(t => {
+              const a = Number(t[0]), b = Number(t[1]);
+              const pk = (markByCarM[a] || '') + '>' + (markByCarM[b] || '');
+              if (ruleSetM.has(pk)) { const ck = a + '-' + b; if (!movedPairsM.has(ck)) movedPairsM.set(ck, [a, b]); }
+              else keptM.push(t);
+            });
+            if (movedPairsM.size) {
+              selected.length = 0; keptM.forEach(t => selected.push(t));
+              const haveM = new Set(exacta.map(t => t.map(Number).join('-')));
+              movedPairsM.forEach(([a, b]) => { const k = a + '-' + b; if (!haveM.has(k)) { haveM.add(k); exacta.push([a, b]); } });
+            }
+          }
+        }
+      } catch (e) {}
       // T0・T3の補い（v3.170でT0、v3.171でT3、帯67のみ）: 本線3連単に含まれる1-2着ペアを本線2車単にも入れる。
       // 実測（25,477R・帯67）: 本線3連単の外れのうち「1-2着ペアは合っていたのに3着で外れた」のは全体の28%
       // （T0 35%・T3 31%）。T0は補い率 19.5%→24.1%。T3は新規に補う209R・補い率 27.2%→28.4%。
@@ -5569,8 +5600,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.93-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.171';
+    const APP_RELEASE_VERSION = '3.94-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.172';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
