@@ -5184,6 +5184,29 @@
           if (kept187.length) { selected.length = 0; kept187.forEach(t => selected.push(t)); }
         }
       } catch (e) {}
+      // 台数6以上の◎◯細流し（v3.188、帯67のみ）: 台数6/7で◎◯決着した971件を解剖すると、3着は△・✕・●で74%を占め、
+      // 3連単が拾えなかった主因は3着外し（108件）ではなくペア券自体の不在（736件）だった（T2/T3の移籍とv3.187の切除の複合）。
+      // 台数6以上のレースだけ、◎→◯・◯→◎×3着{△・✕・●}の細い流しを戻す（カレッタの深掘りからの処方）。
+      // 事前シミュレーション: 対象5,251Rで+4.8点/R・新規的中605・追加層回収69.5%・万車+16。全体では17.81→18.91点/R・的中35.0→37.7%・回収87.2→86.2%。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (win || []).length >= 6) {
+          const markByCar188 = {};
+          (res.entries || []).forEach(e => { markByCar188[Number(e.car)] = e.mark; });
+          const allCars188 = (res.entries || []).map(e => Number(e.car));
+          const hon188 = allCars188.find(c => markByCar188[c] === '◎');
+          const tai188 = allCars188.find(c => markByCar188[c] === '◯');
+          if (hon188 != null && tai188 != null) {
+            const thirds188 = allCars188.filter(c => ['△', '✕', '●'].includes(markByCar188[c]));
+            [[hon188, tai188], [tai188, hon188]].forEach(([a, b]) => {
+              thirds188.forEach(th => {
+                if (th === a || th === b) return;
+                const tk = [a, b, th];
+                if (!selected.some(t => t[0] === tk[0] && t[1] === tk[1] && t[2] === tk[2])) selected.push(tk);
+              });
+            });
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6165,7 +6188,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.187';
+    const APP_RELEASE_LABEL = '更新版 v3.188';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
