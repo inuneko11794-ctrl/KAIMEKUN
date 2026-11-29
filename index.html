@@ -316,6 +316,9 @@
         <div class="space-y-2"><div class="text-sm font-bold">期間指定成績</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="betStatsDateBasis" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm"><option value="event">開催日で検索</option><option value="entry" selected>データ入力日で検索</option></select><label class="text-xs text-slate-300">開始日<input id="betStatsFrom" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label><label class="text-xs text-slate-300">終了日<input id="betStatsTo" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label></div><div class="flex justify-end"><button id="clearBetStatsRangeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs">期間をクリア</button></div></div>
         <div id="betStatsSummary" class="text-xs text-slate-200"></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="betStatsRows"></tbody></table></div>
+        <div class="pt-3"><div class="text-sm font-bold text-amber-200 mb-2">将棋盤 // 四分割トントン率</div>
+        <div id="shogiBoardSummary" class="text-xs text-slate-200 mb-2"></div>
+        <div id="shogiBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
         <details class="pt-3"><summary class="text-sm font-bold text-amber-200 mb-2 cursor-pointer select-none">洛書フィルター別成績（各条件1点・100円）</summary>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">条件</th><th>発動R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="rakushoStatsRows"></tbody></table></div>
         <div id="rakushoStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
@@ -5987,6 +5990,29 @@
       const retroCount = eligibleNormal.filter(r => r.autoTickets.generatedAfterResult).length;
       document.getElementById('betStatsSummary').textContent = '買い目を固定して集計: ' + Math.max(...rows.map(x=>x.n),0) + 'R / 1点100円' + (retroCount ? `（うち遡及生成 ${retroCount}R）` : '');
       document.getElementById('betStatsRows').innerHTML = rows.map(x=>'<tr class="border-b border-slate-800"><td class="py-2">'+x.label+'</td><td>'+x.n+'</td><td>'+x.hits+'</td><td>'+x.rate.toFixed(2)+'%</td><td>'+(x.investment==null?'—':x.investment.toLocaleString()+'円')+'</td><td>'+(x.roi==null?'—':x.roi.toFixed(2)+'%')+'</td></tr>').join('');
+      // 将棋盤（四分割トントン率）: 本線3連単+2車単の合算で、レースごとにトントン以上かを数える
+      const shogiEl = document.getElementById('shogiBoardGrid'), shogiSum = document.getElementById('shogiBoardSummary');
+      if (shogiEl) {
+        const shogiData = eligibleNormal.filter(r => Number(r.payout) > 0 && Number(r.exactaPayout) > 0);
+        const shogiCalc = rs => {
+          let n = 0, tt = 0, inv = 0, ret = 0;
+          for (const r of rs) {
+            const fin = parseFinish(r), T = r.autoTickets || {};
+            const tri = T.trifecta || [], exa = T.exacta || [];
+            const stake = (tri.length + exa.length) * 100; if (!stake) continue;
+            const triHit = tri.some(t => t.join('-') === fin.join('-'));
+            const exaHit = exa.some(t => Number(t[0]) === fin[0] && Number(t[1]) === fin[1]);
+            const back = (triHit ? Number(r.payout) : 0) + (exaHit ? Number(r.exactaPayout) : 0);
+            n++; inv += stake; ret += back; if (back >= stake) tt++;
+          }
+          return { n, tt, rate: n ? tt / n * 100 : 0, roi: inv ? ret / inv * 100 : 0 };
+        };
+        const shogiTierOf = r => { try { return chaosTierOf(analyzeRace(r)).tier; } catch (e) { return null; } };
+        const shogiCells = [{ label: '全体', rs: shogiData }, { label: '超堅 🦥', rs: shogiData.filter(r => shogiTierOf(r) === -1) }, { label: 'T0 🐕', rs: shogiData.filter(r => shogiTierOf(r) === 0) }, { label: 'T1 🐈', rs: shogiData.filter(r => shogiTierOf(r) === 1) }, { label: 'T2 🐒', rs: shogiData.filter(r => shogiTierOf(r) === 2) }, { label: 'T3 🐦', rs: shogiData.filter(r => shogiTierOf(r) === 3) }];
+        const shogiAll = shogiCalc(shogiData);
+        if (shogiSum) shogiSum.textContent = '本線合算 回収率 ' + shogiAll.roi.toFixed(1) + '% ／ トントン率 ' + shogiAll.rate.toFixed(1) + '%（' + shogiAll.tt + '/' + shogiAll.n + 'R）';
+        shogiEl.innerHTML = shogiCells.map(c => { const v = shogiCalc(c.rs); return '<div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5 text-center"><div class="text-[11px] text-slate-400">' + c.label + '</div><div class="text-lg font-extrabold text-amber-200">' + (v.n ? v.rate.toFixed(1) + '%' : '--') + '</div><div class="text-[11px] text-slate-400">トントン以上 ' + v.tt + '/' + v.n + 'R</div></div>'; }).join('');
+      }
       const ruleIds=['L1','L2','L3','L4','L5','L6','R1','V1','V2','V3','V4','V5','Q1','Q2','Q3','H1','H2'];
       const ruleLabels={L1:'洛書L1',L2:'洛書L2',L3:'洛書L3',L4:'洛書L4',L5:'洛書L5',L6:'洛書L6',R1:'回転R1',V1:'縦1',V2:'縦2',V3:'縦3',V4:'縦4',V5:'縦5',Q1:'並び宮Q1',Q2:'並び宮Q2',Q3:'並び宮Q3',H1:'河図H1',H2:'河図H2'};
       const ruleRows=ruleIds.map(id=>{
@@ -6347,7 +6373,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.192';
+    const APP_RELEASE_LABEL = '更新版 v3.193';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
