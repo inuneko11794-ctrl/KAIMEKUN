@@ -4196,9 +4196,15 @@
         }
       } catch (e) {}
       // 超堅（帯67）は本線3連単から車番合計11以上の組み合わせを外す（25,477R検証: 8.02点・的中42.6%・回収54.7% → 4.28点・27.8%・73.4%。失う的中245件は払戻中央値390円の激安のみ）
+      // v3.173 床: カットで全滅するレースが156件（超堅の9.4%）あったため、全滅するときだけ合計が最小の券を残す。
+      // 後段の補充経路（頭追加は超堅で停止・☆★追加は集合が空だと不発・B型流しは条件外）が全て閉じていて戻らなかった。
       try {
         if ((res.entries.length === 6 || res.entries.length === 7) && !res.isGirlsRace && tierOfRace === -1) {
           const keptSum = selected.filter(t => Number(t[0]) + Number(t[1]) + Number(t[2]) <= 10);
+          if (!keptSum.length && selected.length) {
+            const minSum = Math.min(...selected.map(t => Number(t[0]) + Number(t[1]) + Number(t[2])));
+            selected.forEach(t => { if (Number(t[0]) + Number(t[1]) + Number(t[2]) === minSum) keptSum.push(t); });
+          }
           selected.length = 0; keptSum.forEach(t => selected.push(t));
         }
       } catch (e) {}
@@ -4641,6 +4647,13 @@
           const groupsG3 = res.lineSummaryList || [];
           const alphaG3 = new Set();
           groupsG3.forEach((g, gi) => { if (gi >= groupsG3.length - 1) return; (g.members || []).forEach(m => { const c = Number(m.car); if (markByCarG[c] === 'T' && c <= 5) alphaG3.add(c); }); });
+          // v3.173 受け皿: 厳選ペアが空（◎6番・◯7番・△1番など、頭セルの車番配置でペアが作れない）だと、
+          // ここから組み直す本線3連単が全滅する（バックアップのガールズ98Rを現行コードで再生すると12Rで再現）。
+          // 空のときだけ、本印3車（◎◯△）の全順ペアで代用する。通常ケースには一切触れない。
+          if (!selPairsG.length) {
+            const coreG = ['◎', '◯', '△'].map(mk => allCarsG.find(c => markByCarG[c] === mk)).filter(c => c !== undefined);
+            coreG.forEach(a => coreG.forEach(b => { if (a !== b) selPairsG.push([a, b]); }));
+          }
           exacta.length = 0;
           selPairsG.forEach(p => exacta.push(p));
           // v3.168: ガールズ本線2車単に ◎→△（厳選セル漏れ分）と ◎→● を追加。●は並び全体を1ラインとみた仮想変換で
@@ -5600,8 +5613,8 @@
     })();
 
 
-    const APP_RELEASE_VERSION = '3.94-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.172';
+    const APP_RELEASE_VERSION = '3.95-20261129';
+    const APP_RELEASE_LABEL = '更新版 v3.173';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
