@@ -748,6 +748,12 @@
             <span id="raceSearchCount" class="text-xs text-slate-400 shrink-0"></span>
             <button id="raceNoResultBtn" type="button" class="shrink-0 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs">着順未入力のみ</button>
             <button id="raceManshaBtn" type="button" class="shrink-0 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs">🔥万車券のみ</button>
+            <select id="raceSortMode" class="shrink-0 bg-slate-900/90 border border-slate-700 rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="input">入力順</option>
+              <option value="time">時間順</option>
+              <option value="chaos">荒れ度順</option>
+              <option value="timeChaos">時間→荒れ度</option>
+            </select>
           </div>
           <div class="flex items-center gap-2">
             <select id="raceSelector" class="min-w-0 flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
@@ -4968,6 +4974,16 @@
     document.getElementById('raceSelector').addEventListener('change', (e) => { currentRaceIdx = parseInt(e.target.value, 10); renderCurrentRace(); refreshVerticalStockList(); renderBetLab(); sfx('tap'); });
     let raceNoResultOnly = false;
     let raceManshaOnly = false;
+    let raceSortMode = 'input';
+    const sortTierCache = new WeakMap();
+    function raceTierRank(race) {
+      if (!race) return -3;
+      if (sortTierCache.has(race)) return sortTierCache.get(race);
+      let rank = -3;
+      try { const r0 = analyzeRace(race); if (r0) rank = r0.isGirlsRace ? -2 : chaosTierOf(r0).tier; } catch (e) {}
+      sortTierCache.set(race, rank);
+      return rank;
+    }
     function applyRaceSearch() {
       const input = document.getElementById('raceSearchInput'), sel = document.getElementById('raceSelector'), cnt = document.getElementById('raceSearchCount');
       if (!input || !sel) return -1;
@@ -4984,16 +5000,28 @@
       {
         const curVal = sel.value;
         const opts = [...sel.options];
-        if (raceNoResultOnly) {
-          const keyOf = o => { const r = allRaces[parseInt(o.value, 10)] || {}; const rn = String(r.id || '').match(/(\d+)R/); return (r.eventDate || r.dataEntryDate || '9999-99-99') + '|' + (r.startTime || '99:99') + '|' + String(rn ? Number(rn[1]) : 999).padStart(3, '0') + '|' + String(parseInt(o.value, 10)).padStart(6, '0'); };
-          opts.sort((a, b) => keyOf(a) < keyOf(b) ? -1 : 1).forEach(o => sel.appendChild(o));
-        } else {
-          opts.sort((a, b) => parseInt(a.value, 10) - parseInt(b.value, 10)).forEach(o => sel.appendChild(o));
-        }
+        const idxOf = o => parseInt(o.value, 10);
+        const raceOf = o => allRaces[idxOf(o)] || {};
+        const dateOf = r => (r.eventDate || r.dataEntryDate || '9999-99-99');
+        const timeOf = r => (r.startTime || '99:99');
+        const noOf = r => { const rn = String(r.id || '').match(/(\d+)R/); return rn ? Number(rn[1]) : 999; };
+        const cmpS = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+        const cmpTime = (a, b) => cmpS(dateOf(raceOf(a)), dateOf(raceOf(b))) || cmpS(timeOf(raceOf(a)), timeOf(raceOf(b))) || (noOf(raceOf(a)) - noOf(raceOf(b))) || (idxOf(a) - idxOf(b));
+        const cmpChaos = (a, b) => (raceTierRank(raceOf(b)) - raceTierRank(raceOf(a))) || cmpTime(a, b);
+        const cmpTimeChaos = (a, b) => cmpS(dateOf(raceOf(a)), dateOf(raceOf(b))) || cmpS(timeOf(raceOf(a)), timeOf(raceOf(b))) || (raceTierRank(raceOf(b)) - raceTierRank(raceOf(a))) || (noOf(raceOf(a)) - noOf(raceOf(b))) || (idxOf(a) - idxOf(b));
+        let cmp = null;
+        if (raceSortMode === 'time') cmp = cmpTime;
+        else if (raceSortMode === 'chaos') cmp = cmpChaos;
+        else if (raceSortMode === 'timeChaos') cmp = cmpTimeChaos;
+        else if (raceNoResultOnly) cmp = cmpTime;
+        if (cmp) opts.sort(cmp).forEach(o => sel.appendChild(o));
+        else opts.sort((a, b) => idxOf(a) - idxOf(b)).forEach(o => sel.appendChild(o));
         sel.value = curVal;
       }
       return first;
     }
+    const raceSortModeEl = document.getElementById('raceSortMode');
+    if (raceSortModeEl) raceSortModeEl.addEventListener('change', () => { raceSortMode = raceSortModeEl.value; applyRaceSearch(); });
     const raceNoResultBtnEl = document.getElementById('raceNoResultBtn');
     if (raceNoResultBtnEl) raceNoResultBtnEl.addEventListener('click', () => {
       raceNoResultOnly = !raceNoResultOnly;
@@ -7599,7 +7627,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.253';
+    const APP_RELEASE_LABEL = '更新版 v3.254';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
