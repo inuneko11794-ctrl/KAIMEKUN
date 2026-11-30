@@ -1080,10 +1080,6 @@
           @keyframes hkCutLines { 0% { transform:translateX(-3%); } 100% { transform:translateX(3%); } }
           @keyframes hkOrb { 0% { opacity:0; transform:scale(.25); } 55% { opacity:.9; } 100% { opacity:.55; transform:scale(1.25); } }
           .bs-scene.on .bs-orb { animation:hkOrb 2.6s ease-out both; }
-          @keyframes hkSuck { 0% { transform:scale(1); filter:brightness(.92); } 70% { filter:brightness(1.05); } 100% { transform:scale(2.7); filter:brightness(1.32); } }
-          .bs-scene[data-scene="art"].on .bs-bg { animation:hkSuck 11.8s cubic-bezier(.55,.06,.85,.4) both; transform-origin:50% 47%; }
-          @keyframes hkTextJourney { 0% { opacity:0; transform:translateY(26px) scale(.94); } 7% { opacity:1; transform:none; } 62% { opacity:1; } 100% { opacity:0; transform:scale(1.7); } }
-          .bs-scene[data-scene="art"].on .bs-text { animation:hkTextJourney 11.5s ease-out both; }
           @keyframes hkKenBurns { 0% { transform:scale(1.03) translate(0,0); } 100% { transform:scale(1.13) translate(-1.2%,1%); } }
           .bs-scene .bs-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
           .bs-scene.on .bs-bg { animation:hkKenBurns 3.4s ease-out both; }
@@ -7603,7 +7599,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.252';
+    const APP_RELEASE_LABEL = '更新版 v3.253';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8072,8 +8068,8 @@
     pre.style.cssText = 'position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 46%,#16283f,#02040a 72%)';
     show.appendChild(pre); scenes.pre = pre;
     ['art','music','space','snipe','keirin'].forEach(function(k){ scenes[k] = show.querySelector('[data-scene="' + k + '"]'); });
-    var order = ['pre','art','keirin'];
-    var names = { pre:'PROLOGUE ― 序幕', art:'素数 ― 吸い込まれる', keirin:'FINAL ― 競輪' };
+    var order = ['pre','art','music','space','snipe','keirin'];
+    var names = { pre:'PROLOGUE ― 序幕', art:'OPENING 01/05 ― 浪裏', music:'OPENING 02/05 ― 旋律', space:'OPENING 03/05 ― 宇宙', snipe:'OPENING 04/05 ― 宇宙狙撃', keirin:'OPENING 05/05 ― 競輪' };
     function el(css, text) { var d = document.createElement('div'); d.style.cssText = css; if (text != null) d.textContent = text; return d; }
     function addBg(scene, img) {
       var bg = el('background-image:linear-gradient(180deg,rgba(2,6,14,.16),rgba(2,6,14,.42)),url(assets/' + img + ')');
@@ -8091,8 +8087,8 @@
       pt.className = 'bs-phrase'; scenes.pre.appendChild(pt);
     })();
     // 01 アート ― 浪裏（実写画）
-    addBg(scenes.art, 'boot_riemann.webp');
-    addText(scenes.art, '素 数', '#f8fbff', '2px 2px 0 rgba(10,26,54,.85),0 0 26px rgba(160,200,255,.75)');
+    addBg(scenes.art, 'boot_wave.webp');
+    addText(scenes.art, '浪 裏', '#f8fbff', '2px 2px 0 rgba(10,26,54,.85),0 0 26px rgba(160,200,255,.75)');
     // 02 音楽 ― 旋律（実写画）
     addBg(scenes.music, 'boot_music.webp');
     addText(scenes.music, '旋 律', '#fdf4ff', '2px 2px 0 rgba(30,16,64,.85),0 0 26px rgba(210,170,255,.8)');
@@ -8190,20 +8186,7 @@
       keepAlive();
       var t = AC.currentTime + 0.02;
       if (key === 'pre') { tone(98, t, 2.4, 'sine', 0.16); tone(147, t + 0.4, 2.0, 'sine', 0.05); noiseS(t, 2.2, 300, 700, 0.12); tone(1568, t + 1.25, 1.1, 'sine', 0.05); tone(2093, t + 1.25, 0.9, 'sine', 0.03); }
-      else if (key === 'art') {
-        tone(98, t, 3.0, 'sine', 0.12); tone(300, t + 0.1, 2.2, 'sine', 0.05, 920);
-        [523.25, 587.33, 659.25, 783.99, 880, 1046.5].forEach(function(fr, i){ tone(fr, t + 0.25 + i * 0.16, 0.9, 'sine', 0.07); });
-        [130.81, 98, 130.81, 98].forEach(function(fr, i){ tone(fr * 2, t + 1.7 + i * 1.05, 1.0, 'sine', 0.07); });
-        var mel = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 880, 783.99, 880, 1046.5, 783.99, 659.25, 587.33, 523.25];
-        mel.forEach(function(fr, i){
-          tone(fr, t + 1.72 + i * 0.21, 1.15, 'triangle', 0.26);
-          tone(fr, t + 1.72 + i * 0.21, 1.15, 'sine', 0.09);
-          if (i % 4 === 0) tone(fr * 0.75, t + 1.72 + i * 0.21, 1.0, 'sine', 0.06);
-        });
-        tone(180, t + 7.4, 3.4, 'sine', 0.05, 1500); noiseS(t + 7.4, 3.6, 400, 2600, 0.16);
-        tone(880, t + 9.7, 0.08, 'square', 0.06); tone(880, t + 9.95, 0.08, 'square', 0.06); tone(1318.5, t + 10.4, 0.3, 'square', 0.08);
-        noiseHit(t + 11.15); tone(130, t + 11.15, 0.35, 'sine', 0.5, 38);
-      }
+      else if (key === 'art') { noiseS(t, 2.6, 380, 980, 0.5); tone(196, t, 2.0, 'sine', 0.10); tone(72, t + 0.95, 0.85, 'sine', 0.30, 40); noiseS(t + 1.5, 1.2, 500, 1500, 0.22); }
       else if (key === 'music') {
         [130.81, 98, 130.81, 98].forEach(function(fr, i){ tone(fr * 2, t + i * 1.05, 1.0, 'sine', 0.07); });
         var mel = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 880, 783.99, 880, 1046.5, 783.99, 659.25, 587.33, 523.25];
@@ -8245,7 +8228,7 @@
       setTimeout(function(){ if (show.parentNode) show.parentNode.removeChild(show); }, 1600);
     }
     setTimeout(function(){ show.classList.add('go'); }, START);
-    var DUR = { pre:2800, art:11500, keirin:7000 };
+    var DUR = { pre:2800, art:2800, music:4600, space:2800, snipe:2800, keirin:7000 };
     var acc = START;
     order.forEach(function(key, i){
       var sceneAt = acc; acc += (DUR[key] || SLOT);
