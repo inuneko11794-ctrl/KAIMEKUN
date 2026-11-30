@@ -249,6 +249,28 @@
     .dept-plate::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); opacity: .55; }
     html.light-theme .dept-plate { color: #b45309; }
     html.light-theme .dept-plate::after { background: linear-gradient(90deg, rgba(217,119,6,.5), transparent); }
+  /* ===== GENOME COMMAND // 本気テーマ（v3.230・表示のみ） ===== */
+  body{background-color:#04070d;background-image:radial-gradient(900px 420px at 78% -6%,rgba(64,140,255,.14),transparent 60%),radial-gradient(760px 420px at 8% 104%,rgba(255,70,90,.08),transparent 60%),linear-gradient(rgba(111,183,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(111,183,255,.05) 1px,transparent 1px),linear-gradient(180deg,#04070d 0%,#060b14 52%,#030509 100%);background-size:auto,auto,44px 44px,44px 44px,auto;color:#dbe7f3}
+  .glass-panel{background:rgba(8,15,26,.86);border-color:rgba(111,183,255,.28);box-shadow:0 10px 34px rgba(0,0,0,.62),inset 0 1px 0 rgba(159,208,255,.10)}
+  .prism-border::before{background:linear-gradient(135deg,#38bdf8,#ffb340,#fb7185)}
+  ::-webkit-scrollbar-track{background:#060b14}
+  ::-webkit-scrollbar-thumb{background:#2c4a73}
+  ::-webkit-scrollbar-thumb:hover{background:#ffb340}
+  .bg-slate-950/70,.bg-slate-950/80,.bg-slate-950/90{background-color:rgba(5,9,16,.70)!important}
+  .bg-slate-950{background-color:rgba(4,8,15,.94)!important}
+  .bg-slate-900,.bg-slate-900/90,.bg-slate-900/80,.bg-slate-900/70,.bg-slate-900/60{background-color:rgba(13,22,38,.58)!important}
+  .bg-slate-800{background-color:rgba(24,38,60,.52)!important}
+  .bg-slate-800/80{background-color:rgba(24,38,60,.58)!important}
+  .text-slate-400,.text-slate-300{color:#a9c0d8!important}
+  .border-slate-800,.border-slate-700{border-color:rgba(111,183,255,.24)!important}
+  .border-slate-600{border-color:rgba(111,183,255,.42)!important}
+  .workspace-tabs{background:rgba(5,9,16,.94);border-color:rgba(111,183,255,.35)}
+  .workspace-tab{background:rgba(11,21,38,.9);border-color:rgba(111,183,255,.25);color:#cfe4fa}
+  .workspace-data-card{background:rgba(7,13,22,.86);border-color:rgba(111,183,255,.32)}
+  .fg-chip{border-color:rgba(111,183,255,.45);background:rgba(111,183,255,.10);color:#a9d4ff}
+  .fg-title{color:#6fb7ff}
+  .dept-plate{color:#6fb7ff}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #6fb7ff;outline-offset:3px}
   </style>
 </head>
 <body class="p-3 sm:p-6">
@@ -7496,7 +7518,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.229';
+    const APP_RELEASE_LABEL = '更新版 v3.230';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
