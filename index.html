@@ -4994,6 +4994,9 @@
       const cars = Object.keys(info).map(Number);
       const out = [];
       const bigField = cars.length >= 9;
+      // 厳選3連単のチリツモ（v3.218、帯67・T0のみ）: △>▲ × 3着☆ は 429点・的中4・回収36.5%・
+      // 働き率0.23・5000円以上1件と、厳選の中で唯一の死にセルだったため落とす。
+      const tierSel218 = (() => { try { return chaosTierOf(res).tier; } catch (e) { return null; } })();
       pairs.forEach(({ a, p, key, am, pm }) => {
         if (SELECT_TRI_CUT.has(key) || SELECT_TRI_BAD_CELL.has(key)) return;
         if (am + '→' + pm === '◎→△' || am + '→' + pm === '◯→△') return;
@@ -5004,6 +5007,7 @@
           if (x === 8 || (x === 9 && !bigField)) return;
           if (['T', '★', '⑳'].includes(info[x].conv)) return;
           if (a + p + x === 6) return;
+          if (tierSel218 === 0 && cars.length <= 7 && am === '△' && pm === '▲' && info[x].conv === '☆') return;
           out.push([a, p, x]);
         });
       });
@@ -7107,7 +7111,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.217';
+    const APP_RELEASE_LABEL = '更新版 v3.218';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
