@@ -272,14 +272,14 @@
   .dept-plate{color:#6fb7ff}
   button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #6fb7ff;outline-offset:3px}
   /* 題名の立体化（v3.232）: 押し出し影で彫刻文字にし、ゆっくり浮かせる */
-  .hk-title3d{background-image:linear-gradient(92deg,#9fd0ff 0%,#e8f4ff 34%,#ffd98a 68%,#ff9db0 100%)!important;filter:drop-shadow(1px 1px 0 #000) drop-shadow(2px 2px 0 rgba(0,0,0,.88)) drop-shadow(3px 3px 0 rgba(0,0,0,.72)) drop-shadow(4px 5px 0 rgba(0,0,0,.55)) drop-shadow(0 0 20px rgba(111,183,255,.38)) drop-shadow(8px 14px 18px rgba(0,0,0,.7));transform:perspective(700px) rotateX(7deg);transform-origin:left center;animation:hkFloat 5.5s ease-in-out infinite}
+  .hk-title3d{background-image:linear-gradient(92deg,#9fd0ff 0%,#e8f4ff 34%,#ffd98a 68%,#ff9db0 100%)!important;filter:drop-shadow(-1px -1px 0 rgba(225,244,255,.85)) drop-shadow(1px 1px 0 #4a7dbb) drop-shadow(2px 2px 0 #38629c) drop-shadow(3px 3px 0 #2a4d7e) drop-shadow(4px 5px 0 #1d375c) drop-shadow(0 0 22px rgba(111,183,255,.5)) drop-shadow(9px 15px 20px rgba(0,0,0,.75));transform:perspective(700px) rotateX(7deg);transform-origin:left center;animation:hkFloat 5.5s ease-in-out infinite}
   @keyframes hkFloat{0%,100%{transform:perspective(700px) rotateX(7deg) translateY(0)}50%{transform:perspective(700px) rotateX(7deg) translateY(-2.5px)}}
   html.light-theme .hk-title3d{filter:drop-shadow(1px 1px 0 rgba(120,90,20,.55)) drop-shadow(2px 2px 0 rgba(120,90,20,.4)) drop-shadow(4px 8px 12px rgba(90,60,0,.25))}
   /* サイト全体の立体化（v3.233）: パネルは浮き、ボタンは押し込め、入力欄は彫り込む */
-  .glass-panel{box-shadow:inset 0 1px 0 rgba(190,225,255,.38),inset 0 -18px 28px rgba(0,0,0,.38),0 3px 0 #000408,0 12px 26px rgba(0,0,0,.75),0 0 0 1px rgba(111,183,255,.10)}
+  .glass-panel{box-shadow:inset 0 1.5px 0 rgba(205,235,255,.55),inset 0 -18px 28px rgba(0,0,0,.38),0 3px 0 #1a2f4d,0 5px 0 #0d1a2c,0 14px 28px rgba(0,0,0,.78),0 0 22px rgba(111,183,255,.10)!important}
   h2,h3{text-shadow:1px 1px 0 #000,2px 2px 0 rgba(0,0,0,.72),0 0 14px rgba(111,183,255,.28)}
   html.light-theme h2,html.light-theme h3{text-shadow:1px 1px 0 rgba(120,100,60,.35),2px 3px 6px rgba(90,70,30,.22)}
-  button{box-shadow:0 4px 0 rgba(0,0,0,.92),0 10px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)}
+  button{box-shadow:0 4px 0 rgba(2,6,12,.95),0 9px 16px rgba(0,0,0,.6),inset 0 1.5px 0 rgba(255,255,255,.35)!important}
   button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.92),0 4px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
   input,select,textarea{box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 rgba(160,210,255,.14)}
   html.light-theme input,html.light-theme select,html.light-theme textarea{box-shadow:inset 0 2px 5px rgba(90,70,30,.22)}
@@ -289,7 +289,7 @@
 </head>
 <body class="p-3 sm:p-6">
   <div id="bootIris" aria-hidden="true"><div class="lens"></div></div>
-<div id="bootShow" aria-hidden="true" style="position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;opacity:0;background:linear-gradient(115deg,#03060c 55%,#081426);animation:hkShowSafety .1s 3.6s forwards">
+<div id="bootShow" aria-hidden="true" style="position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;opacity:0;background:linear-gradient(115deg,#03060c 55%,#081426)">
   <div class="bs-scene" data-scene="fish" style="display:none;position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 110%,#0b3550 0%,#04101f 62%)"></div>
   <div class="bs-scene" data-scene="art" style="display:none;position:absolute;inset:0;background:linear-gradient(180deg,#0a1224 0%,#13294d 70%,#0a1224 100%)"></div>
   <div class="bs-scene" data-scene="sniper" style="display:none;position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 50%,#0a1f14 0%,#030a06 70%)"></div>
@@ -1080,6 +1080,7 @@
           @keyframes hkShowSafety { to { opacity:0; visibility:hidden; } }
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
+          #bootShow { animation:hkShowSafety .1s 3.6s forwards; }
           #bootShow.go { animation:hkShowIn .22s ease-out both, hkShowOut .38s ease-in 1.62s both; }
           @keyframes hkFishSwim { 0% { transform:translate(-16vw,0) rotate(-5deg); opacity:0; } 10% { opacity:1; } 30% { transform:translate(22vw,-16px) rotate(4deg); opacity:1; } 55% { transform:translate(55vw,8px) rotate(-4deg); opacity:1; } 80% { transform:translate(88vw,-10px) rotate(3deg); opacity:1; } 100% { transform:translate(118vw,0) rotate(-3deg); opacity:0; } }
           #bootShow.go .bs-fish { animation:hkFishSwim var(--t,1.3s) cubic-bezier(.4,.05,.6,.5) var(--d,0s) both; }
@@ -7569,7 +7570,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.235';
+    const APP_RELEASE_LABEL = '更新版 v3.236';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
