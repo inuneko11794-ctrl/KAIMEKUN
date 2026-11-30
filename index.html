@@ -238,7 +238,7 @@
     /* ===== 総合案内所フロアガイド（v3.194） ===== */
     html { scroll-behavior: smooth; }
     section[id] { scroll-margin-top: 84px; }
-    #floorGuide { position: sticky; top: 8px; z-index: 40; scrollbar-width: none; }
+    #floorGuide { position: sticky; top: 62px; z-index: 40; scrollbar-width: none; }
     #floorGuide::-webkit-scrollbar { display: none; }
     .fg-chip { flex: 0 0 auto; padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.10); color: #fde68a; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
     .fg-chip:active { transform: scale(.97); }
@@ -246,7 +246,7 @@
     html.light-theme .fg-chip { border-color: rgba(217,119,6,.5); background: rgba(245,158,11,.12); color: #92400e; }
     html.light-theme .fg-title { color: #64748b; }
     .dept-plate { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; color: #fbbf24; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .22em; }
-    .dept-plate::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(251,191,36,.55), transparent); }
+    .dept-plate::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); opacity: .55; }
     html.light-theme .dept-plate { color: #b45309; }
     html.light-theme .dept-plate::after { background: linear-gradient(90deg, rgba(217,119,6,.5), transparent); }
   </style>
@@ -293,17 +293,17 @@
     <div class="hazard-stripes" aria-hidden="true"></div>
     <nav id="floorGuide" class="glass-panel rounded-2xl px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
       <span class="fg-title">🏛 総合案内所</span>
-      <a class="fg-chip" href="#meetingListSection">🏢 開催</a>
-      <a class="fg-chip" href="#manualBuilderSection">✏️ 受付・合体</a>
-      <a class="fg-chip" href="#raceViewStart">🧪 診察室</a>
-      <a class="fg-chip" href="#clinicSection">🩺 診察・個展</a>
-      <a class="fg-chip" href="#kaimekunBetLab">📊 検査科・将棋盤</a>
-      <a class="fg-chip" href="#rakushoJudgeLab">🔮 洛書の間</a>
-      <a class="fg-chip" href="#karteDrillSection">📝 ドリル</a>
+      <a class="fg-chip" href="#" data-tab="analysis" data-target="meetingListSection">🏢 開催</a>
+      <a class="fg-chip" href="#" data-tab="input" data-target="manualBuilderSection">✏️ 受付・合体</a>
+      <a class="fg-chip" href="#" data-tab="analysis" data-target="raceViewStart">🧪 診察室</a>
+      <a class="fg-chip" href="#" data-tab="analysis" data-target="clinicSection">🩺 診察・個展</a>
+      <a class="fg-chip" href="#" data-tab="predict" data-target="kaimekunBetLab">📊 検査科・将棋盤</a>
+      <a class="fg-chip" href="#" data-tab="predict" data-target="rakushoJudgeLab">🔮 洛書の間</a>
+      <a class="fg-chip" href="#" data-tab="analysis" data-target="karteDrillSection">📝 ドリル</a>
     </nav>
 
-    <div class="dept-plate"><span>🏢 開催案内 // MEETINGS</span></div>
     <section id="meetingListSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-3">
+      <div class="dept-plate" style="color:#67e8f9"><span>🏢 開催案内 // MEETINGS</span></div>
       <div><div class="text-xs font-mono-code text-rose-300 font-bold">☣ MEETING HOT LIST // SPECIMEN INDEX</div><h2 class="text-lg font-bold">同じ開催のレース一覧</h2></div>
       <div id="meetingListPanel" class="space-y-2"></div>
       <div class="flex gap-2">
@@ -313,8 +313,8 @@
       <div id="ticketSheetPanel" class="hidden space-y-3"></div>
     </section>
 
-    <div class="dept-plate"><span>📊 検査科 // LABORATORY</span></div>
     <section id="kaimekunBetLab" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="dept-plate" style="color:#fbbf24"><span>📊 検査科 // LABORATORY</span></div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><div class="text-xs font-mono-code text-amber-300 font-bold">AUTO BET MATRIX // EXPERIMENT LOG</div><h2 class="text-lg font-bold">自動買い目・成績検証</h2></div>
         <div class="flex flex-wrap gap-2">
@@ -402,8 +402,8 @@
     </div>
 
     <!-- 洛書・九宮図 独立判定ラボ -->
-    <div class="dept-plate"><span>🔮 洛書の間 // RAKUSHO</span></div>
     <section id="rakushoJudgeLab" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="dept-plate" style="color:#c4b5fd"><span>🔮 洛書の間 // RAKUSHO</span></div>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="text-xs font-mono-code text-amber-300 font-bold">RAKUSHO × KEIRIN MARK MATRIX // GENOME ASSAY</div>
@@ -445,8 +445,8 @@
     </section>
 
     <!-- ✍️ 縦型1レースずつ連続入力＆MD/テキスト即席診断 -->
-    <div class="dept-plate"><span>✏️ 受付 // RECEPTION</span></div>
     <section id="manualBuilderSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-5">
+      <div class="dept-plate" style="color:#6ee7b7"><span>✏️ 受付 // RECEPTION</span></div>
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
           <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-mono-code font-bold">INSTANT MD & TEXT RADAR // SPECIMEN INTAKE</span>
@@ -693,7 +693,6 @@
     </section>
 
     <!-- コントロール & レースセレクター + iframe埋め込みコード発行 -->
-    <div class="dept-plate"><span>🧪 診察室 // EXAMINATION</span></div>
     <section id="raceViewStart" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="glass-panel rounded-2xl p-4 lg:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div class="flex-1">
@@ -1096,8 +1095,8 @@
   </div>
 
     <!-- カルテ診断ドリル -->
-    <div class="dept-plate"><span>📝 研修室 // DRILL ROOM</span></div>
     <section id="karteDrillSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-3">
+      <div class="dept-plate" style="color:#5eead4"><span>📝 研修室 // DRILL ROOM</span></div>
       <div>
         <div class="text-xs font-mono-code text-teal-300 font-bold">KARTE DRILL // CLINICAL READING</div>
         <h2 class="text-lg font-bold">🩺 カルテ診断ドリル</h2>
@@ -6403,7 +6402,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.194';
+    const APP_RELEASE_LABEL = '更新版 v3.195';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -6454,7 +6453,7 @@
       nav.id = 'workspaceTabs';
       nav.className = 'workspace-tabs';
       nav.setAttribute('aria-label','作業画面切替');
-      const tabs = [['predict','予想'],['analysis','レース解析'],['input','データ入力'],['learning','検証・学習'],['data','データ管理']];
+      const tabs = [['predict','🎯 予想'],['analysis','🧪 レース解析'],['input','✏️ データ入力'],['learning','📊 検証・学習'],['data','💾 データ管理']];
       tabs.forEach(([key,label]) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -6499,6 +6498,21 @@
       switchWorkspaceTab(activeWorkspaceTab);
     }
     initWorkspaceTabs();
+    // 総合案内所フロアガイド（v3.195）: タブ再配置の後に案内所をタブバー直後へ移し、チップはタブ切替＋スクロールで案内する
+    try {
+      const fg = document.getElementById('floorGuide');
+      const wt = document.getElementById('workspaceTabs');
+      if (fg && wt && wt.parentNode) wt.parentNode.insertBefore(fg, wt.nextSibling);
+      if (fg) fg.querySelectorAll('.fg-chip').forEach(chip => {
+        chip.addEventListener('click', ev => {
+          ev.preventDefault();
+          const tab = chip.getAttribute('data-tab');
+          const target = document.getElementById(chip.getAttribute('data-target') || '');
+          if (tab && typeof switchWorkspaceTab === 'function') switchWorkspaceTab(tab);
+          if (target) setTimeout(() => { try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60);
+        });
+      });
+    } catch (e) {}
 
     // ===== カルテ診断ドリル（v3.142・表示/遊び専用。買い目生成には一切触らない） =====
     // v3.145：AI対戦を追加。AI診断（a: 1=難病/0=風邪）とAIの勝ち車指名（w: ◎の車番）を症例に埋め込み、回答後に並べて表示する。
