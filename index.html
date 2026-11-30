@@ -1081,7 +1081,7 @@
           @keyframes hkKenBurns { 0% { transform:scale(1.03) translate(0,0); } 100% { transform:scale(1.13) translate(-1.2%,1%); } }
           .bs-scene .bs-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
           .bs-scene.on .bs-bg { animation:hkKenBurns 1.9s ease-out both; }
-          .bs-scene[data-scene="keirin"].on .bs-bg { animation-duration:3.8s; }
+          .bs-scene[data-scene="keirin"].on .bs-bg { animation-duration:4.4s; }
           @keyframes hkPhraseIn { 0% { opacity:0; transform:translateY(16px); } 100% { opacity:1; transform:translateY(0); } }
           .bs-scene.on .bs-phrase { animation:hkPhraseIn .8s ease-out var(--d,0s) both; }
           .bs-scene[data-scene="keirin"].on .bs-text { animation-delay:1.7s; }
@@ -1090,7 +1090,7 @@
           @keyframes hkShowSafety { to { opacity:0; visibility:hidden; } }
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
-          #bootShow { animation:hkShowSafety .1s 12s forwards; }
+          #bootShow { animation:hkShowSafety .1s 12.8s forwards; }
           #bootShow.go { animation:hkShowIn .22s ease-out both; }
           #bootShow.out { animation:hkShowOut 1.05s ease-out both; }
           @keyframes hkFishSwim { 0% { transform:translate(-16vw,0) rotate(-5deg); opacity:0; } 10% { opacity:1; } 30% { transform:translate(22vw,-16px) rotate(4deg); opacity:1; } 55% { transform:translate(55vw,8px) rotate(-4deg); opacity:1; } 80% { transform:translate(88vw,-10px) rotate(3deg); opacity:1; } 100% { transform:translate(118vw,0) rotate(-3deg); opacity:0; } }
@@ -7597,7 +7597,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.243';
+    const APP_RELEASE_LABEL = '更新版 v3.244';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8103,8 +8103,12 @@
       p.className = 'bs-phrase'; scenes.keirin.appendChild(p);
     });
     (function(){
-      var t = el('position:absolute;left:0;right:0;top:64%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(32px,7.6vw,64px);letter-spacing:.14em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),4px 4px 0 rgba(8,20,40,.6),0 0 30px rgba(140,200,255,.85);opacity:0', '発走 ― 観測開始');
+      var t = el('position:absolute;left:0;right:0;top:43%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(30px,7.2vw,60px);letter-spacing:.08em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),4px 4px 0 rgba(8,20,40,.6),0 0 30px rgba(140,200,255,.85);opacity:0', '☣ GENOME LAB');
       t.className = 'bs-text'; scenes.keirin.appendChild(t);
+      var by = el('position:absolute;left:0;right:0;top:56%;text-align:center;font-family:serif;font-weight:700;font-size:clamp(14px,3.4vw,24px);letter-spacing:.5em;color:#cfe6ff;text-shadow:1.5px 1.5px 0 rgba(8,20,40,.9),0 0 16px rgba(140,200,255,.7);opacity:0;--d:2.2s', '― By KEIRIN ―');
+      by.className = 'bs-phrase'; scenes.keirin.appendChild(by);
+      var st = el('position:absolute;left:0;right:0;top:66%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(22px,5.4vw,42px);letter-spacing:.14em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),0 0 24px rgba(140,200,255,.8);opacity:0;--d:2.6s', '発走 ― 観測開始');
+      st.className = 'bs-phrase'; scenes.keirin.appendChild(st);
     })();
     // フィナーレの光
     var flash = el('position:absolute;inset:-30%;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,1) 0%,rgba(255,244,214,.92) 26%,rgba(255,214,140,.55) 48%,rgba(255,190,110,0) 72%);opacity:0;pointer-events:none;z-index:6');
@@ -8183,7 +8187,7 @@
         label.textContent = names[key]; cue(key);
       }, START + i * SLOT);
     });
-    setTimeout(finish, START + 4 * SLOT + 2900);
+    setTimeout(finish, START + 4 * SLOT + 3600);
     document.addEventListener('pointerdown', function(){
       if (done || !show.parentNode) return;
       if (AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} return; }
