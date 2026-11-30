@@ -1084,6 +1084,16 @@
               <div class="text-center text-[11px] pt-7" style="color:#55643f">― 一射入魂。外した弾は数えない主義 ―</div>
             </div>
           </div>
+          <div style="background:linear-gradient(180deg,#1d1016 0%,#0d060a 100%);color:#efe3da">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-7">
+                <div class="text-lg font-bold tracking-widest" style="color:#e5a9bc">🍷 ソムリエ ― 本日の一本</div>
+                <div class="text-[11px] pt-1" style="color:#96707e">開催ごとに、ソムリエが一本だけ選ぶ。迷ったらこれを開けなさい</div>
+              </div>
+              <div id="sommelierList" class="space-y-3"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#6d4a55">― 良いレースは、開けた瞬間に分かる ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -3310,6 +3320,7 @@
       renderCinema();
       renderAquarium();
       renderSniper();
+      renderSommelier();
     }
     // ルパン一味参上（v3.205、表示のみ）: ☆★ラインが3車以上に育ち、別ラインの先頭に△（次元）か✕（五ェ門）が控える形。
     // 実測（帯67・457R）: ★勝率7.2%（★全体3.6%の2倍）・★3着内30.9%・万車率31.9%。
@@ -3484,6 +3495,62 @@
       }
       try { const t = chaosTierOf(res); if (t && t.tier === 3) tags.push('⛈️ ハチドリ（T3）'); } catch (e) {}
       return tags;
+    }
+    // ソムリエ（v3.227、表示のみ）: 開催ごとに1レースを「本日の一本」に選ぶ。
+    function renderSommelier() {
+      const list = document.getElementById('sommelierList');
+      if (!list) return;
+      list.innerHTML = '';
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && Array.isArray(r.entries) && r.entries.length);
+      const meetings = new Map();
+      for (const race of src) {
+        const venue = String(race.id || '').replace(/[0-9０-９]+\s*R.*$/, '').trim() || '無題';
+        const key = (race.eventDate || '') + '|' + venue;
+        if (!meetings.has(key)) meetings.set(key, { venue, date: race.eventDate || '', races: [] });
+        meetings.get(key).races.push(race);
+      }
+      if (!meetings.size) {
+        list.innerHTML = '<div class="text-sm text-center" style="color:#96707e">まだセラーが空です。出走表が届くと、開催ごとに一本ずつ選びます。</div>';
+        return;
+      }
+      const BODY = { '-1': 'ライトボディ ― 澄んだ飲み口', '0': 'ミディアムボディ ― バランス型', '1': 'ミディアムフル ― 少しクセあり', '2': 'フルボディ寄り ― 渋みが効く', '3': 'フルボディ ― 強烈な個性' };
+      const picks = [];
+      for (const mt of meetings.values()) {
+        let best = null;
+        for (const race of mt.races) {
+          const res = galleryResOf(race);
+          if (!res || res.isGirlsRace) continue;
+          const tags = sniperTargetsOf(race, res);
+          let tier = 0;
+          try { tier = chaosTierOf(res).tier; } catch (e) {}
+          let score = tags.length * 3 + Math.max(0, tier) + (tags.some(t => t.includes('ルパン')) ? 2 : 0);
+          const mnum = String(race.id || '').match(/([0-9]+)\s*R/);
+          const rno = mnum ? Number(mnum[1]) : 0;
+          if (!best || score > best.score || (score === best.score && rno > best.rno)) best = { race, res, tags, tier, score, rno };
+        }
+        if (best) picks.push({ mt, ...best });
+      }
+      picks.sort((a, b) => String(b.mt.date).localeCompare(String(a.mt.date)));
+      for (const p of picks.slice(0, 12)) {
+        const { race, tags, tier } = p;
+        let note = '';
+        const m = String(race.resultOrder || '').match(/[1-9]/g);
+        if (m && m.length >= 3) {
+          const pay = Number(race.payout || 0);
+          if (pay >= 7380) note = ' ― 開けてみたら高熱 ' + pay.toLocaleString() + '円。当たり年でした';
+          else if (pay > 0) note = ' ― 開けてみたら ' + pay.toLocaleString() + '円。軽やかな仕上がり';
+          else note = ' ― コルクが飛んだ（結果 ' + race.resultOrder + '）';
+        }
+        const d = document.createElement('div');
+        d.style.cssText = 'border:1px solid #4a2c38;background:rgba(229,169,188,0.05);border-radius:10px;padding:10px 14px';
+        d.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="text-sm font-bold">🍷 ' + p.mt.venue + 'の本日の一本 ― ' + String(race.id || '') + '</div>'
+          + '<div class="text-[11px]" style="color:#96707e">' + p.mt.date + ' ／ 全' + p.mt.races.length + 'レースから選定</div></div>'
+          + '<div class="text-[11px] pt-1" style="color:#d9b7c2">' + (BODY[String(tier)] || '') + (tags.length ? ' ― 香り： ' + tags.join('、') : ' ― 静かな香り。堅実な一本') + '</div>'
+          + (note ? '<div class="text-[11px] pt-1" style="color:#e5a9bc">' + note + '</div>' : '');
+        list.appendChild(d);
+      }
+      if (!picks.length) list.innerHTML = '<div class="text-sm text-center" style="color:#96707e">選べる一本がまだありません。</div>';
     }
     function renderSniper() {
       const list = document.getElementById('sniperList');
@@ -7291,7 +7358,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.226';
+    const APP_RELEASE_LABEL = '更新版 v3.227';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
