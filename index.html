@@ -1096,6 +1096,8 @@
           #bootShow.go .bs-scope { animation:hkScopeIn .8s cubic-bezier(.3,.8,.3,1) both; }
           @keyframes hkDotOn { 0% { opacity:0; transform:scale(2.6); } 100% { opacity:1; transform:scale(1); } }
           #bootShow.go .bs-dot { animation:hkDotOn .3s ease-out .72s both; }
+          @keyframes hkTailWag { 0% { transform:rotate(-11deg); } 100% { transform:rotate(11deg); } }
+          #bootShow.go .bs-tail { transform-box:fill-box; transform-origin:right center; animation:hkTailWag .21s ease-in-out infinite alternate; }
           @keyframes hkDiscRun { 0% { transform:translate(-18vw,0) rotate(-8deg); opacity:0; } 12% { opacity:1; } 88% { opacity:1; } 100% { transform:translate(118vw,-6vh) rotate(10deg); opacity:0; } }
           #bootShow.go .bs-disc { animation:hkDiscRun .95s cubic-bezier(.5,.05,.7,.4) var(--d,0s) both; }
           #bootIris { position:fixed; inset:0; z-index:80; pointer-events:none; animation:hkBootBg 1.25s ease-out .1s both; }
@@ -7570,7 +7572,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.236';
+    const APP_RELEASE_LABEL = '更新版 v3.237';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8042,11 +8044,32 @@
     document.getElementById('bootShowLabel').textContent = names[key];
     function el(css, text) { var d = document.createElement('div'); d.style.cssText = css; if (text != null) d.textContent = text; return d; }
     if (key === 'fish') {
-      var cols = ['#57d7f2','#2ea8c7','#8fe8ff','#ffb340','#57d7f2','#3fc1a8','#8fe8ff','#2ea8c7','#57f2c0','#57d7f2','#ffd97a','#3fc1a8','#8fe8ff','#2ea8c7'];
-      for (var i = 0; i < 14; i++) {
-        var s = 0.7 + (i % 4) * 0.22;
-        var f = el('position:absolute;left:0;top:' + (8 + (i * 53) % 62) + '%;width:' + Math.round(40 * s) + 'px;height:' + Math.round(20 * s) + 'px;background:' + cols[i] + ';clip-path:polygon(0 50%,22% 12%,68% 6%,100% 0,86% 50%,100% 100%,68% 94%,22% 88%);opacity:0;filter:drop-shadow(0 0 6px rgba(87,215,242,.5))');
-        f.className = 'bs-fish'; f.style.setProperty('--d', (i * 0.07).toFixed(2) + 's'); f.style.setProperty('--t', (1.15 + (i % 5) * 0.09).toFixed(2) + 's');
+      scene.appendChild(el('position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(140,220,255,.07) 42%,transparent 55%,rgba(140,220,255,.05) 68%,transparent 80%)'));
+      var defs = document.createElement('div');
+      defs.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs>'
+        + '<linearGradient id="bsGradA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdf1ff"/><stop offset=".55" stop-color="#57d7f2"/><stop offset="1" stop-color="#1d7ea6"/></linearGradient>'
+        + '<linearGradient id="bsGradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeeb0"/><stop offset=".55" stop-color="#ffb340"/><stop offset="1" stop-color="#d96f12"/></linearGradient>'
+        + '<linearGradient id="bsGradC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ffe9"/><stop offset=".55" stop-color="#3fc1a8"/><stop offset="1" stop-color="#177a5e"/></linearGradient>'
+        + '<linearGradient id="bsGradD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd7f4"/><stop offset=".55" stop-color="#ef7fb2"/><stop offset="1" stop-color="#a03d78"/></linearGradient>'
+        + '</defs></svg>';
+      scene.appendChild(defs);
+      var grads = ['bsGradA','bsGradB','bsGradA','bsGradC','bsGradA','bsGradD','bsGradA','bsGradC','bsGradB','bsGradA','bsGradC','bsGradA','bsGradD','bsGradA','bsGradB','bsGradC'];
+      function fishSVG(g) {
+        return '<svg viewBox="0 0 64 28" width="100%" height="100%" style="display:block;overflow:visible">'
+          + '<g class="bs-tail"><path d="M21,14 L3,3.5 L7.5,14 L3,24.5 Z" fill="url(#' + g + ')" opacity=".85"/></g>'
+          + '<path d="M13,14 C23,3.5 43,1.5 57.5,11.5 C59.8,13 59.8,15 57.5,16.5 C43,26.5 23,24.5 13,14 Z" fill="url(#' + g + ')"/>'
+          + '<path d="M31,9.5 L39,2.5 L41.5,10.5 Z" fill="url(#' + g + ')" opacity=".75"/>'
+          + '<path d="M43.5,7.5 C40.8,12 40.8,16 43.5,20.5" stroke="rgba(3,40,58,.35)" stroke-width="1.4" fill="none"/>'
+          + '<circle cx="50.5" cy="11.8" r="2.3" fill="#052630"/><circle cx="51.3" cy="11" r=".8" fill="#eafcff"/>'
+          + '</svg>';
+      }
+      for (var i = 0; i < 16; i++) {
+        var layer = i < 6 ? 0 : (i < 13 ? 1 : 2);
+        var w = layer === 0 ? 34 + (i % 3) * 8 : (layer === 1 ? 58 + (i % 4) * 10 : 92 + (i % 3) * 14);
+        var filt = layer === 0 ? 'blur(1.3px) brightness(.75)' : (layer === 1 ? 'drop-shadow(0 0 5px rgba(87,215,242,.45))' : 'drop-shadow(0 0 10px rgba(140,230,255,.65))');
+        var f = el('position:absolute;left:0;top:' + (6 + (i * 47) % 66) + '%;width:' + w + 'px;height:' + Math.round(w * 0.44) + 'px;opacity:0;filter:' + filt);
+        f.innerHTML = fishSVG(grads[i]);
+        f.className = 'bs-fish'; f.style.setProperty('--d', (i * 0.06).toFixed(2) + 's'); f.style.setProperty('--t', (1.2 + (i % 5) * 0.08).toFixed(2) + 's');
         scene.appendChild(f);
       }
       for (var b = 0; b < 9; b++) {
