@@ -6009,11 +6009,13 @@
           }
         }
       } catch (e) {}
-      // 川崎×三分戦×◎後ろライン（v3.213、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
+      // 川崎×三分戦×◎後ろライン（v3.213→v3.214、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
       // いるほうが強い唯一の会場（◎勝ち50.8%・3着内80.8%、前ライン◎は勝ち36.5%まで落ちる）。
-      // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭を全追加する。
-      // 実測（25,477R）: 対象129R、追加層 3連単+21.0点/R・回収88.1%（新規的中34件）/ 2車単+3.5点/R・回収84.8%（17件）。
+      // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭3連単を全追加する。
+      // 実測（25,477R）: 対象129R、追加層 3連単+21.0点/R・回収88.1%（新規的中34件）。
       // 対照では全会場同条件66.8%・川崎の◎前ライン31.5%まで落ちる、川崎×後ろ◎だけの層。
+      // v3.214: 3連単に寄せた結果、このセルの本線2車単の補いは11件・16,960円（三連単ミスの26.2%）まで痩せたため、
+      // セルでは本線2車単を出さない（55.6点→45.1点・合算回収88.3%→90.8%）。単勝・台数は確定済みで影響なし。
       try {
         if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
           const venue213 = String(race.id || '').startsWith('川崎') ? '川崎' : '';
@@ -6027,15 +6029,13 @@
               if (hon213 !== undefined) {
                 const honLine213 = multi213.findIndex(g => (g.members || []).some(m => Number(m.car) === hon213));
                 if (honLine213 >= 1) {
-                  const haveE213 = new Set(exacta.map(t => t.map(Number).join('-')));
                   const haveT213 = new Set(selected.map(t => t.map(Number).join('-')));
                   allCars213.forEach(b => { if (b === hon213) return;
-                    const ek = hon213 + '-' + b;
-                    if (!haveE213.has(ek)) { haveE213.add(ek); exacta.push([hon213, b]); }
                     allCars213.forEach(c => { if (c === hon213 || c === b) return;
                       const tk = hon213 + '-' + b + '-' + c;
                       if (!haveT213.has(tk)) { haveT213.add(tk); selected.push([hon213, b, c]); } });
                   });
+                  exacta.length = 0;
                 }
               }
             }
@@ -7058,7 +7058,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.213';
+    const APP_RELEASE_LABEL = '更新版 v3.214';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
