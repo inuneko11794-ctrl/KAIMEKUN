@@ -6101,6 +6101,30 @@
           }
         }
       } catch (e) {}
+      // 富山×二分戦×◎後ろライン（v3.223、帯67のみ・ガールズ対象外）: 未保有の◎頭3連単を全追加。
+      // 実測: 対象82Rの盤面回収42.5%→76.2%、全ハズレ34→25件。2車単は追加しない。
+      try {
+        if (!res.isGirlsRace && race && typeof race.id === 'string' && race.id.startsWith('富山')
+          && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const multi223 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2);
+          if (multi223.length === 2) {
+            const hon223 = (res.entries || []).find(e => e.mark === '◎');
+            if (hon223) {
+              const honCar223 = Number(hon223.car);
+              const honLineIdx223 = multi223.findIndex(g => (g.members || []).some(m => Number(m.car) === honCar223));
+              if (honLineIdx223 >= 1) {
+                const have223 = new Set(selected.map(t => t.map(Number).join('-')));
+                const others223 = (res.entries || []).map(e => Number(e.car)).filter(c => c !== honCar223);
+                for (const a of others223) for (const b of others223) {
+                  if (a === b) continue;
+                  const k = honCar223 + '-' + a + '-' + b;
+                  if (!have223.has(k)) { selected.push([honCar223, a, b]); have223.add(k); }
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {}
       // 川崎×三分戦×◎後ろライン（v3.213→v3.214、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
       // いるほうが強い唯一の会場（◎勝ち50.8%・3着内80.8%、前ライン◎は勝ち36.5%まで落ちる）。
       // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭3連単を全追加する。
@@ -7150,7 +7174,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.222';
+    const APP_RELEASE_LABEL = '更新版 v3.223';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
