@@ -1070,7 +1070,7 @@
               </div>
               <div id="aquaTank" class="flex justify-center"></div>
               <div id="aquaSummary" class="pt-6"></div>
-              <div class="text-center text-[11px] pt-7" style="color:#5d84a0">― 強い魚ほど水面近くを泳ぐ ―</div>
+              <div class="text-center text-[11px] pt-7" style="color:#5d84a0">― 強い魚ほど水面近く、ラインは魚群で泳ぐ ―</div>
             </div>
           </div>
         </div>
@@ -3490,10 +3490,19 @@
       const [cv, ctx] = paintCanvas(640, 360, false);
       cv.style.maxWidth = '100%';
       tank.appendChild(cv);
-      const fish = (latest.res.entries || []).map((e, i) => ({
-        car: Number(e.car), mark: e.mark, pts: paintPtsOf(e.mark),
-        x: 50 + i * 78, dir: i % 2 ? -1 : 1, ph: i * 1.37
-      }));
+      const grpOf = {};
+      (latest.res.lineSummaryList || []).forEach((g, gi) => {
+        const ms = g.members || [];
+        if (ms.length >= 2) ms.forEach((m, mi) => { grpOf[Number(m.car)] = { grp: gi, slot: mi }; });
+      });
+      const fish = (latest.res.entries || []).map((e, i) => {
+        const g = grpOf[Number(e.car)] || { grp: -1, slot: 0 };
+        return {
+          car: Number(e.car), mark: e.mark, pts: paintPtsOf(e.mark),
+          x: 50 + i * 78, y: 180, dir: i % 2 ? -1 : 1, ph: i * 1.37,
+          grp: g.grp, slot: g.slot
+        };
+      });
       aquaState = { raf: null, fish, t: 0 };
       const FISH_COLORS = { '◎': '#f0d48a', '◯': '#f5f0e1', '△': '#a8dcf5', '✕': '#c9b8f5' };
       function drawTank() {
@@ -3505,12 +3514,26 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 360);
         ctx.fillStyle = 'rgba(255,255,255,0.05)';
         for (let i = 0; i < 7; i++) { const bx = (i * 97 + 30) % 640; const by = 340 - ((t * 22 + i * 47) % 330); ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+        const heads = {};
+        for (const f of aquaState.fish) if (f.grp >= 0 && f.slot === 0) heads[f.grp] = f;
         for (const f of aquaState.fish) {
-          f.x += f.dir * 0.55;
-          if (f.x > 610) f.dir = -1;
-          if (f.x < 30) f.dir = 1;
-          const yBase = 320 - (f.pts / 5.2) * 270;
-          const y = yBase + Math.sin(t * 1.6 + f.ph) * 7;
+          if (f.grp < 0 || f.slot === 0) {
+            f.x += f.dir * 0.55;
+            if (f.x > 610) f.dir = -1;
+            if (f.x < 30) f.dir = 1;
+            const yBase = 320 - (f.pts / 5.2) * 270;
+            f.y = yBase + Math.sin(t * 1.6 + f.ph) * 7;
+          } else {
+            const h = heads[f.grp];
+            if (h) {
+              const tx = h.x - h.dir * f.slot * 30;
+              const ty = h.y + (f.slot % 2 ? 13 : -13) + Math.sin(t * 1.6 + f.ph) * 4;
+              f.x += (tx - f.x) * 0.07;
+              f.y += (ty - f.y) * 0.07;
+              f.dir = h.dir;
+            }
+          }
+          const y = f.y;
           const size = 9 + f.pts * 2.6;
           ctx.save();
           ctx.translate(f.x, y);
@@ -6919,7 +6942,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.207';
+    const APP_RELEASE_LABEL = '更新版 v3.208';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
