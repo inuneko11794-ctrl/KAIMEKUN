@@ -1047,6 +1047,32 @@
               <div class="text-center text-[11px] pt-7" style="color:#5f6c8a">― 現在も逃亡中 ―</div>
             </div>
           </div>
+          <div style="background:linear-gradient(180deg,#0d0d12 0%,#050508 100%);color:#e8e2cf">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-7">
+                <div class="text-lg font-bold tracking-widest" style="color:#f0d48a">🎬 映画館 ― 名場面上映</div>
+                <div class="text-[11px] pt-1" style="color:#8d8570">本線3連単で仕留めた万車の名場面だけを、暗闇で上映する</div>
+              </div>
+              <div id="cinemaScreen"></div>
+              <div class="flex items-center justify-center gap-3 pt-5">
+                <button type="button" onclick="cinemaStep(-1)" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#26262e;color:#e8e2cf">⏮ 前の作品</button>
+                <button id="cinemaPlayBtn" type="button" onclick="cinemaToggle()" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#f0d48a;color:#191914">⏸ 一時停止</button>
+                <button type="button" onclick="cinemaStep(1)" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#26262e;color:#e8e2cf">次の作品 ⏭</button>
+              </div>
+              <div class="text-center text-[11px] pt-7" style="color:#5d584a">― 上映作品は配当の大きい順 ―</div>
+            </div>
+          </div>
+          <div style="background:linear-gradient(180deg,#0a2e4a 0%,#061a2e 100%);color:#dff2fb">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-7">
+                <div class="text-lg font-bold tracking-widest" style="color:#a8dcf5">🐠 水族館</div>
+                <div class="text-[11px] pt-1" style="color:#7fa8c4">大水槽ではいちばん新しいレースの魚たちが泳ぐ。水槽は海の状態べつ</div>
+              </div>
+              <div id="aquaTank" class="flex justify-center"></div>
+              <div id="aquaSummary" class="pt-6"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#5d84a0">― 強い魚ほど水面近くを泳ぐ ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -3214,10 +3240,24 @@
     function closeGallery() {
       const ov = document.getElementById('galleryOverlay');
       if (!ov) return;
+      stopCinema();
+      stopAquarium();
       ov.classList.add('hidden');
       document.body.style.overflow = '';
     }
+    // 個展場の解析キャッシュ（v3.207）: 全室で使い回し、1レース1回だけ解析する。
+    let galleryResCache = null;
+    function galleryResOf(race) {
+      if (!galleryResCache) galleryResCache = new Map();
+      if (!galleryResCache.has(race)) {
+        let r = null;
+        try { r = analyzeRace(race); } catch (e) { r = null; }
+        galleryResCache.set(race, r);
+      }
+      return galleryResCache.get(race);
+    }
     function renderGallery() {
+      galleryResCache = new Map();
       const wall = document.getElementById('galleryWall');
       if (!wall) return;
       const list = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => Array.isArray(r.entries) && r.entries.length)
@@ -3226,7 +3266,7 @@
       if (!list.length) { wall.innerHTML = '<div class="text-sm" style="color:#8a7a5c">まだ作品がありません。出走表を読み込むと、ここに絵が掛かります。</div>'; return; }
       for (const race of list) {
         let res = null;
-        try { res = analyzeRace(race); } catch (e) { res = null; }
+        res = galleryResOf(race);
         if (!res) continue;
         const ex = document.createElement('div');
         const cap = document.createElement('div');
@@ -3256,6 +3296,8 @@
       }
       renderGalleryBH();
       renderGalleryLupin();
+      renderCinema();
+      renderAquarium();
     }
     // ルパン一味参上（v3.205、表示のみ）: ☆★ラインが3車以上に育ち、別ラインの先頭に△（次元）か✕（五ェ門）が控える形。
     // 実測（帯67・457R）: ★勝率7.2%（★全体3.6%の2倍）・★3着内30.9%・万車率31.9%。
@@ -3292,7 +3334,7 @@
       for (const race of src) {
         if (exhibits.length >= 12) break;
         let res = null;
-        try { res = analyzeRace(race); } catch (e) { res = null; }
+        res = galleryResOf(race);
         if (!res) continue;
         const s = lupinSightingOf(res, race);
         if (s) exhibits.push({ race, res, s });
@@ -3329,6 +3371,165 @@
         wall.appendChild(ex);
       }
     }
+    // 映画館（v3.207、表示のみ）: 本線3連単で的中した万車レースを「名場面」としてスライド上映する。
+    let cinemaState = null;
+    function cinemaFilms() {
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && r.resultOrder && Number(r.payout || 0) >= 10000 && r.autoTickets && Array.isArray(r.autoTickets.trifecta));
+      const films = [];
+      for (const race of src) {
+        const m = String(race.resultOrder).match(/[1-9]/g);
+        if (!m || m.length < 3) continue;
+        const win = m.slice(0, 3).join('-');
+        const hit = race.autoTickets.trifecta.some(t => (Array.isArray(t) ? t.join('-') : String(t)) === win);
+        if (!hit) continue;
+        let res = null;
+        res = galleryResOf(race);
+        if (res) films.push({ race, res });
+      }
+      films.sort((a, b) => Number(b.race.payout || 0) - Number(a.race.payout || 0));
+      return films.slice(0, 12);
+    }
+    function stopCinema() {
+      if (cinemaState && cinemaState.timer) { clearInterval(cinemaState.timer); cinemaState.timer = null; }
+    }
+    function cinemaShow() {
+      const box = document.getElementById('cinemaScreen');
+      if (!box || !cinemaState || !cinemaState.films.length) return;
+      const { race, res } = cinemaState.films[cinemaState.idx];
+      box.innerHTML = '';
+      const frame = document.createElement('div');
+      frame.style.cssText = 'background:#000;padding:10px;border:1px solid #3a3a44;box-shadow:0 0 44px rgba(240,212,138,0.13);border-radius:4px';
+      const [cv, ctx] = paintCanvas(640, 400, false);
+      const okDraw = drawResultPainting(ctx, 640, 400, res, race, false);
+      if (okDraw && galleryWaveMode) drawWaveOverlay(ctx, 640, 400, res, false);
+      if (okDraw) frame.appendChild(cv);
+      box.appendChild(frame);
+      const cap = document.createElement('div');
+      cap.className = 'pt-4 text-center';
+      cap.innerHTML = '<div class="text-[11px]" style="color:#8d8570">第' + (cinemaState.idx + 1) + '作 ／ 全' + cinemaState.films.length + '作</div>'
+        + '<div class="text-base font-bold pt-1" style="color:#f0d48a">' + String(race.id || '無題') + '</div>'
+        + '<div class="text-sm pt-1">結果 ' + race.resultOrder + ' ― 3連単 ' + Number(race.payout).toLocaleString() + '円 的中🎯</div>'
+        + '<div class="text-[11px]" style="color:#8d8570">' + (race.eventDate || '') + '</div>';
+      box.appendChild(cap);
+    }
+    function cinemaStep(d) {
+      if (!cinemaState || !cinemaState.films.length) return;
+      cinemaState.idx = (cinemaState.idx + d + cinemaState.films.length) % cinemaState.films.length;
+      cinemaShow();
+    }
+    function cinemaToggle() {
+      const btn = document.getElementById('cinemaPlayBtn');
+      if (!cinemaState) return;
+      if (cinemaState.timer) { stopCinema(); if (btn) btn.textContent = '▶ 再生'; }
+      else {
+        cinemaState.timer = setInterval(() => cinemaStep(1), 4500);
+        if (btn) btn.textContent = '⏸ 一時停止';
+      }
+    }
+    function renderCinema() {
+      const box = document.getElementById('cinemaScreen');
+      if (!box) return;
+      stopCinema();
+      const films = cinemaFilms();
+      cinemaState = { films, idx: 0, timer: null };
+      const btn = document.getElementById('cinemaPlayBtn');
+      if (!films.length) {
+        box.innerHTML = '<div class="text-sm text-center" style="color:#8d8570">まだ上映作品がありません。万車を仕留めた日、ここに名場面が増えます。</div>';
+        if (btn) btn.textContent = '▶ 再生';
+        return;
+      }
+      cinemaShow();
+      cinemaState.timer = setInterval(() => cinemaStep(1), 4500);
+      if (btn) btn.textContent = '⏸ 一時停止';
+    }
+    // 水族館（v3.207、表示のみ）: 大水槽に最新レースの魚（車）を印の強さの水深で泳がせ、水槽べつ（海の状態）の記録を出す。
+    let aquaState = null;
+    function stopAquarium() {
+      if (aquaState && aquaState.raf) cancelAnimationFrame(aquaState.raf);
+      aquaState = null;
+    }
+    function renderAquarium() {
+      const tank = document.getElementById('aquaTank');
+      const sum = document.getElementById('aquaSummary');
+      if (!tank || !sum) return;
+      stopAquarium();
+      tank.innerHTML = '';
+      sum.innerHTML = '';
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && Array.isArray(r.entries) && r.entries.length)
+        .slice().sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || '')));
+      const tanks = { '凪': { n: 0, max: 0 }, '小波': { n: 0, max: 0 }, '大波': { n: 0, max: 0 }, '嵐': { n: 0, max: 0 } };
+      let latest = null;
+      for (const race of src) {
+        let res = null;
+        res = galleryResOf(race);
+        if (!res) continue;
+        if (!latest) latest = { race, res };
+        if (race.resultOrder) {
+          const sea = seaStateOf(res);
+          if (sea && tanks[sea]) { tanks[sea].n++; tanks[sea].max = Math.max(tanks[sea].max, Number(race.payout || 0)); }
+        }
+      }
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3';
+      for (const sea of ['凪', '小波', '大波', '嵐']) {
+        const t = tanks[sea];
+        const cell = document.createElement('div');
+        cell.style.cssText = 'background:rgba(255,255,255,0.05);border:1px solid rgba(168,220,245,0.25);border-radius:8px;padding:10px;text-align:center';
+        cell.innerHTML = '<div class="text-sm font-bold" style="color:#a8dcf5">' + sea + 'の水槽</div>'
+          + '<div class="text-[11px] pt-1" style="color:#cfeaf8">飼育 ' + t.n + '件</div>'
+          + '<div class="text-[11px]" style="color:#7fa8c4">最大個体 ' + (t.max ? Number(t.max).toLocaleString() + '円' : '―') + '</div>';
+        grid.appendChild(cell);
+      }
+      sum.appendChild(grid);
+      if (!latest) { tank.innerHTML = '<div class="text-sm" style="color:#7fa8c4">まだ魚がいません。</div>'; return; }
+      const cap = document.createElement('div');
+      cap.className = 'text-center text-[11px] pb-2';
+      cap.style.color = '#7fa8c4';
+      cap.textContent = '大水槽の住人：' + String(latest.race.id || '無題');
+      tank.appendChild(cap);
+      const [cv, ctx] = paintCanvas(640, 360, false);
+      cv.style.maxWidth = '100%';
+      tank.appendChild(cv);
+      const fish = (latest.res.entries || []).map((e, i) => ({
+        car: Number(e.car), mark: e.mark, pts: paintPtsOf(e.mark),
+        x: 50 + i * 78, dir: i % 2 ? -1 : 1, ph: i * 1.37
+      }));
+      aquaState = { raf: null, fish, t: 0 };
+      const FISH_COLORS = { '◎': '#f0d48a', '◯': '#f5f0e1', '△': '#a8dcf5', '✕': '#c9b8f5' };
+      function drawTank() {
+        if (!aquaState) return;
+        aquaState.t += 0.016;
+        const t = aquaState.t;
+        const g = ctx.createLinearGradient(0, 0, 0, 360);
+        g.addColorStop(0, '#0e4d75'); g.addColorStop(1, '#062a44');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 360);
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        for (let i = 0; i < 7; i++) { const bx = (i * 97 + 30) % 640; const by = 340 - ((t * 22 + i * 47) % 330); ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+        for (const f of aquaState.fish) {
+          f.x += f.dir * 0.55;
+          if (f.x > 610) f.dir = -1;
+          if (f.x < 30) f.dir = 1;
+          const yBase = 320 - (f.pts / 5.2) * 270;
+          const y = yBase + Math.sin(t * 1.6 + f.ph) * 7;
+          const size = 9 + f.pts * 2.6;
+          ctx.save();
+          ctx.translate(f.x, y);
+          ctx.scale(f.dir, 1);
+          ctx.fillStyle = FISH_COLORS[f.mark] || '#8fd0a8';
+          ctx.beginPath(); ctx.ellipse(0, 0, size, size * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-size, 0); ctx.lineTo(-size - size * 0.62, -size * 0.5); ctx.lineTo(-size - size * 0.62, size * 0.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#062a44';
+          ctx.beginPath(); ctx.arc(size * 0.45, -size * 0.12, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = 'rgba(223,242,251,0.9)';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.car + ' ' + f.mark, f.x, y - size - 5);
+        }
+        aquaState.raf = requestAnimationFrame(drawTank);
+      }
+      drawTank();
+    }
     // 特別展「堅い目の終焉」（v3.181）: ◎が3着内に沈み、勝ち車が★・星・⑳・●のレース（ブラックホール）だけを暗い壁に掛ける。
     function renderGalleryBH() {
       const wall = document.getElementById('galleryBHWall');
@@ -3340,7 +3541,7 @@
       for (const race of src) {
         if (exhibits.length >= 12) break;
         let res = null;
-        try { res = analyzeRace(race); } catch (e) { res = null; }
+        res = galleryResOf(race);
         if (!res || res.isGirlsRace) continue;
         const fin = String(race.resultOrder || '').match(/[1-9]/g) ? String(race.resultOrder).match(/[1-9]/g).map(Number).slice(0, 3) : [];
         if (fin.length < 3) continue;
@@ -6718,7 +6919,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.206';
+    const APP_RELEASE_LABEL = '更新版 v3.207';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
