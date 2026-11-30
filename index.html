@@ -7113,14 +7113,14 @@
         }
         const trio = trioTokens(t.trifecta);
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (r.startTime ? ' <span class="text-cyan-300 text-xs font-mono-code">発走' + r.startTime + '</span>' : '') + '</div>';
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         h += '</div>';
-        const lines = [r.id + (r.startTime ? ' 発走' + r.startTime : ''), '3連単 ' + (fmt(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmt(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trio.join(' ') || '該当なし')];
+        const lines = [r.id, '3連単 ' + (fmt(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmt(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trio.join(' ') || '該当なし')];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単 ' + fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単 ' + fmt(t.selectExacta, 'exa'));
         texts.push(lines.join('\n'));
@@ -7175,10 +7175,8 @@
         let t = null;
         try { t = ensureRaceTickets(r); } catch (e) {}
         if (!t) continue;
-        const cs = chaosSummaryForRace(r);
-        const chaosTxt = cs ? (cs.girls ? '対象外' : cs.text) : '';
         const trio = trioTokens(t.trifecta);
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (r.startTime ? ' <span class="text-cyan-300 text-xs font-mono-code">発走' + r.startTime + '</span>' : '') + (chaosTxt ? ' <span class="text-amber-200 text-xs">' + chaosTxt + '</span>' : '') + '</div>';
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -7186,7 +7184,7 @@
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         h += '</div>';
         htmlOut += h;
-        const lines = [r.id + (r.startTime ? ' 発走' + r.startTime : '') + (chaosTxt ? ' ' + chaosTxt : ''), '3連単 ' + (fmt(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmt(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trio.join(' ') || '該当なし')];
+        const lines = [r.id, '3連単 ' + (fmt(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmt(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trio.join(' ') || '該当なし')];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単 ' + fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単 ' + fmt(t.selectExacta, 'exa'));
         texts.push(lines.join('\n'));
@@ -7713,7 +7711,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.256';
+    const APP_RELEASE_LABEL = '更新版 v3.257';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
