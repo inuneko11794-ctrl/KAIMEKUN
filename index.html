@@ -1037,6 +1037,16 @@
               <div class="text-center text-[11px] pt-7" style="color:#6d6780">― ブラックホール・コレクション ―</div>
             </div>
           </div>
+          <div style="background:linear-gradient(180deg,#131a2a 0%,#0a0e18 100%);color:#e6e9f2">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-7">
+                <div class="text-lg font-bold tracking-widest" style="color:#f3b0a6">🚨 警察署 ― ルパン出没記録</div>
+                <div class="text-[11px] pt-1" style="color:#8d99b5">指名手配中の大泥棒 ★（ルパン）。☆を連れずに単独で現れるのが手口で、捕獲はほぼ不可能とされる</div>
+              </div>
+              <div id="galleryLupinWall" class="space-y-9"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#5f6c8a">― 現在も逃亡中 ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -3185,7 +3195,11 @@
         if (okRes) { rBox.innerHTML = ''; rBox.appendChild(cv); }
         else rBox.innerHTML = '<div class="text-xs text-slate-500 p-3">まだ白いキャンバス（結果待ち）</div>';
       }
-      if (meta) meta.textContent = (race && race.id ? String(race.id) : 'レース') + ' を展示中';
+      if (meta) {
+        let mTxt = (race && race.id ? String(race.id) : 'レース') + ' を展示中';
+        try { if (race && lupinSightingOf(res, race)) mTxt += ' ― 🚨 ルパン出没（★が☆を連れずに3着内）'; } catch (e) {}
+        meta.textContent = mTxt;
+      }
     }
     // 個展場（v3.180）: 研究室（ダーク）とは別の、明るく和やかな展示室。保存済みレースを額装して壁に掛ける。
     function openGallery() {
@@ -3240,6 +3254,68 @@
         wall.appendChild(ex);
       }
       renderGalleryBH();
+      renderGalleryLupin();
+    }
+    // ルパン出没（v3.204）: 結果の3着内に★がいて、☆が3着内にいないレース。★＝ルパン、☆を連れない単独犯行は捕獲不能。
+    function lupinSightingOf(res, race) {
+      if (!res || res.isGirlsRace || !race || !race.resultOrder) return null;
+      const m = String(race.resultOrder).match(/[1-9]/g);
+      const fin = m ? m.map(Number).slice(0, 3) : [];
+      if (fin.length < 3) return null;
+      const byCar = {}; (res.entries || []).forEach(e => { byCar[Number(e.car)] = e; });
+      const top = fin.map(c => byCar[c]).filter(Boolean);
+      const star = top.find(e => e.mark === '★');
+      if (!star) return null;
+      if (top.some(e => e.mark === '☆')) return null;
+      return { starCar: Number(star.car), pos: fin.indexOf(Number(star.car)) + 1 };
+    }
+    // 警察署「ルパン出没記録」（v3.204）: 保存済みレースからルパン出没だけを指名手配ポスター風に掛ける。
+    function renderGalleryLupin() {
+      const wall = document.getElementById('galleryLupinWall');
+      if (!wall) return;
+      wall.innerHTML = '';
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && r.resultOrder && Array.isArray(r.entries) && r.entries.length)
+        .slice().sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || '')));
+      const exhibits = [];
+      for (const race of src) {
+        if (exhibits.length >= 12) break;
+        let res = null;
+        try { res = analyzeRace(race); } catch (e) { res = null; }
+        if (!res) continue;
+        const s = lupinSightingOf(res, race);
+        if (s) exhibits.push({ race, res, s });
+      }
+      if (!exhibits.length) {
+        wall.innerHTML = '<div class="text-sm text-center" style="color:#5f6c8a">まだ出没情報はありません。平和な街です。</div>';
+        return;
+      }
+      for (const { race, res, s } of exhibits) {
+        const ex = document.createElement('div');
+        const pair = document.createElement('div');
+        pair.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        for (const kind of ['formation', 'result']) {
+          const frame = document.createElement('div');
+          frame.style.cssText = 'background:#141021;padding:10px;border:1px solid #b3402f;box-shadow:0 0 24px rgba(243,176,166,0.10);border-radius:4px';
+          const label = document.createElement('div');
+          label.className = 'text-[10px] pb-1';
+          label.style.color = '#c08d84';
+          label.textContent = kind === 'formation' ? '犯行前の並び' : '犯行後の結果';
+          frame.appendChild(label);
+          const [cv, ctx] = paintCanvas(640, 400, false);
+          const okDraw = kind === 'formation' ? (drawFormationPainting(ctx, 640, 400, res, false), true) : drawResultPainting(ctx, 640, 400, res, race, false);
+          if (okDraw && galleryWaveMode) drawWaveOverlay(ctx, 640, 400, res, false);
+          if (okDraw) frame.appendChild(cv);
+          pair.appendChild(frame);
+        }
+        const cap = document.createElement('div');
+        cap.className = 'pt-3 text-center';
+        const finTxt = '結果 ' + race.resultOrder + (race.payout ? ' ／ 3連単 ' + Number(race.payout).toLocaleString() + '円' : '');
+        cap.innerHTML = '<div class="text-sm font-bold" style="color:#f3b0a6">🚨 WANTED ― ' + String(race.id || '無題') + '</div>'
+          + '<div class="text-[11px]" style="color:#8d99b5">' + (race.eventDate || '') + ' ― ' + finTxt + ' ― 容疑者 ★（' + s.starCar + '番車）が' + s.pos + '着に出没。☆は不在、単独犯行</div>';
+        ex.appendChild(pair);
+        ex.appendChild(cap);
+        wall.appendChild(ex);
+      }
     }
     // 特別展「堅い目の終焉」（v3.181）: ◎が3着内に沈み、勝ち車が★・星・⑳・●のレース（ブラックホール）だけを暗い壁に掛ける。
     function renderGalleryBH() {
@@ -6617,7 +6693,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.203';
+    const APP_RELEASE_LABEL = '更新版 v3.204';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
