@@ -6027,6 +6027,37 @@
           }
         }
       } catch (e) {}
+      // T0×三分戦×弱印番手の結線（v3.216、帯67のみ・ガールズ対象外）: 3車ラインの番手が◎◯以外で
+      // ◎がそのラインに居ないとき、先頭⇄番手を 3着{ライン3番手・◎} で結ぶ点を本線3連単に追加する。
+      // 実測（25,477R）: 対象1,152R、追加層回収102.9%（前半104.1%/後半101.6%、最大1件抜き97.7%）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && tierOfRace === 0) {
+          const multi216 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2);
+          if (multi216.length === 3) {
+            const line3216 = multi216.find(g => (g.members || []).length === 3);
+            if (line3216) {
+              const markByCar216 = {};
+              (res.entries || []).forEach(e => { markByCar216[Number(e.car)] = e.mark; });
+              const mem216 = line3216.members.map(m => Number(m.car));
+              const head216 = mem216[0], bante216 = mem216[1], third216 = mem216[2];
+              const bm216 = markByCar216[bante216];
+              const hon216 = (res.entries || []).map(e => Number(e.car)).find(c => markByCar216[c] === '◎');
+              if (bm216 && bm216 !== '◎' && bm216 !== '◯' && hon216 !== undefined && !mem216.includes(hon216)) {
+                const thirdSet216 = [...new Set([head216, third216, hon216])];
+                const cand216 = [];
+                thirdSet216.forEach(t => { if (t !== bante216 && t !== head216) cand216.push([head216, bante216, t]); });
+                thirdSet216.forEach(t => { if (t !== bante216) cand216.push([bante216, t, t === head216 ? third216 : head216]); });
+                const have216 = new Set(selected.map(t => t.map(Number).join('-')));
+                cand216.forEach(tk => {
+                  if (tk[0] === tk[1] || tk[1] === tk[2] || tk[0] === tk[2]) return;
+                  const k = tk.join('-');
+                  if (!have216.has(k)) { have216.add(k); selected.push(tk); }
+                });
+              }
+            }
+          }
+        }
+      } catch (e) {}
       // 川崎×三分戦×◎後ろライン（v3.213→v3.214、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
       // いるほうが強い唯一の会場（◎勝ち50.8%・3着内80.8%、前ライン◎は勝ち36.5%まで落ちる）。
       // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭3連単を全追加する。
@@ -7076,7 +7107,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.215';
+    const APP_RELEASE_LABEL = '更新版 v3.216';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
