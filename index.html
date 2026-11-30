@@ -1073,6 +1073,17 @@
               <div class="text-center text-[11px] pt-7" style="color:#5d84a0">― 強い魚ほど水面近く、ラインは魚群で泳ぐ ―</div>
             </div>
           </div>
+          <div style="background:linear-gradient(180deg,#101410 0%,#070905 100%);color:#dfe8d8">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-7">
+                <div class="text-lg font-bold tracking-widest" style="color:#b7e39a">🎯 狙撃場 ― 穴だけ狙います</div>
+                <div class="text-[11px] pt-1" style="color:#77875f">堅い的には興味がない。照準に捉えたのは、高熱の匂いのするレースだけ</div>
+              </div>
+              <div id="sniperSummary" class="pb-6"></div>
+              <div id="sniperList" class="space-y-3"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#55643f">― 一射入魂。外した弾は数えない主義 ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -3298,6 +3309,7 @@
       renderGalleryLupin();
       renderCinema();
       renderAquarium();
+      renderSniper();
     }
     // ルパン一味参上（v3.205、表示のみ）: ☆★ラインが3車以上に育ち、別ラインの先頭に△（次元）か✕（五ェ門）が控える形。
     // 実測（帯67・457R）: ★勝率7.2%（★全体3.6%の2倍）・★3着内30.9%・万車率31.9%。
@@ -3447,6 +3459,82 @@
     function stopAquarium() {
       if (aquaState && aquaState.raf) cancelAnimationFrame(aquaState.raf);
       aquaState = null;
+    }
+    // 狙撃場（v3.226、表示のみ）: 狙撃条件に合う保存レースを照準リスト化する。
+    // 条件: 🎩ルパン一味参上（lupinGangOf）／●の核（●先頭で直後◯）／逆転場セル（川崎×三分・富山/久留米/奈良×二分の◎後ろ）／⛈️荒れ度T3。
+    function sniperTargetsOf(race, res) {
+      const tags = [];
+      if (!res || res.isGirlsRace) return tags;
+      try { if (typeof lupinGangOf === 'function' && lupinGangOf(res)) tags.push('🎩 ルパン一味参上'); } catch (e) {}
+      const markOf = {}; (res.entries || []).forEach(e => { markOf[Number(e.car)] = e.mark; });
+      const groups = res.lineSummaryList || [];
+      const multi = groups.filter(g => (g.members || []).length >= 2);
+      for (const g of multi) {
+        const ms = g.members || [];
+        if (ms.length >= 2 && markOf[Number(ms[0].car)] === '●' && markOf[Number(ms[1].car)] === '◯') { tags.push('💣 ●の核'); break; }
+      }
+      const hon = (res.entries || []).find(e => e.mark === '◎');
+      if (hon && typeof race.id === 'string') {
+        const honCar = Number(hon.car);
+        const li = multi.findIndex(g => (g.members || []).some(m => Number(m.car) === honCar));
+        if (li >= 1) {
+          if (race.id.startsWith('川崎') && multi.length === 3) tags.push('🔄 逆転場・川崎');
+          if ((race.id.startsWith('富山') || race.id.startsWith('久留米') || race.id.startsWith('奈良')) && multi.length === 2) tags.push('🔄 逆転場セル');
+        }
+      }
+      try { const t = chaosTierOf(res); if (t && t.tier === 3) tags.push('⛈️ ハチドリ（T3）'); } catch (e) {}
+      return tags;
+    }
+    function renderSniper() {
+      const list = document.getElementById('sniperList');
+      const summ = document.getElementById('sniperSummary');
+      if (!list || !summ) return;
+      list.innerHTML = ''; summ.innerHTML = '';
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && Array.isArray(r.entries) && r.entries.length);
+      const targets = [];
+      for (const race of src) {
+        const res = galleryResOf(race);
+        if (!res) continue;
+        const tags = sniperTargetsOf(race, res);
+        if (tags.length) targets.push({ race, tags });
+      }
+      if (!targets.length) {
+        list.innerHTML = '<div class="text-sm text-center" style="color:#77875f">まだ照準に捉えたレースがありません。穴の匂いのするレースが保存されると、ここに並びます。</div>';
+        return;
+      }
+      let finished = 0, killed = 0, heat = 0;
+      const rows = targets.map(({ race, tags }) => {
+        let state = '🔭 照準中';
+        const m = String(race.resultOrder || '').match(/[1-9]/g);
+        if (m && m.length >= 3 && race.autoTickets && Array.isArray(race.autoTickets.trifecta)) {
+          finished++;
+          const win = m.slice(0, 3).join('-');
+          const hit = race.autoTickets.trifecta.some(t => (Array.isArray(t) ? t.join('-') : String(t)) === win);
+          const pay = Number(race.payout || 0);
+          if (pay >= 7380) heat++;
+          if (hit && pay >= 7380) { killed++; state = '🎯 仕留めた ― 3連単 ' + pay.toLocaleString() + '円'; }
+          else if (hit) state = '💨 かすった ― 3連単 ' + pay.toLocaleString() + '円';
+          else state = '🌫 外した ― 結果 ' + race.resultOrder;
+        }
+        return { race, tags, state };
+      });
+      rows.sort((a, b) => {
+        const pa = Number(a.race.payout || 0), pb = Number(b.race.payout || 0);
+        if (pb !== pa) return pb - pa;
+        return String(b.race.recordedAt || '').localeCompare(String(a.race.recordedAt || ''));
+      });
+      summ.innerHTML = '<div class="text-center text-sm">照準中の的 <b>' + targets.length + '</b> 件'
+        + (finished ? ' ／ 決着 ' + finished + ' 件 ― 仕留めた <b style="color:#b7e39a">' + killed + '</b> 件・高熱 ' + heat + ' 件' : '')
+        + '</div>';
+      for (const { race, tags, state } of rows.slice(0, 24)) {
+        const d = document.createElement('div');
+        d.style.cssText = 'border:1px solid #33402a;background:rgba(183,227,154,0.05);border-radius:10px;padding:10px 14px';
+        d.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2">'
+          + '<div class="text-sm font-bold">' + String(race.id || '無題') + ' <span class="text-[11px] font-normal" style="color:#77875f">' + (race.eventDate || '') + '</span></div>'
+          + '<div class="text-xs">' + state + '</div></div>'
+          + '<div class="text-[11px] pt-1" style="color:#a9bf8f">' + tags.join('　') + '</div>';
+        list.appendChild(d);
+      }
     }
     function renderAquarium() {
       const tank = document.getElementById('aquaTank');
@@ -7203,7 +7291,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.225';
+    const APP_RELEASE_LABEL = '更新版 v3.226';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
