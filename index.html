@@ -7597,7 +7597,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.245';
+    const APP_RELEASE_LABEL = '更新版 v3.246';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8113,6 +8113,9 @@
     // フィナーレの光
     var flash = el('position:absolute;inset:-30%;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,1) 0%,rgba(255,244,214,.92) 26%,rgba(255,214,140,.55) 48%,rgba(255,190,110,0) 72%);opacity:0;pointer-events:none;z-index:6');
     show.appendChild(flash);
+    var curKey = '';
+    var sndHint = el('position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:12px;letter-spacing:.24em;color:rgba(220,238,255,.85);text-shadow:0 0 10px rgba(111,183,255,.6);z-index:7;pointer-events:none', '🔊 タップで音も流れます');
+    show.appendChild(sndHint);
     var slash = el('position:absolute;inset:-12% -20%;background:linear-gradient(100deg,transparent 43%,rgba(190,230,255,.30) 49%,rgba(255,255,255,.95) 50%,rgba(190,230,255,.30) 51%,transparent 57%);transform:translateX(-130%) skewX(-12deg);pointer-events:none;z-index:5;opacity:0');
     show.appendChild(slash);
     // 音（WebAudio合成。自動再生が塞がれたら最初のタップで目覚める）
@@ -8184,13 +8187,20 @@
         var sc = scenes[key];
         sc.style.display = 'block'; void sc.offsetWidth; sc.classList.add('on');
         try { sc.animate([{ transform:'scale(1.045)' }, { transform:'scale(1)' }], { duration:480, easing:'ease-out' }); } catch (e) {}
-        label.textContent = names[key]; cue(key);
+        label.textContent = names[key]; curKey = key; cue(key);
       }, START + i * SLOT);
     });
     setTimeout(finish, START + 4 * SLOT + 5200);
     document.addEventListener('pointerdown', function(){
       if (done || !show.parentNode) return;
-      if (AC && AC.state !== 'running') { try { AC.resume(); } catch (e) {} return; }
+      if (AC && AC.state !== 'running') {
+        try {
+          var rp = AC.resume();
+          sndHint.style.display = 'none';
+          if (rp && rp.then) rp.then(function(){ cue(curKey); }); else cue(curKey);
+        } catch (e) {}
+        return;
+      }
       finish();
     });
   } catch (e) { var s = document.getElementById('bootShow'); if (s) s.style.display = 'none'; }
