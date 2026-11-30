@@ -4966,7 +4966,12 @@
       return { pairs: out, info };
     }
     function buildSelectExacta(res) {
-      return selectRawPairs(res).pairs.filter(x => !SELECT_EXA_CUT.has(x.key)).map(x => [x.a, x.p]);
+      // 厳選2車単のチリツモ（v3.220、帯67・T1のみ）: ◯>△ は 426点・的中11・回収47.9%・働き率0.35。
+      const tierSelExa220 = (() => { try { return chaosTierOf(res).tier; } catch (e) { return null; } })();
+      return selectRawPairs(res).pairs
+        .filter(x => !SELECT_EXA_CUT.has(x.key))
+        .filter(x => !(!res.isGirlsRace && (res.entries || []).length <= 7 && tierSelExa220 === 1 && x.am === '◯' && x.pm === '△'))
+        .map(x => [x.a, x.p]);
     }
     // 厳選3連単：残った1-2着ペア（◎→◯／△→▲のみ）に3着を流す（T・★・⑳の車と合計6を除く）
     function buildSelectTrifecta(res) {
@@ -4997,6 +5002,8 @@
       // 厳選3連単のチリツモ（v3.218、帯67・T0のみ）: △>▲ × 3着☆ は 429点・的中4・回収36.5%・
       // 働き率0.23・5000円以上1件と、厳選の中で唯一の死にセルだったため落とす。
       const tierSel218 = (() => { try { return chaosTierOf(res).tier; } catch (e) { return null; } })();
+      // 厳選3連単のチリツモ第2弾（v3.220、帯67のみ）: △>▲ × 特定の層・3着は的中0件の死にセル（6セル831点）。
+      const SELTRI_DEAD220 = new Set(['1|△|▲|✕', '1|△|▲|●', '2|△|▲|◯', '-1|△|▲|◯', '-1|△|▲|◎', '-1|△|▲|✖']);
       pairs.forEach(({ a, p, key, am, pm }) => {
         if (SELECT_TRI_CUT.has(key) || SELECT_TRI_BAD_CELL.has(key)) return;
         if (am + '→' + pm === '◎→△' || am + '→' + pm === '◯→△') return;
@@ -5008,6 +5015,7 @@
           if (['T', '★', '⑳'].includes(info[x].conv)) return;
           if (a + p + x === 6) return;
           if (tierSel218 === 0 && cars.length <= 7 && am === '△' && pm === '▲' && info[x].conv === '☆') return;
+          if (cars.length <= 7 && SELTRI_DEAD220.has(tierSel218 + '|' + am + '|' + pm + '|' + info[x].conv)) return;
           out.push([a, p, x]);
         });
       });
@@ -5950,7 +5958,7 @@
           const multi212 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2).length;
           const shape212 = multi212 === 2 ? '二分' : (multi212 === 3 ? '三分' : '');
           const winN212 = Math.min((win || []).length, 6);
-          const TRI_CELL_CUT = { '-1|二分|5': ['▲>△'], '0|二分|4': ['✕>◯','△>◎'], '0|二分|5': ['★>◎','☆>★'], '0|二分|6': ['✖>✕','▲>△','✕>✖','△>▲'], '0|三分|3': ['△>◎'], '0|三分|4': ['●>◯'], '0|三分|5': ['★>☆','☆>✕','☆>△'], '0|三分|6': ['△>▲','✕>✖','▲>△','✖>✕'], '1|二分|4': ['✕>▲','✕>◎'], '1|二分|5': ['△>◎'], '1|二分|6': ['●>◯'], '2|三分|3': ['◯>△','◎>△'], '2|三分|4': ['△>◎'], '2|三分|5': ['◯>⑳','△>◎'], '2|三分|6': ['◎>●','◎>☆','◯>▲'], '3|二分|5': ['T>◎'], '3|二分|6': ['△>✖','✕>▲','✖>✕','✕>◯','★>☆'], '3|三分|3': ['✕>✖','△>✖','✕>▲','△>▲'], '3|三分|4': ['✕>▲','◯>△'], '3|三分|5': ['△>◎','✖>✕','★>◎','★>☆','☆>△'], '3|三分|6': ['✕>▲','★>◎','☆>★','△>☆'] };
+          const TRI_CELL_CUT = { '-1|二分|5': ['▲>△'], '0|二分|4': ['✕>◯','△>◎'], '0|二分|5': ['★>◎','☆>★','△>◎','◯>△'], '0|二分|6': ['✖>✕','▲>△','✕>✖','△>▲','◎>◯','△>◎'], '0|三分|3': ['△>◎'], '0|三分|4': ['●>◯'], '0|三分|5': ['★>☆','☆>✕','☆>△'], '0|三分|6': ['△>▲','✕>✖','▲>△','✖>✕'], '1|二分|4': ['✕>▲','✕>◎'], '1|二分|5': ['△>◎'], '1|二分|6': ['●>◯'], '2|三分|3': ['◯>△','◎>△'], '2|三分|4': ['△>◎'], '2|三分|5': ['◯>⑳','△>◎'], '2|三分|6': ['◎>●','◎>☆','◯>▲'], '3|二分|5': ['T>◎'], '3|二分|6': ['△>✖','✕>▲','✖>✕','✕>◯','★>☆'], '3|三分|3': ['✕>✖','△>✖','✕>▲','△>▲'], '3|三分|4': ['✕>▲','◯>△'], '3|三分|5': ['△>◎','✖>✕','★>◎','★>☆','☆>△'], '3|三分|6': ['✕>▲','★>◎','☆>★','△>☆'] };
           const cutTri = shape212 ? TRI_CELL_CUT[String(tierOfRace) + '|' + shape212 + '|' + winN212] : null;
           if (cutTri && cutTri.length && selected.length) {
             const markTri = {};
@@ -6021,7 +6029,7 @@
           const multi215 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2).length;
           const shape215 = multi215 === 2 ? '二分' : (multi215 === 3 ? '三分' : '');
           const winN215 = Math.min((win || []).length, 6);
-          const EXA_OV_CUT = { '-1|二分|4': ['◯>◎'], '2|三分|6': ['△>▲'], '2|三分|4': ['◯>△'], '0|三分|6': ['◯>●'], '3|三分|6': ['◎>☆'], '1|三分|4': ['◯>◎'], '3|三分|5': ['△>▲'], '3|三分|4': ['△>▲'], '3|三分|3': ['◎>✖'] };
+          const EXA_OV_CUT = { '-1|二分|4': ['◯>◎'], '2|三分|6': ['△>▲','◯>△'], '3|三分|6': ['◎>◯'], '0|三分|6': ['◎>◯'], '0|二分|6': ['◎>◯'], '2|三分|4': ['◯>△'], '0|三分|6': ['◯>●'], '3|三分|6': ['◎>☆'], '1|三分|4': ['◯>◎'], '3|三分|5': ['△>▲'], '3|三分|4': ['△>▲'], '3|三分|3': ['◎>✖'] };
           const cutOv = shape215 ? EXA_OV_CUT[String(tierOfRace) + '|' + shape215 + '|' + winN215] : null;
           if (cutOv && cutOv.length) {
             const markOv = {};
@@ -7121,7 +7129,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.219';
+    const APP_RELEASE_LABEL = '更新版 v3.220';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
