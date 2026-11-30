@@ -1078,14 +1078,17 @@
           @keyframes hkCutRun { 0% { transform:translate(-18vw,0) rotate(-8deg); opacity:0; } 12% { opacity:1; } 88% { opacity:1; } 100% { transform:translate(118vw,-6vh) rotate(10deg); opacity:0; } }
           @keyframes hkCutText { 0% { opacity:0; transform:scale(1.7) rotate(-4deg); } 18% { opacity:1; transform:scale(1) rotate(-4deg); } 78% { opacity:1; } 100% { opacity:0; transform:scale(.94) rotate(-4deg); } }
           @keyframes hkCutLines { 0% { transform:translateX(-3%); } 100% { transform:translateX(3%); } }
+          @keyframes hkKenBurns { 0% { transform:scale(1.03) translate(0,0); } 100% { transform:scale(1.13) translate(-1.2%,1%); } }
+          .bs-scene .bs-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+          .bs-scene.on .bs-bg { animation:hkKenBurns 1.9s ease-out both; }
           @keyframes hkSlashIn { 0% { clip-path:polygon(0 0,-30% 0,-60% 100%,-30% 100%); } 100% { clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%); } }
           .bs-scene.on { animation:hkSlashIn .55s cubic-bezier(.7,0,.3,1) both; }
           @keyframes hkShowSafety { to { opacity:0; visibility:hidden; } }
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
-          #bootShow { animation:hkShowSafety .1s 9.6s forwards; }
+          #bootShow { animation:hkShowSafety .1s 10.8s forwards; }
           #bootShow.go { animation:hkShowIn .22s ease-out both; }
-          #bootShow.out { animation:hkShowOut .45s ease-in both; }
+          #bootShow.out { animation:hkShowOut 1.05s ease-out both; }
           @keyframes hkFishSwim { 0% { transform:translate(-16vw,0) rotate(-5deg); opacity:0; } 10% { opacity:1; } 30% { transform:translate(22vw,-16px) rotate(4deg); opacity:1; } 55% { transform:translate(55vw,8px) rotate(-4deg); opacity:1; } 80% { transform:translate(88vw,-10px) rotate(3deg); opacity:1; } 100% { transform:translate(118vw,0) rotate(-3deg); opacity:0; } }
           .bs-scene.on .bs-fish { animation:hkFishSwim var(--t,1.3s) cubic-bezier(.4,.05,.6,.5) var(--d,0s) both; }
           @keyframes hkBubble { 0% { transform:translateY(0); opacity:0; } 18% { opacity:.9; } 100% { transform:translateY(-120px); opacity:0; } }
@@ -7590,7 +7593,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.240';
+    const APP_RELEASE_LABEL = '更新版 v3.241';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8058,106 +8061,63 @@
     var order = ['art','music','space','snipe','keirin'];
     var names = { art:'OPENING 01/05 ― 浪裏', music:'OPENING 02/05 ― 旋律', space:'OPENING 03/05 ― 宇宙', snipe:'OPENING 04/05 ― 宇宙狙撃', keirin:'OPENING 05/05 ― 競輪' };
     function el(css, text) { var d = document.createElement('div'); d.style.cssText = css; if (text != null) d.textContent = text; return d; }
-    function addText(scene, txt, color, shadow) {
-      var t = el('position:absolute;left:0;right:0;top:12%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(30px,7vw,58px);letter-spacing:.34em;color:' + color + ';text-shadow:' + shadow + ';opacity:0', txt);
+    function addBg(scene, img) {
+      var bg = el('background-image:linear-gradient(180deg,rgba(2,6,14,.16),rgba(2,6,14,.42)),url(assets/' + img + ')');
+      bg.className = 'bs-bg'; scene.appendChild(bg);
+    }
+    function addText(scene, txt, color, shadow, top) {
+      var t = el('position:absolute;left:0;right:0;top:' + (top || '12%') + ';text-align:center;font-family:serif;font-weight:900;font-size:clamp(30px,7vw,58px);letter-spacing:.34em;color:' + color + ';text-shadow:' + shadow + ';opacity:0', txt);
       t.className = 'bs-text'; scene.appendChild(t);
     }
-    function addStars(scene, n, seed) {
-      for (var i = 0; i < n; i++) {
-        var x = (i * 37 + seed * 13) % 97, y = (i * 53 + seed * 29) % 88, s = 1.5 + (i % 3);
-        var st = el('position:absolute;left:' + x + '%;top:' + y + '%;width:' + s + 'px;height:' + s + 'px;border-radius:50%;background:#eaf4ff;box-shadow:0 0 6px rgba(190,220,255,.9);opacity:.4');
-        st.className = 'bs-star'; st.style.setProperty('--d', ((i % 7) * 0.13).toFixed(2) + 's');
-        scene.appendChild(st);
-      }
-    }
-    function addPlanet(scene, size, left, top) {
-      var p = el('position:absolute;left:' + left + '%;top:' + top + '%;width:' + size + 'px;height:' + size + 'px;margin:-' + (size/2) + 'px 0 0 -' + (size/2) + 'px');
-      p.innerHTML = '<div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#f0a13c 52%,#9a5a16 88%);box-shadow:0 0 34px rgba(255,179,64,.5),inset -10px -8px 18px rgba(60,30,0,.55)"></div>'
-        + '<div style="position:absolute;left:50%;top:50%;width:' + Math.round(size * 1.85) + 'px;height:' + Math.round(size * 0.42) + 'px;margin:-' + Math.round(size * 0.21) + 'px 0 0 -' + Math.round(size * 0.925) + 'px;border:3px solid rgba(255,213,140,.75);border-radius:50%;transform:rotate(-16deg)"></div>';
-      p.className = 'bs-planet'; scene.appendChild(p);
-    }
-    // 01 アート ― 浪裏
+    // 01 アート ― 浪裏（実写画）
+    addBg(scenes.art, 'boot_wave.webp');
+    addText(scenes.art, '浪 裏', '#f8fbff', '2px 2px 0 rgba(10,26,54,.85),0 0 26px rgba(160,200,255,.75)');
+    // 02 音楽 ― 旋律（実写画）
+    addBg(scenes.music, 'boot_music.webp');
+    addText(scenes.music, '旋 律', '#fdf4ff', '2px 2px 0 rgba(30,16,64,.85),0 0 26px rgba(210,170,255,.8)');
+    // 03 宇宙（実写画）
+    addBg(scenes.space, 'boot_space.webp');
+    addText(scenes.space, '宇 宙', '#eaf4ff', '2px 2px 0 rgba(6,18,44,.9),0 0 26px rgba(150,190,255,.8)');
+    // 04 宇宙狙撃 ― 実写の惑星にスコープを重ねる
+    addBg(scenes.snipe, 'boot_space.webp');
     (function(){
-      var scene = scenes.art;
-      var sun = el('position:absolute;left:16%;top:20%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 42% 38%,#ffe9a8,#ffb340 62%,#e07f1e);box-shadow:0 0 44px rgba(255,179,64,.55);opacity:0');
-      sun.className = 'bs-sun'; scene.appendChild(sun);
-      var waves = ['#274b8f','#1d3a73','#f2f6ff'];
-      for (var w = 0; w < 3; w++) {
-        var wv = el('position:absolute;left:' + (-8 + w * 9) + '%;bottom:' + (-4 + w * 7) + '%;width:116%;height:' + (26 - w * 4) + '%;background:linear-gradient(180deg,' + waves[w] + ',' + (w === 2 ? '#cfe0ff' : '#122a55') + ');border-radius:48% 52% 0 0 / 100% 100% 0 0;opacity:0;transform-origin:left bottom');
-        wv.className = 'bs-wave'; wv.style.setProperty('--d', (w * 0.15).toFixed(2) + 's');
-        scene.appendChild(wv);
-      }
-      addText(scene, '浪 裏', '#f4f8ff', '2px 2px 0 #122a55,0 0 24px rgba(160,200,255,.6)');
-    })();
-    // 02 音楽 ― 落差メロディ
-    (function(){
-      var scene = scenes.music;
-      for (var l = 0; l < 5; l++) {
-        var ln = el('position:absolute;left:6%;right:6%;top:' + (36 + l * 4.6) + '%;height:1.5px;background:rgba(215,228,255,.65);opacity:0');
-        ln.className = 'bs-staff'; ln.style.setProperty('--d', (l * 0.05).toFixed(2) + 's');
-        scene.appendChild(ln);
-      }
-      var sweep = el('position:absolute;left:8%;top:30%;width:2px;height:34%;background:linear-gradient(180deg,transparent,#ffd98a,transparent);box-shadow:0 0 12px rgba(255,217,138,.8);opacity:0');
-      sweep.className = 'bs-sweep'; scene.appendChild(sweep);
-      var tops = [30,37,33.5,43,51,46.5,59,53,65,60];
-      for (var n = 0; n < tops.length; n++) {
-        var note = el('position:absolute;left:' + (10 + n * 8.4) + '%;top:' + tops[n] + '%;width:23px;height:17px;opacity:0');
-        note.innerHTML = '<div style="position:absolute;left:0;bottom:0;width:20px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeec2,#ffb340 70%,#d96f12);transform:rotate(-18deg);box-shadow:0 0 10px rgba(255,179,64,.55)"></div><div style="position:absolute;right:1px;bottom:5px;width:3px;height:34px;background:#ffd98a;border-radius:2px"></div>';
-        note.className = 'bs-note'; note.style.setProperty('--d', (0.1 + n * 0.09).toFixed(2) + 's');
-        scene.appendChild(note);
-      }
-      addText(scene, '旋 律', '#f3eaff', '2px 2px 0 #241548,0 0 24px rgba(190,160,255,.65)');
-    })();
-    // 03 宇宙
-    (function(){
-      var scene = scenes.space;
-      addStars(scene, 34, 3);
-      addPlanet(scene, 112, 68, 38);
-      var shoot = el('position:absolute;right:6%;top:12%;width:96px;height:2.5px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;opacity:0');
-      shoot.className = 'bs-shoot'; scene.appendChild(shoot);
-      addText(scene, '宇 宙', '#eaf4ff', '2px 2px 0 #0a1a38,0 0 26px rgba(150,190,255,.7)');
-    })();
-    // 04 宇宙狙撃 ― 惑星をロックオン
-    (function(){
-      var scene = scenes.snipe;
-      addStars(scene, 18, 7);
-      addPlanet(scene, 74, 58, 42);
-      var scope = el('position:absolute;left:58%;top:42%;width:190px;height:190px;margin:-95px 0 0 -95px;opacity:0');
+      var scope = el('position:absolute;left:54%;top:44%;width:210px;height:210px;margin:-105px 0 0 -105px;opacity:0');
       scope.className = 'bs-scope2';
-      scope.innerHTML = '<div style="position:absolute;inset:0;border:2.5px solid rgba(125,255,154,.9);border-radius:50%;box-shadow:0 0 26px rgba(125,255,154,.35),inset 0 0 26px rgba(125,255,154,.18)"></div>'
-        + '<div style="position:absolute;inset:34px;border:1.5px solid rgba(125,255,154,.55);border-radius:50%"></div>'
-        + '<div style="position:absolute;left:50%;top:-16px;width:2px;height:222px;margin-left:-1px;background:rgba(125,255,154,.75)"></div>'
-        + '<div style="position:absolute;top:50%;left:-16px;height:2px;width:222px;margin-top:-1px;background:rgba(125,255,154,.75)"></div>'
-        + '<div class="bs-dot" style="position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#ff4545;box-shadow:0 0 16px rgba(255,69,69,.95);opacity:0"></div>';
-      scene.appendChild(scope);
-      var t = el('position:absolute;left:0;right:0;top:70%;text-align:center;font-weight:900;font-size:clamp(26px,6vw,48px);letter-spacing:.3em;color:#d9ffe2;text-shadow:2px 2px 0 #0a2f18,0 0 24px rgba(125,255,154,.65);opacity:0', 'LOCK ON');
-      t.className = 'bs-text'; scene.appendChild(t);
+      scope.innerHTML = '<div style="position:absolute;inset:0;border:2.5px solid rgba(125,255,154,.92);border-radius:50%;box-shadow:0 0 30px rgba(125,255,154,.4),inset 0 0 30px rgba(125,255,154,.16)"></div>'
+        + '<div style="position:absolute;inset:38px;border:1.5px solid rgba(125,255,154,.55);border-radius:50%"></div>'
+        + '<div style="position:absolute;left:50%;top:-18px;width:2px;height:246px;margin-left:-1px;background:rgba(125,255,154,.8)"></div>'
+        + '<div style="position:absolute;top:50%;left:-18px;height:2px;width:246px;margin-top:-1px;background:rgba(125,255,154,.8)"></div>'
+        + '<div class="bs-dot" style="position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff4545;box-shadow:0 0 18px rgba(255,69,69,.95);opacity:0"></div>';
+      scenes.snipe.appendChild(scope);
+      var t = el('position:absolute;left:0;right:0;top:72%;text-align:center;font-weight:900;font-size:clamp(26px,6vw,48px);letter-spacing:.3em;color:#d9ffe2;text-shadow:2px 2px 0 rgba(4,26,14,.9),0 0 26px rgba(125,255,154,.75);opacity:0', 'LOCK ON');
+      t.className = 'bs-text'; scenes.snipe.appendChild(t);
     })();
-    // 05 競輪 ― 締め
+    // 05 競輪 ― 実写のバンク
+    addBg(scenes.keirin, 'boot_keirin.webp');
     (function(){
-      var scene = scenes.keirin;
-      scene.appendChild(el('position:absolute;inset:-10%;background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(111,183,255,.10) 46px 50px,transparent 50px 118px,rgba(255,179,64,.07) 118px 121px)'));
-      var wrap = el('position:absolute;left:0;top:32%;width:100%;height:130px;transform:rotate(-4deg)');
-      var cols2 = ['#f5f5f5','#2b2b30','#e03a3a','#2f6fd0','#f2c41c','#2e9e5b','#f07f1e','#ef7fb2','#7a4fd0'];
-      for (var k = 0; k < 9; k++) {
-        var lane = (k % 3) * 36 + Math.floor(k / 3) * 7;
-        var d = el('position:absolute;top:' + lane + 'px;left:0;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:' + (k === 1 || k === 8 ? '#fff' : '#10151d') + ';background:' + cols2[k] + ';border:2px solid rgba(255,255,255,.85);box-shadow:0 0 26px rgba(111,183,255,.65),-16px 0 26px rgba(111,183,255,.4);opacity:0', String(k + 1));
-        d.className = 'bs-disc'; d.style.setProperty('--d', (k * 0.05).toFixed(3) + 's');
-        wrap.appendChild(d);
-      }
-      scene.appendChild(wrap);
-      var t = el('position:absolute;left:0;right:0;top:57%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(32px,7.6vw,64px);letter-spacing:.14em;color:#eaf4ff;text-shadow:2px 2px 0 #1c3d63,4px 4px 0 rgba(10,22,40,.85),0 0 26px rgba(111,183,255,.7);opacity:0', '発走 ― 観測開始');
-      t.className = 'bs-text'; scene.appendChild(t);
+      var t = el('position:absolute;left:0;right:0;top:64%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(32px,7.6vw,64px);letter-spacing:.14em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),4px 4px 0 rgba(8,20,40,.6),0 0 30px rgba(140,200,255,.85);opacity:0', '発走 ― 観測開始');
+      t.className = 'bs-text'; scenes.keirin.appendChild(t);
     })();
-    // 連続上演（タップでスキップ可）
-    var START = 900, SLOT = 1450, done = false;
+    // フィナーレの光
+    var flash = el('position:absolute;inset:-30%;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,1) 0%,rgba(255,244,214,.92) 26%,rgba(255,214,140,.55) 48%,rgba(255,190,110,0) 72%);opacity:0;pointer-events:none;z-index:6');
+    show.appendChild(flash);
     var slash = el('position:absolute;inset:-12% -20%;background:linear-gradient(100deg,transparent 43%,rgba(190,230,255,.30) 49%,rgba(255,255,255,.95) 50%,rgba(190,230,255,.30) 51%,transparent 57%);transform:translateX(-130%) skewX(-12deg);pointer-events:none;z-index:5;opacity:0');
     show.appendChild(slash);
+    // 連続上演（タップでスキップ可）
+    var START = 900, SLOT = 1450, done = false;
     function finish() {
       if (done) return; done = true;
       if (!show.classList.contains('go')) { if (show.parentNode) show.parentNode.removeChild(show); return; }
-      show.classList.add('out');
-      setTimeout(function(){ if (show.parentNode) show.parentNode.removeChild(show); }, 480);
+      try {
+        flash.animate([
+          { opacity:0, transform:'scale(.3)' },
+          { opacity:1, transform:'scale(1.05)', offset:.32 },
+          { opacity:1, transform:'scale(1.5)', offset:.58 },
+          { opacity:0, transform:'scale(2.1)' }
+        ], { duration:1550, easing:'ease-out', fill:'forwards' });
+      } catch (e) {}
+      setTimeout(function(){ show.classList.add('out'); }, 430);
+      setTimeout(function(){ if (show.parentNode) show.parentNode.removeChild(show); }, 1600);
     }
     setTimeout(function(){ show.classList.add('go'); }, START);
     order.forEach(function(key, i){
