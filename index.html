@@ -6159,6 +6159,34 @@
           }
         }
       } catch (e) {}
+      // 松戸・岐阜 × 三分戦 × ◎前ライン（v3.225、帯67のみ・ガールズ対象外）: 的中ゼロの弱印ペアを切除。
+      try {
+        if (!res.isGirlsRace && race && typeof race.id === 'string'
+          && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const VENUE_CUT225 = {
+            '松戸': ['◎>★', '◎>☆', '△>◎', '☆>★', '★>☆'],
+            '岐阜': ['✕>✖', '☆>★', '☆>◎', '★>◎', '◎>✕']
+          };
+          const vKey225 = Object.keys(VENUE_CUT225).find(v => race.id.startsWith(v));
+          if (vKey225) {
+            const multi225 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2);
+            if (multi225.length === 3) {
+              const hon225 = (res.entries || []).find(e => e.mark === '◎');
+              if (hon225) {
+                const honCar225 = Number(hon225.car);
+                const honLineIdx225 = multi225.findIndex(g => (g.members || []).some(m => Number(m.car) === honCar225));
+                if (honLineIdx225 === 0) {
+                  const markByCar225 = {};
+                  (res.entries || []).forEach(e => { markByCar225[Number(e.car)] = e.mark; });
+                  const cut225 = VENUE_CUT225[vKey225];
+                  const kept225 = selected.filter(t => !cut225.includes((markByCar225[Number(t[0])] || '?') + '>' + (markByCar225[Number(t[1])] || '?')));
+                  if (kept225.length && kept225.length !== selected.length) { selected.length = 0; kept225.forEach(t => selected.push(t)); }
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -7175,7 +7203,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.224';
+    const APP_RELEASE_LABEL = '更新版 v3.225';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
