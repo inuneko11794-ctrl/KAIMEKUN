@@ -5971,6 +5971,25 @@
           }
         }
       } catch (e) {}
+      // 2車単のチリツモ掃除 第2弾（v3.211、帯67のみ・ガールズ対象外）: ペア×層×形×単勝台数まで割った時に
+      // だけ死んでいるセルを落とす（層働き率<0.30 かつ 補い貢献<0.5%、セル150点以上で測定）。
+      // 実測（25,477R）: 切除9,036点。2車単 6.79→6.39点・的中57.2→56.3%・回収73.7→74.4%・補い率27.8→26.3% /
+      // 合算 25.0→24.6点・回収83.8→84.1%。空になるレースは適用しない。台数6は6台以上の合算セル。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace !== null && tierOfRace !== undefined) {
+          const multi211 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2).length;
+          const shape211 = multi211 === 2 ? '二分' : (multi211 === 3 ? '三分' : '');
+          const winN211 = Math.min((win || []).length, 6);
+          const EXA_CELL_CUT = { '0|三分|4': ['✕>✖','◯>●','◎>⑳'], '0|三分|3': ['✕>◎','◯>●','◎>⑳'], '0|二分|5': ['△>▲'], '0|三分|5': ['✕>✖','△>▲'], '0|二分|4': ['✕>✖'], '0|二分|6': ['△>▲','✕>✖'], '3|三分|5': ['△>◎','✕>◎','◯>△'], '2|三分|5': ['◯>✕'], '3|三分|4': ['◯>✕'], '3|三分|3': ['✕>◎'] };
+          const cutCell = shape211 ? EXA_CELL_CUT[String(tierOfRace) + '|' + shape211 + '|' + winN211] : null;
+          if (cutCell && cutCell.length) {
+            const markCell = {};
+            (res.entries || []).forEach(e => { markCell[Number(e.car)] = e.mark; });
+            const keptCell = exacta.filter(t => !cutCell.includes((markCell[Number(t[0])] || '?') + '>' + (markCell[Number(t[1])] || '?')));
+            if (keptCell.length && keptCell.length !== exacta.length) { exacta.length = 0; keptCell.forEach(t => exacta.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6987,7 +7006,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.210';
+    const APP_RELEASE_LABEL = '更新版 v3.211';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
