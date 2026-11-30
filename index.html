@@ -3001,6 +3001,8 @@
     function drawWaveOverlay(ctx, w, h, res, light) {
       const ridge = waveRidge(res, w, h);
       if (!ridge) return;
+      const sc = h / 400;
+      const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
       const smooth = pts => { ctx.beginPath(); pts.forEach((p, i) => { if (!i) ctx.moveTo(p.x, p.y); else { const q = pts[i - 1]; ctx.quadraticCurveTo(q.x, q.y, (q.x + p.x) / 2, (q.y + p.y) / 2); } }); ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y); };
       const layers = [
         { off: 34, col: light ? 'rgba(39,70,144,0.30)' : 'rgba(39,70,144,0.35)' },
@@ -3008,19 +3010,60 @@
         { off: 8, col: light ? 'rgba(84,140,196,0.45)' : 'rgba(84,140,196,0.48)' }
       ];
       for (const L of layers) {
-        const pts = ridge.map(p => ({ x: p.x, y: p.y + L.off }));
+        const pts = ridge.map(p => ({ x: p.x, y: p.y + L.off * sc }));
         ctx.save(); ctx.fillStyle = L.col;
         smooth(pts); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); ctx.restore();
       }
       ctx.save();
-      ctx.strokeStyle = light ? 'rgba(255,255,255,0.95)' : 'rgba(230,242,255,0.9)';
-      ctx.fillStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(230,242,255,0.85)';
-      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      const foam = light ? 'rgba(255,255,255,0.95)' : 'rgba(230,242,255,0.92)';
+      ctx.strokeStyle = foam;
+      ctx.fillStyle = foam;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 2.4 * sc;
       smooth(ridge); ctx.stroke();
+      // 稜線全体に泡の粒
       ridge.forEach((p, i) => {
-        const isPeak = i > 0 && i < ridge.length - 1 && p.y <= ridge[i - 1].y && p.y <= ridge[i + 1].y;
-        ctx.beginPath(); ctx.arc(p.x, p.y - 3, isPeak ? 5 : 3, 0, 7); ctx.fill();
-        if (isPeak) for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(p.x - 8 + k * 8, p.y - 8 - k * 2, 6 - k, Math.PI * 0.95, Math.PI * 1.95); ctx.stroke(); }
+        ctx.globalAlpha = 0.55 + rnd(i * 3 + 1) * 0.4;
+        ctx.beginPath(); ctx.arc(p.x, p.y - 3 * sc, (2.4 + rnd(i * 5 + 2) * 1.8) * sc, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      // 山ごとに爪と泡房：崩れる側へ lean し、指を扇状に垂らす
+      ridge.forEach((p, i) => {
+        const isPeak = ridge.length > 2 && i > 0 && i < ridge.length - 1 && p.y <= ridge[i - 1].y && p.y <= ridge[i + 1].y;
+        const isTop = p.y === Math.min(...ridge.map(q => q.y));
+        if (!isPeak && !isTop) return;
+        const dropL = i > 0 ? ridge[i - 1].y - p.y : 0;
+        const dropR = i < ridge.length - 1 ? ridge[i + 1].y - p.y : 0;
+        const lean = dropL > dropR ? -1 : 1;
+        const strength = isTop ? 1.25 : 1;
+        // 爪（指4本）
+        for (let f = 0; f < 4; f++) {
+          const t = f / 3;
+          const len = (36 - t * 11) * sc * strength;
+          const sx = p.x + lean * t * 7 * sc, sy = p.y - 2 * sc;
+          const cx = sx + lean * len * 0.42, cy = sy - len * (0.62 - t * 0.30);
+          const ex = sx + lean * len * (0.72 + t * 0.22), ey = sy + len * (0.30 + t * 0.38);
+          ctx.lineWidth = Math.max(1.4, (4.6 - t * 1.1) * sc);
+          ctx.globalAlpha = 0.92;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, ey, (2.2 + rnd(i * 31 + f * 7) * 1.3) * sc, 0, 7); ctx.fill();
+        }
+        // 泡房（山の周りに粒の雲）
+        for (let k = 0; k < 12; k++) {
+          const a = rnd(i * 57 + k * 13) * Math.PI - Math.PI * 0.15;
+          const d = (7 + rnd(i * 71 + k * 17) * 24) * sc * strength;
+          const fx = p.x + Math.cos(a) * d * 1.25, fy = p.y - 4 * sc - Math.abs(Math.sin(a)) * d * 0.55 + rnd(i * 91 + k) * 6 * sc;
+          ctx.globalAlpha = 0.35 + rnd(i * 43 + k * 3) * 0.55;
+          ctx.beginPath(); ctx.arc(fx, fy, (1.1 + rnd(i * 37 + k * 11) * 2.6) * sc, 0, 7); ctx.fill();
+        }
+        // 崩れ側の斜面に飛沫
+        for (let k = 0; k < 7; k++) {
+          const d = (10 + rnd(i * 101 + k * 19) * 30) * sc;
+          const fx = p.x + lean * d, fy = p.y + d * 0.55 + rnd(i * 113 + k) * 8 * sc;
+          ctx.globalAlpha = 0.3 + rnd(i * 127 + k * 7) * 0.45;
+          ctx.beginPath(); ctx.arc(fx, fy, (0.9 + rnd(i * 131 + k) * 1.8) * sc, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       });
       ctx.restore();
     }
@@ -6455,7 +6498,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.196';
+    const APP_RELEASE_LABEL = '更新版 v3.197';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
