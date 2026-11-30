@@ -1082,6 +1082,9 @@
           .bs-scene .bs-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
           .bs-scene.on .bs-bg { animation:hkKenBurns 1.9s ease-out both; }
           .bs-scene[data-scene="keirin"].on .bs-bg { animation-duration:3.8s; }
+          @keyframes hkPhraseIn { 0% { opacity:0; transform:translateY(16px); } 100% { opacity:1; transform:translateY(0); } }
+          .bs-scene.on .bs-phrase { animation:hkPhraseIn .8s ease-out var(--d,0s) both; }
+          .bs-scene[data-scene="keirin"].on .bs-text { animation-delay:1.7s; }
           @keyframes hkSlashIn { 0% { clip-path:polygon(0 0,-30% 0,-60% 100%,-30% 100%); } 100% { clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%); } }
           .bs-scene.on { animation:hkSlashIn .55s cubic-bezier(.7,0,.3,1) both; }
           @keyframes hkShowSafety { to { opacity:0; visibility:hidden; } }
@@ -7594,7 +7597,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.242';
+    const APP_RELEASE_LABEL = '更新版 v3.243';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -7718,10 +7721,10 @@
         const lines = q.l, marks = q.m, powers = q.p, fin = q.f, yen = q.y;
         const winCar = fin[0], winMark = marks[String(winCar)];
         const winLineIdx = lines.findIndex(ln => ln.includes(winCar));
-        if (winMark === '☆') return '☆の勝ちは万車の顔';
+        if (winMark === '☆') return '☆の勝ちは高熱の顔';
         const minP = Math.min.apply(null, powers), maxP = Math.max.apply(null, powers);
         if (winLineIdx >= 0 && powers.length >= 2 && powers[winLineIdx] === minP && maxP > minP) return '先頭の弱いラインは普段死んでるが、生きると爆発する';
-        if (yen >= 9000 && yen <= 9999) return '形は荒れても境界の内側なら風邪';
+        if (yen >= 5000 && yen < 7380) return '形は荒れても微熱どまりなら風邪';
         const topIdx = powers.indexOf(maxP);
         if (topIdx >= 0 && lines[topIdx].length >= 3 && lines[topIdx][0] === fin[0] && lines[topIdx][1] === fin[1] && lines[topIdx][2] === fin[2]) return 'ライン力がそのまま仕事をした順当決着';
         for (const ln of lines) { if (ln.length >= 2 && marks[String(ln[0])] === '⑳' && marks[String(ln[1])] === '◎') return '⑳◎は番手の◎がラインを抑える'; }
@@ -7766,11 +7769,11 @@
         }
         function reveal(choice) {
           const q = DRILL_DATA[st.cur];
-          const sick = q.y >= 10000;
+          const sick = q.y >= 7380;
           const correct = (choice === 'sick') === sick;
           let h = '<div class="font-bold ' + (correct ? 'text-emerald-300' : 'text-rose-300') + '">' + (correct ? '⭕ 正解' : '❌ 不正解') + '：この患者は' + (sick ? '難病' : '風邪') + 'だった</div>';
           h += '<div class="font-mono-code">結果：' + q.f.join('-') + '（' + q.f.map(c => q.m[String(c)]).join('-') + '）</div>';
-          h += '<div class="font-mono-code">3連単払戻：' + q.y.toLocaleString('ja-JP') + '円' + (sick ? '（万車）' : '') + '</div>';
+          h += '<div class="font-mono-code">3連単払戻：' + q.y.toLocaleString('ja-JP') + '円（' + (q.y >= 7380 ? '高熱' : (q.y >= 1845 ? '微熱' : '平熱')) + '）</div>';
           h += '<div class="text-slate-300">サイトの診断：' + q.t + '</div>';
           if (typeof q.a === 'number') {
             const aiSick = q.a === 1;
@@ -7805,7 +7808,7 @@
         function answer(choice) {
           if (st.ans || st.cur < 0) return;
           const q = DRILL_DATA[st.cur];
-          const sick = q.y >= 10000;
+          const sick = q.y >= 7380;
           st.ans = choice; st.total += 1; if ((choice === 'sick') === sick) st.ok += 1;
           if (typeof q.a === 'number') {
             st.aiTotal = (st.aiTotal || 0) + 1; if ((q.a === 1) === sick) st.aiOk = (st.aiOk || 0) + 1;
@@ -8095,6 +8098,10 @@
     })();
     // 05 競輪 ― 実写のバンク
     addBg(scenes.keirin, 'boot_keirin.webp');
+    ['迷える競輪、観測中。', '並びは、嘘をつかない。', '晴れか嵐か ― それを読む場所。'].forEach(function(ph, i){
+      var p = el('position:absolute;left:0;right:0;top:' + (15 + i * 8.5) + '%;text-align:center;font-family:serif;font-weight:700;font-size:clamp(17px,4.2vw,30px);letter-spacing:.22em;color:#f2f8ff;text-shadow:1.5px 1.5px 0 rgba(8,20,40,.9),0 0 18px rgba(140,200,255,.7);opacity:0;--d:' + (0.15 + i * 0.55).toFixed(2) + 's', ph);
+      p.className = 'bs-phrase'; scenes.keirin.appendChild(p);
+    });
     (function(){
       var t = el('position:absolute;left:0;right:0;top:64%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(32px,7.6vw,64px);letter-spacing:.14em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),4px 4px 0 rgba(8,20,40,.6),0 0 30px rgba(140,200,255,.85);opacity:0', '発走 ― 観測開始');
       t.className = 'bs-text'; scenes.keirin.appendChild(t);
