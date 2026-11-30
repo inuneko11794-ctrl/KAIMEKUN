@@ -6009,6 +6009,39 @@
           }
         }
       } catch (e) {}
+      // 川崎×三分戦×◎後ろライン（v3.213、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
+      // いるほうが強い唯一の会場（◎勝ち50.8%・3着内80.8%、前ライン◎は勝ち36.5%まで落ちる）。
+      // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭を全追加する。
+      // 実測（25,477R）: 対象129R、追加層 3連単+21.0点/R・回収88.1%（新規的中34件）/ 2車単+3.5点/R・回収84.8%（17件）。
+      // 対照では全会場同条件66.8%・川崎の◎前ライン31.5%まで落ちる、川崎×後ろ◎だけの層。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const venue213 = String(race.id || '').startsWith('川崎') ? '川崎' : '';
+          if (venue213 === '川崎') {
+            const multi213 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2);
+            if (multi213.length === 3) {
+              const markByCar213 = {};
+              (res.entries || []).forEach(e => { markByCar213[Number(e.car)] = e.mark; });
+              const allCars213 = (res.entries || []).map(e => Number(e.car));
+              const hon213 = allCars213.find(c => markByCar213[c] === '◎');
+              if (hon213 !== undefined) {
+                const honLine213 = multi213.findIndex(g => (g.members || []).some(m => Number(m.car) === hon213));
+                if (honLine213 >= 1) {
+                  const haveE213 = new Set(exacta.map(t => t.map(Number).join('-')));
+                  const haveT213 = new Set(selected.map(t => t.map(Number).join('-')));
+                  allCars213.forEach(b => { if (b === hon213) return;
+                    const ek = hon213 + '-' + b;
+                    if (!haveE213.has(ek)) { haveE213.add(ek); exacta.push([hon213, b]); }
+                    allCars213.forEach(c => { if (c === hon213 || c === b) return;
+                      const tk = hon213 + '-' + b + '-' + c;
+                      if (!haveT213.has(tk)) { haveT213.add(tk); selected.push([hon213, b, c]); } });
+                  });
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -7025,7 +7058,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.212';
+    const APP_RELEASE_LABEL = '更新版 v3.213';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
