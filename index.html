@@ -999,7 +999,7 @@
         <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-fuchsia-200">🎨 薬用石鹸 個展 // SOLO EXHIBITION</div>
-            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button id="paintWaveBtn" type="button" onclick="toggleGalleryWave()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#274690;color:#f7f1e1">🌊 浪裏: OFF</button><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button></span>
+            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button id="paintWaveBtn" type="button" onclick="toggleGalleryWave()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#274690;color:#f7f1e1">🌊 浪裏: OFF</button><button id="paintWaveSoundBtn" type="button" onclick="playWaveSound()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#3d5a99;color:#f7f1e1">🔊 波の音</button><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
@@ -3087,6 +3087,75 @@
       });
       ctx.restore();
     }
+    let waveAudioCtx = null;
+    let waveAudio = null;
+    function seaStateOf(res) {
+      const groups = (res && res.lineSummaryList) || [];
+      const vals = [];
+      for (const g of groups) for (const m of (g.members || [])) vals.push(paintPtsOf(m.convertedMark));
+      if (vals.length < 3) return null;
+      let sum = 0;
+      for (let i = 0; i < vals.length; i++) {
+        const w = vals.slice(Math.max(0, i - 1), Math.min(vals.length, i + 2));
+        const m = w.reduce((a, b) => a + b, 0) / w.length;
+        sum += Math.sqrt(w.reduce((a, b) => a + (b - m) * (b - m), 0) / w.length);
+      }
+      const width = sum / vals.length;
+      return width < 0.85 ? '凪' : width < 1.05 ? '小波' : width < 1.25 ? '大波' : '嵐';
+    }
+    function stopWaveSound() {
+      if (!waveAudio) return;
+      try {
+        const t = waveAudio.ctx.currentTime;
+        waveAudio.gain.gain.cancelScheduledValues(t);
+        waveAudio.gain.gain.setTargetAtTime(0, t, 0.08);
+        waveAudio.src.stop(t + 0.4);
+      } catch (e) {}
+      waveAudio = null;
+    }
+    function playWaveSound() {
+      try {
+        const res = paintLastArgs ? paintLastArgs[0] : null;
+        const sea = seaStateOf(res) || '小波';
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        stopWaveSound();
+        const ctx = waveAudioCtx || (waveAudioCtx = new AC());
+        if (ctx.state === 'suspended') ctx.resume();
+        const P = { '凪': { n: 1, g: 0.10, f0: 320, f1: 640, d: 2.4 }, '小波': { n: 2, g: 0.16, f0: 380, f1: 900, d: 3.0 }, '大波': { n: 2, g: 0.24, f0: 480, f1: 1300, d: 3.4 }, '嵐': { n: 3, g: 0.34, f0: 560, f1: 1800, d: 4.2 } }[sea];
+        const dur = P.d;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < ch.length; i++) { const white = Math.random() * 2 - 1; last = (last + 0.02 * white) / 1.02; ch[i] = last * 3.2; }
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 0.8;
+        const gain = ctx.createGain(); gain.gain.value = 0;
+        src.connect(flt); flt.connect(gain); gain.connect(ctx.destination);
+        const t0 = ctx.currentTime + 0.03;
+        const seg = dur / P.n;
+        for (let s = 0; s < P.n; s++) {
+          const st = t0 + s * seg;
+          flt.frequency.setValueAtTime(P.f0, st);
+          flt.frequency.linearRampToValueAtTime(P.f1, st + seg * 0.45);
+          flt.frequency.linearRampToValueAtTime(P.f0 * 0.8, st + seg);
+          gain.gain.setValueAtTime(0, st);
+          gain.gain.linearRampToValueAtTime(P.g * (s === P.n - 1 ? 1 : 0.75), st + seg * 0.45);
+          gain.gain.linearRampToValueAtTime(0, st + seg);
+        }
+        if (sea === '嵐') {
+          const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = 52;
+          const og = ctx.createGain(); og.gain.value = 0;
+          osc.connect(og); og.connect(ctx.destination);
+          og.gain.setValueAtTime(0, t0);
+          og.gain.linearRampToValueAtTime(0.05, t0 + dur * 0.4);
+          og.gain.linearRampToValueAtTime(0, t0 + dur);
+          osc.start(t0); osc.stop(t0 + dur);
+        }
+        src.start(t0);
+        waveAudio = { ctx, src, gain };
+      } catch (e) { /* 音が出なくても絵は出す */ }
+    }
     function toggleGalleryWave() {
       galleryWaveMode = !galleryWaveMode;
       const b = document.getElementById('galleryWaveBtn');
@@ -3095,6 +3164,7 @@
       if (pw) pw.textContent = galleryWaveMode ? '🌊 浪裏: ON' : '🌊 浪裏: OFF';
       renderGallery();
       if (paintLastArgs) renderPaintings(paintLastArgs[0], paintLastArgs[1]);
+      if (galleryWaveMode) playWaveSound(); else stopWaveSound();
     }
     function renderPaintings(res, race) {
       const fBox = document.getElementById('paintFormation');
@@ -6518,7 +6588,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.200';
+    const APP_RELEASE_LABEL = '更新版 v3.201';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
