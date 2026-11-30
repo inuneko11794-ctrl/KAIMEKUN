@@ -235,6 +235,20 @@
   .workspace-tabs{background:rgba(6,11,7,.93);border-color:rgba(163,230,53,.35)}
   .workspace-tab{background:rgba(15,25,15,.88);border-color:rgba(163,230,53,.25);color:#d9e7c8}
   .workspace-data-card{background:rgba(9,17,10,.80);border-color:rgba(163,230,53,.32)}
+    /* ===== 総合案内所フロアガイド（v3.194） ===== */
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 84px; }
+    #floorGuide { position: sticky; top: 8px; z-index: 40; scrollbar-width: none; }
+    #floorGuide::-webkit-scrollbar { display: none; }
+    .fg-chip { flex: 0 0 auto; padding: 6px 12px; border-radius: 9999px; border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.10); color: #fde68a; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .fg-chip:active { transform: scale(.97); }
+    .fg-title { flex: 0 0 auto; align-self: center; font-size: 11px; letter-spacing: .18em; color: #94a3b8; font-weight: 700; white-space: nowrap; }
+    html.light-theme .fg-chip { border-color: rgba(217,119,6,.5); background: rgba(245,158,11,.12); color: #92400e; }
+    html.light-theme .fg-title { color: #64748b; }
+    .dept-plate { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; color: #fbbf24; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .22em; }
+    .dept-plate::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(251,191,36,.55), transparent); }
+    html.light-theme .dept-plate { color: #b45309; }
+    html.light-theme .dept-plate::after { background: linear-gradient(90deg, rgba(217,119,6,.5), transparent); }
   </style>
 </head>
 <body class="p-3 sm:p-6">
@@ -260,7 +274,7 @@
         <h1 class="font-ancient text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1">
           ☣ GENOME LAB <span class="text-base sm:text-xl tracking-[0.25em]">By KEIRIN</span>
         </h1>
-        <p class="mt-1 text-[11px] sm:text-xs font-mono-code tracking-wider text-slate-400">5大奇抜解析プロトコル ― 二本鎖の刻印を解剖する研究所</p>
+        <p class="mt-1 text-[11px] sm:text-xs font-mono-code tracking-wider text-slate-400">5大奇抜解析プロトコル ― 二本鎖の刻印を解剖する研究所 ／ 総合案内所</p>
       </div>
       <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
         <button id="toggleManualBuilderBtn" class="flex items-center justify-center gap-2 px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-sm font-bold transition w-full sm:w-auto">
@@ -277,7 +291,18 @@
       </div>
     </header>
     <div class="hazard-stripes" aria-hidden="true"></div>
+    <nav id="floorGuide" class="glass-panel rounded-2xl px-3 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <span class="fg-title">🏛 総合案内所</span>
+      <a class="fg-chip" href="#meetingListSection">🏢 開催</a>
+      <a class="fg-chip" href="#manualBuilderSection">✏️ 受付・合体</a>
+      <a class="fg-chip" href="#raceViewStart">🧪 診察室</a>
+      <a class="fg-chip" href="#clinicSection">🩺 診察・個展</a>
+      <a class="fg-chip" href="#kaimekunBetLab">📊 検査科・将棋盤</a>
+      <a class="fg-chip" href="#rakushoJudgeLab">🔮 洛書の間</a>
+      <a class="fg-chip" href="#karteDrillSection">📝 ドリル</a>
+    </nav>
 
+    <div class="dept-plate"><span>🏢 開催案内 // MEETINGS</span></div>
     <section id="meetingListSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-3">
       <div><div class="text-xs font-mono-code text-rose-300 font-bold">☣ MEETING HOT LIST // SPECIMEN INDEX</div><h2 class="text-lg font-bold">同じ開催のレース一覧</h2></div>
       <div id="meetingListPanel" class="space-y-2"></div>
@@ -288,6 +313,7 @@
       <div id="ticketSheetPanel" class="hidden space-y-3"></div>
     </section>
 
+    <div class="dept-plate"><span>📊 検査科 // LABORATORY</span></div>
     <section id="kaimekunBetLab" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div><div class="text-xs font-mono-code text-amber-300 font-bold">AUTO BET MATRIX // EXPERIMENT LOG</div><h2 class="text-lg font-bold">自動買い目・成績検証</h2></div>
@@ -376,6 +402,7 @@
     </div>
 
     <!-- 洛書・九宮図 独立判定ラボ -->
+    <div class="dept-plate"><span>🔮 洛書の間 // RAKUSHO</span></div>
     <section id="rakushoJudgeLab" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -418,6 +445,7 @@
     </section>
 
     <!-- ✍️ 縦型1レースずつ連続入力＆MD/テキスト即席診断 -->
+    <div class="dept-plate"><span>✏️ 受付 // RECEPTION</span></div>
     <section id="manualBuilderSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-5">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
@@ -665,7 +693,8 @@
     </section>
 
     <!-- コントロール & レースセレクター + iframe埋め込みコード発行 -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="dept-plate"><span>🧪 診察室 // EXAMINATION</span></div>
+    <section id="raceViewStart" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="glass-panel rounded-2xl p-4 lg:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div class="flex-1">
           <label class="block text-xs font-mono-code text-cyan-300 mb-1">TARGET RACE // 解析対象レース選択</label>
@@ -755,7 +784,7 @@
     </section>
 
     <!-- 🧠 AI自己学習エンジン & 配当レンジ比較マトリクス -->
-    <section class="glass-panel rounded-2xl p-5">
+    <section id="clinicSection" class="glass-panel rounded-2xl p-5">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <div class="flex items-center gap-2">
@@ -1067,6 +1096,7 @@
   </div>
 
     <!-- カルテ診断ドリル -->
+    <div class="dept-plate"><span>📝 研修室 // DRILL ROOM</span></div>
     <section id="karteDrillSection" class="glass-panel prism-border rounded-2xl p-4 sm:p-6 space-y-3">
       <div>
         <div class="text-xs font-mono-code text-teal-300 font-bold">KARTE DRILL // CLINICAL READING</div>
@@ -6373,7 +6403,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.193';
+    const APP_RELEASE_LABEL = '更新版 v3.194';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
