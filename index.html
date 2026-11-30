@@ -999,7 +999,7 @@
         <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-fuchsia-200">🎨 薬用石鹸 個展 // SOLO EXHIBITION</div>
-            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button id="paintWaveBtn" type="button" onclick="toggleGalleryWave()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#274690;color:#f7f1e1">🌊 浪裏: OFF</button><button id="paintWaveSoundBtn" type="button" onclick="playWaveSound()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#3d5a99;color:#f7f1e1">🔊 波の音</button><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button></span>
+            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button id="paintWaveBtn" type="button" onclick="toggleGalleryWave()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#274690;color:#f7f1e1">🌊 浪裏: OFF</button><button id="paintWaveSoundBtn" type="button" onclick="playWaveSound()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#3d5a99;color:#f7f1e1">🔊 波の音</button><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button><button type="button" onclick="openHonki()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#0b1526;color:#9fd0ff;border:1px solid #35507a">🔭 本気観測</button></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
@@ -1014,6 +1014,22 @@
           <p class="text-xs text-slate-500">配置は並び、色は印、光の大きさは印の実績。結果の絵では、着順がそのまま構図になる。</p>
         </div>
 
+        <style>
+          @keyframes hkPulse { 0%{opacity:.9} 50%{opacity:.25} 100%{opacity:.9} }
+          @keyframes hkSpin { to { transform: rotate(360deg); } }
+          .hk-pulse { animation: hkPulse 2.2s ease-in-out infinite; transform-origin:center; transform-box: fill-box; }
+          .hk-sight { animation: hkSpin 14s linear infinite; transform-origin:center; transform-box: fill-box; }
+        </style>
+        <div id="honkiOverlay" class="fixed inset-0 z-50 hidden overflow-y-auto" style="background:radial-gradient(900px 400px at 70% -10%, rgba(64,140,255,.13), transparent 60%),radial-gradient(700px 380px at 10% 110%, rgba(255,70,90,.09), transparent 60%),linear-gradient(180deg,#060b14,#04070d);color:#dbe7f3">
+          <div class="max-w-4xl mx-auto px-4 py-6">
+            <div class="flex items-center justify-between pb-3">
+              <div class="text-[11px] font-bold" style="letter-spacing:.35em;color:#6fb7ff">☣ GENOME COMMAND ― 本気観測画面</div>
+              <button type="button" onclick="closeHonki()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#12233a;color:#dbe7f3;border:1px solid #35507a">閉じる ✕</button>
+            </div>
+            <div id="honkiScreen"></div>
+            <div class="text-center text-[10px] pt-5" style="color:#46617f;letter-spacing:.2em">― HONKI MODE ― 作：薬用石鹸 ―</div>
+          </div>
+        </div>
         <div id="galleryOverlay" class="fixed inset-0 z-50 hidden overflow-y-auto" style="background:linear-gradient(180deg,#f7f1e1 0%,#f3ead6 55%,#efe3cb 100%);color:#3d3225">
           <div class="sticky top-0 z-10 px-4 py-3 flex items-center justify-between" style="background:rgba(247,241,225,0.92);backdrop-filter:blur(6px);border-bottom:1px solid #d9c9a3">
             <div>
@@ -3265,6 +3281,119 @@
       stopAquarium();
       ov.classList.add('hidden');
       document.body.style.overflow = '';
+    }
+    // 本気観測画面（v3.228、表示のみ）: 現在のレースを管制室の一画面で観測する。
+    function openHonki() {
+      const ov = document.getElementById('honkiOverlay');
+      if (!ov) return;
+      ov.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderHonki();
+      ov.scrollTop = 0;
+    }
+    function closeHonki() {
+      const ov = document.getElementById('honkiOverlay');
+      if (!ov) return;
+      ov.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function renderHonki() {
+      const box = document.getElementById('honkiScreen');
+      if (!box) return;
+      const race = (typeof allRaces !== 'undefined' ? allRaces : [])[typeof currentRaceIdx !== 'undefined' ? currentRaceIdx : 0];
+      if (!race) { box.innerHTML = '<div class="text-sm" style="color:#8fb6dd">観測できるレースがありません。</div>'; return; }
+      const res = galleryResOf(race);
+      if (!res) { box.innerHTML = '<div class="text-sm" style="color:#8fb6dd">解析できませんでした。</div>'; return; }
+      const TIERLBL = { '-1': '超堅 ☀️ ナマケモノ', '0': 'T0 🌤️ イヌ', '1': 'T1 ☁️ ネコ', '2': 'T2 🌧️ サル', '3': 'T3 ⛈️ ハチドリ' };
+      const BODY = { '-1': 'ライトボディ ― 澄んだ飲み口', '0': 'ミディアムボディ ― バランス型', '1': 'ミディアムフル ― 少しクセあり', '2': 'フルボディ寄り ― 渋みが効く', '3': 'フルボディ ― 強烈な個性' };
+      let tier = null;
+      try { tier = chaosTierOf(res).tier; } catch (e) {}
+      let probTxt = '';
+      try { probTxt = '波乱度 ' + Math.round(toDisplayProb(predictUpsetForRace(race.id, res, dnaFreqMap))) + '%'; } catch (e) {}
+      const markOf = {}; (res.entries || []).forEach(e => { markOf[Number(e.car)] = e.mark; });
+      const finPos = {};
+      const fm = String(race.resultOrder || '').match(/[1-9]/g);
+      if (fm) fm.slice(0, 3).forEach((c, i) => { finPos[Number(c)] = i + 1; });
+      // 分子ビュー
+      const groups = res.lineSummaryList || [];
+      const chains = groups.filter(g => (g.members || []).length >= 2);
+      const solos = groups.filter(g => (g.members || []).length === 1).map(g => g.members[0]);
+      const W = 700, rowH = 108, H = Math.max(300, 60 + (chains.length + (solos.length ? 1 : 0)) * rowH);
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img">';
+      const atom = (x, y, car, free) => {
+        const mk = markOf[car] || '';
+        const pos = finPos[car];
+        const isHon = mk === '◎';
+        let s = '';
+        if (pos === 1) s += '<g class="hk-sight"><circle cx="' + x + '" cy="' + y + '" r="46" fill="none" stroke="#ffb340" stroke-width="1.6" stroke-dasharray="7 6"/></g>';
+        if (isHon) s += '<circle class="hk-pulse" cx="' + x + '" cy="' + y + '" r="42" fill="none" stroke="#ff5a6e" stroke-width="1.6" stroke-dasharray="3 6"/>';
+        s += '<circle cx="' + x + '" cy="' + y + '" r="31" fill="' + (pos === 1 ? '#2a1f08' : '#12233a') + '" stroke="' + (pos === 1 ? '#ffb340' : isHon ? '#ff5a6e' : '#4a6f9e') + '" stroke-width="' + (pos === 1 || isHon ? 2.6 : 2) + '"' + (free ? ' stroke-dasharray="4 4"' : '') + '/>';
+        s += '<text x="' + x + '" y="' + (y - 5) + '" text-anchor="middle" fill="#e8f1fa" font-size="19" font-weight="700">' + car + '</text>';
+        s += '<text x="' + x + '" y="' + (y + 16) + '" text-anchor="middle" fill="#8fb6dd" font-size="14">' + mk + '</text>';
+        if (pos) s += '<text x="' + x + '" y="' + (y + 52) + '" text-anchor="middle" fill="#ffd98a" font-size="11" font-weight="700">' + pos + '着</text>';
+        return s;
+      };
+      chains.forEach((g, gi) => {
+        const y = 66 + gi * rowH;
+        const ms = g.members || [];
+        svg += '<text x="30" y="' + (y - 44) + '" fill="#6fb7ff" font-size="11" letter-spacing="3">鎖' + (gi + 1) + ' ' + ms.map(m => markOf[Number(m.car)] || '').join('―') + '</text>';
+        for (let i = 0; i + 1 < ms.length; i++) svg += '<line x1="' + (122 + i * 118) + '" y1="' + y + '" x2="' + (209 + i * 118) + '" y2="' + y + '" stroke="#3d5a80" stroke-width="5"/>';
+        ms.forEach((m, i) => { svg += atom(90 + i * 118, y, Number(m.car), false); });
+      });
+      if (solos.length) {
+        const y = 66 + chains.length * rowH;
+        svg += '<text x="30" y="' + (y - 44) + '" fill="#6fb7ff" font-size="11" letter-spacing="3">遊離原子</text>';
+        solos.forEach((m, i) => { svg += atom(90 + i * 118, y, Number(m.car), true); });
+      }
+      svg += '</svg>';
+      // 狙撃タグ＆ソムリエ
+      let tags = [];
+      try { tags = sniperTargetsOf(race, res); } catch (e) {}
+      const honEntry = (res.entries || []).find(e => e.mark === '◎');
+      const honChain = honEntry ? chains.findIndex(g => (g.members || []).some(m => Number(m.car) === Number(honEntry.car))) : -1;
+      const honSolo = honEntry ? solos.some(m => Number(m.car) === Number(honEntry.car)) : false;
+      // 将棋盤
+      const at = race.autoTickets || {};
+      const cnt = a => Array.isArray(a) ? a.length : 0;
+      const bars = [['本線3連単', cnt(at.trifecta), '#6fb7ff'], ['本線2車単', cnt(at.exacta), '#6fb7ff'], ['厳選3連単', cnt(at.selectTrifecta), '#b79aff'], ['厳選2車単', cnt(at.selectExacta), '#b79aff'], ['単勝', cnt(at.win), '#5fd3a5']];
+      const maxCnt = Math.max(1, ...bars.map(b => b[1]));
+      const totalPts = bars.reduce((s, b) => s + b[1], 0);
+      let barHtml = bars.map(b => '<div style="display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12px"><div style="width:86px;color:#a9c8ea">' + b[0] + '</div><div style="height:10px;border-radius:5px;background:' + b[2] + ';width:' + Math.max(6, Math.round(b[1] / maxCnt * 320)) + 'px"></div><div>' + b[1] + (b[0] === '単勝' ? '台' : '点') + '</div></div>').join('');
+      // 結末
+      let verdict = '';
+      if (fm && fm.length >= 3) {
+        const win3 = fm.slice(0, 3).join('-');
+        const win2 = fm.slice(0, 2).join('-');
+        const has = (arr, k) => Array.isArray(arr) && arr.some(t => (Array.isArray(t) ? t.join('-') : String(t)) === k);
+        const pay = Number(race.payout || 0);
+        const band = pay >= 7380 ? '高熱' : pay >= 1845 ? '微熱' : '平熱';
+        const triHit = has(at.trifecta, win3) || has(at.selectTrifecta, win3);
+        const exaHit = has(at.exacta, win2) || has(at.selectExacta, win2);
+        const winMark = markOf[Number(fm[0])] || '';
+        const honPos = honEntry ? finPos[Number(honEntry.car)] : null;
+        const isBH = !honPos && ['★', '☆', '⑳', '●'].includes(winMark);
+        let head = '', sub = '';
+        if (isBH) { head = 'ブラックホール観測'; sub = '◎は沈み、勝ち車は ' + winMark + '。3連単 ' + pay.toLocaleString() + '円（' + band + '）'; }
+        else if (triHit && pay >= 7380) { head = '🎯 仕留めた'; sub = '3連単 ' + pay.toLocaleString() + '円（' + band + '）を ' + totalPts + '点の盤面で捕獲'; }
+        else if (triHit) { head = '的中 ― 盤面は返した'; sub = '3連単 ' + pay.toLocaleString() + '円（' + band + '）'; }
+        else if (exaHit) { head = '💨 かすった ― 補いのみ'; sub = '頭は合っていた。3連単 ' + pay.toLocaleString() + '円（' + band + '）は順番違い'; }
+        else { head = '盤面全滅'; sub = '着順 ' + race.resultOrder + ' ― 3連単 ' + pay.toLocaleString() + '円（' + band + '）は照準の外'; }
+        verdict = '<div style="margin-top:12px;border:1px solid ' + (triHit ? '#2e7a5a' : '#7a3535') + ';background:rgba(255,255,255,.03);border-radius:10px;padding:12px;text-align:center"><div style="font-size:19px;font-weight:800;letter-spacing:.06em">' + head + '</div><div style="font-size:12px;color:#b9cbdf;margin-top:4px">' + sub + '</div></div>';
+      }
+      box.innerHTML = ''
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;border-bottom:1px solid #1b2a3f;padding-bottom:10px">'
+        + '<div><div style="font-size:22px;font-weight:800;letter-spacing:.05em">' + String(race.id || '無題') + ' <span style="color:#ffb340;font-size:16px">' + (tier !== null && tier !== undefined ? (TIERLBL[String(tier)] || '') : '') + '</span></div>'
+        + '<div style="font-size:11px;color:#8fb6dd">' + (race.eventDate || '') + (probTxt ? ' ― ' + probTxt : '') + '</div></div>'
+        + (race.payout ? '<div style="font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #7a5a20;color:#ffd98a">3連単 ' + Number(race.payout).toLocaleString() + '円</div>' : '')
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px">'
+        + '<div style="border:1px solid #1b2a3f;border-radius:10px;background:rgba(10,18,30,.72);padding:12px"><div style="font-size:11px;letter-spacing:.25em;color:#6fb7ff;padding-bottom:6px">🧪 構造式 ― 分子ビュー</div>' + svg
+        + '<p style="font-size:12px;line-height:1.75;color:#b9cbdf">' + (honSolo ? '◎はラインを持たない単騎の心臓。' : honChain >= 0 ? '◎は鎖' + (honChain + 1) + 'にいる。' : '') + (finPos[Number(fm && fm[0])] ? '' : '') + '</p></div>'
+        + '<div style="border:1px solid #1b2a3f;border-radius:10px;background:rgba(10,18,30,.72);padding:12px"><div style="font-size:11px;letter-spacing:.25em;color:#6fb7ff;padding-bottom:6px">🎯 狙撃照準 ／ 🍷 ソムリエ評</div>'
+        + '<div>' + (tags.length ? tags.map(t => '<span style="display:inline-block;font-size:11px;padding:3px 9px;margin:0 4px 6px 0;border-radius:999px;border:1px solid #7a5a20;color:#ffd98a">' + t + '</span>').join('') : '<span style="font-size:11px;color:#8fb6dd">照準に捉えた条件なし ― 静かなレース</span>') + '</div>'
+        + '<p style="font-size:12px;line-height:1.75;color:#b9cbdf">ソムリエ評：' + (BODY[String(tier)] || '―') + (tags.length ? '。香りは ' + tags.join('、') : '') + '</p></div>'
+        + '<div style="border:1px solid #1b2a3f;border-radius:10px;background:rgba(10,18,30,.72);padding:12px"><div style="font-size:11px;letter-spacing:.25em;color:#6fb7ff;padding-bottom:6px">♟ 将棋盤 ― 買い目の全容（合計 ' + totalPts + '点）</div>' + barHtml + verdict + '</div>'
+        + '</div>';
     }
     // 個展場の解析キャッシュ（v3.207）: 全室で使い回し、1レース1回だけ解析する。
     let galleryResCache = null;
@@ -7358,7 +7487,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.227';
+    const APP_RELEASE_LABEL = '更新版 v3.228';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
