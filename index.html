@@ -3016,23 +3016,36 @@
       }
       ctx.save();
       const foam = light ? 'rgba(255,255,255,0.98)' : 'rgba(235,245,255,0.95)';
-      const edge = light ? 'rgba(64,102,168,0.55)' : 'rgba(24,44,92,0.45)';
+      const edge = light ? 'rgba(52,88,156,0.75)' : 'rgba(24,44,92,0.5)';
+      const dot = (x, y, r, aF, aE) => {
+        ctx.globalAlpha = aE; ctx.fillStyle = edge;
+        ctx.beginPath(); ctx.arc(x + 1.3 * sc, y + 1.3 * sc, r, 0, 7); ctx.fill();
+        ctx.globalAlpha = aF; ctx.fillStyle = foam;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      };
       ctx.lineCap = 'round';
       // 稜線
-      ctx.strokeStyle = edge; ctx.lineWidth = 4.6 * sc;
+      ctx.strokeStyle = edge; ctx.lineWidth = 4.6 * sc; ctx.globalAlpha = 0.8;
       smooth(ridge); ctx.stroke();
-      ctx.strokeStyle = foam; ctx.lineWidth = 3 * sc;
+      ctx.strokeStyle = foam; ctx.lineWidth = 3 * sc; ctx.globalAlpha = 1;
       smooth(ridge); ctx.stroke();
-      // 稜線全体に泡の粒（縁取り付き）
+      // 稜線全体に泡の粒
       ridge.forEach((p, i) => {
-        const r = (3 + rnd(i * 5 + 2) * 2.4) * sc;
-        ctx.globalAlpha = 0.5; ctx.fillStyle = edge;
-        ctx.beginPath(); ctx.arc(p.x + 1.2 * sc, p.y - 3 * sc + 1.2 * sc, r, 0, 7); ctx.fill();
-        ctx.globalAlpha = 0.75 + rnd(i * 3 + 1) * 0.25; ctx.fillStyle = foam;
-        ctx.beginPath(); ctx.arc(p.x, p.y - 3 * sc, r, 0, 7); ctx.fill();
+        dot(p.x, p.y - 3 * sc, (3 + rnd(i * 5 + 2) * 2.4) * sc, 0.75 + rnd(i * 3 + 1) * 0.25, 0.55);
       });
       ctx.globalAlpha = 1;
-      // 山ごとに爪と泡房：指は平行な鉤。付け根を稜線方向に離し、指先も間隔を保つ
+      // 爪：塗りの牙。付け根が太く、先端が進行方向へ鉤状に曲がる
+      const clawPath = (bx, by, len, lean, w0) => {
+        const A = [bx - lean * w0, by];
+        const T = [bx + lean * len * 0.58, by + len * 0.42];
+        const B = [bx + lean * w0 * 0.7, by + len * 0.05];
+        ctx.beginPath();
+        ctx.moveTo(A[0], A[1]);
+        ctx.quadraticCurveTo(bx + lean * len * 0.28 - lean * w0 * 0.5, by - len * 0.62, T[0], T[1]);
+        ctx.quadraticCurveTo(bx + lean * len * 0.16 + lean * w0 * 0.4, by - len * 0.08, B[0], B[1]);
+        ctx.closePath();
+        return T;
+      };
       ridge.forEach((p, i) => {
         const isPeak = ridge.length > 2 && i > 0 && i < ridge.length - 1 && p.y <= ridge[i - 1].y && p.y <= ridge[i + 1].y;
         const isTop = p.y === Math.min(...ridge.map(q => q.y));
@@ -3041,45 +3054,34 @@
         const dropR = i < ridge.length - 1 ? ridge[i + 1].y - p.y : 0;
         const lean = dropL > dropR ? -1 : 1;
         const strength = isTop ? 1.3 : 1.05;
+        const lenMul = [0.85, 1.05, 1.18, 1.0, 0.8];
         for (let f = 0; f < 5; f++) {
           const t = f / 4;
-          const len = (46 - t * 9) * sc * strength;
-          const sx = p.x + lean * (t * 40 - 8) * sc, sy = p.y - 2 * sc + t * 5 * sc;
-          const cx = sx + lean * len * 0.30, cy = sy - len * 0.58;
-          const ex = sx + lean * len * 0.36, ey = sy + len * 0.60;
-          // 縁取り（太め・藍）→ 本体（白）の二度描き
-          ctx.strokeStyle = edge; ctx.globalAlpha = 0.55;
-          ctx.lineWidth = Math.max(2.6, (7.6 - t * 1.6) * sc);
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
-          ctx.strokeStyle = foam; ctx.globalAlpha = 0.96;
-          ctx.lineWidth = Math.max(1.8, (5.2 - t * 1.2) * sc);
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
-          // 指先の泡玉
-          ctx.globalAlpha = 0.55; ctx.fillStyle = edge;
-          ctx.beginPath(); ctx.arc(ex + 1.2 * sc, ey + 1.2 * sc, (3 + rnd(i * 31 + f * 7) * 1.8) * sc, 0, 7); ctx.fill();
-          ctx.globalAlpha = 0.95; ctx.fillStyle = foam;
-          ctx.beginPath(); ctx.arc(ex, ey, (3 + rnd(i * 31 + f * 7) * 1.8) * sc, 0, 7); ctx.fill();
+          const len = 47 * lenMul[f] * sc * strength;
+          const bx = p.x + lean * (t * 42 - 9) * sc, by = p.y + 2 * sc + t * 5 * sc;
+          const w0 = (6 - t * 1.6) * sc;
+          // 縁取り：少し大きく藍で塗ってから白で塗る
+          ctx.save();
+          ctx.translate(bx, by); ctx.scale(1.16, 1.16); ctx.translate(-bx, -by + 1.6 * sc);
+          ctx.globalAlpha = 0.75; ctx.fillStyle = edge;
+          clawPath(bx, by, len, lean, w0); ctx.fill();
+          ctx.restore();
+          ctx.globalAlpha = 0.97; ctx.fillStyle = foam;
+          const T = clawPath(bx, by, len, lean, w0); ctx.fill();
+          dot(T[0], T[1], (3 + rnd(i * 31 + f * 7) * 1.8) * sc, 0.95, 0.6);
         }
         // 泡房（山の周りに粒の雲）
         for (let k = 0; k < 18; k++) {
           const a = rnd(i * 57 + k * 13) * Math.PI - Math.PI * 0.15;
           const d = (8 + rnd(i * 71 + k * 17) * 32) * sc * strength;
           const fx = p.x + Math.cos(a) * d * 1.35, fy = p.y - 5 * sc - Math.abs(Math.sin(a)) * d * 0.6 + rnd(i * 91 + k) * 7 * sc;
-          const r = (1.6 + rnd(i * 37 + k * 11) * 3.4) * sc;
-          ctx.globalAlpha = 0.4; ctx.fillStyle = edge;
-          ctx.beginPath(); ctx.arc(fx + 1.2 * sc, fy + 1.2 * sc, r, 0, 7); ctx.fill();
-          ctx.globalAlpha = 0.5 + rnd(i * 43 + k * 3) * 0.45; ctx.fillStyle = foam;
-          ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
+          dot(fx, fy, (1.6 + rnd(i * 37 + k * 11) * 3.4) * sc, 0.5 + rnd(i * 43 + k * 3) * 0.45, 0.5);
         }
-        // 崩れ側の斜面に飛沫（多め・大きめ）
+        // 崩れ側の斜面に飛沫
         for (let k = 0; k < 16; k++) {
           const d = (12 + rnd(i * 101 + k * 19) * 40) * sc;
           const fx = p.x + lean * d, fy = p.y + d * 0.55 + rnd(i * 113 + k) * 10 * sc;
-          const r = (1.4 + rnd(i * 131 + k) * 2.4) * sc;
-          ctx.globalAlpha = 0.35; ctx.fillStyle = edge;
-          ctx.beginPath(); ctx.arc(fx + 1.2 * sc, fy + 1.2 * sc, r, 0, 7); ctx.fill();
-          ctx.globalAlpha = 0.5 + rnd(i * 127 + k * 7) * 0.4; ctx.fillStyle = foam;
-          ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
+          dot(fx, fy, (1.4 + rnd(i * 131 + k) * 2.4) * sc, 0.5 + rnd(i * 127 + k * 7) * 0.4, 0.55);
         }
         ctx.globalAlpha = 1;
       });
@@ -6516,7 +6518,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.199';
+    const APP_RELEASE_LABEL = '更新版 v3.200';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
