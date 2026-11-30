@@ -6009,6 +6009,24 @@
           }
         }
       } catch (e) {}
+      // 2車単の被りチリツモ（v3.215、帯67のみ・ガールズ対象外）: セル単位で「3連単の頭ペアと被り率90%以上
+      // かつ 単独的中4件以下 かつ セル回収74%未満」のセルだけを落とす（切除2,970点・8セル）。
+      // 被りが高いだけの本命ペア（◎>◯等、単独の仕事も大きい）は必須脂肪として切らない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace !== null && tierOfRace !== undefined) {
+          const multi215 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2).length;
+          const shape215 = multi215 === 2 ? '二分' : (multi215 === 3 ? '三分' : '');
+          const winN215 = Math.min((win || []).length, 6);
+          const EXA_OV_CUT = { '2|三分|6': ['△>▲'], '2|三分|4': ['◯>△'], '0|三分|6': ['◯>●'], '3|三分|6': ['◎>☆'], '1|三分|4': ['◯>◎'], '3|三分|5': ['△>▲'], '3|三分|4': ['△>▲'], '3|三分|3': ['◎>✖'] };
+          const cutOv = shape215 ? EXA_OV_CUT[String(tierOfRace) + '|' + shape215 + '|' + winN215] : null;
+          if (cutOv && cutOv.length) {
+            const markOv = {};
+            (res.entries || []).forEach(e => { markOv[Number(e.car)] = e.mark; });
+            const keptOv = exacta.filter(t => !cutOv.includes((markOv[Number(t[0])] || '?') + '>' + (markOv[Number(t[1])] || '?')));
+            if (keptOv.length && keptOv.length !== exacta.length) { exacta.length = 0; keptOv.forEach(t => exacta.push(t)); }
+          }
+        }
+      } catch (e) {}
       // 川崎×三分戦×◎後ろライン（v3.213→v3.214、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
       // いるほうが強い唯一の会場（◎勝ち50.8%・3着内80.8%、前ライン◎は勝ち36.5%まで落ちる）。
       // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭3連単を全追加する。
@@ -7058,7 +7076,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.214';
+    const APP_RELEASE_LABEL = '更新版 v3.215';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
