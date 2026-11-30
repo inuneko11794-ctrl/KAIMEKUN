@@ -5955,6 +5955,22 @@
           }
         }
       } catch (e) {}
+      // 2車単のチリツモ掃除（v3.210、帯67のみ・ガールズ対象外）: 層働き率（的中×層中央値÷コスト）<0.5 かつ
+      // 補い貢献（3連単ミス時の払戻シェア）<1.0% の、どっちの物差しでも仕事がないペアを後段で落とす。
+      // 実測（25,477R）: 切る層 18,094点・的中636件・回収78.8%（合算83.6%を下回る）。全体: 2車単 7.57→6.79点・
+      // 的中60.0→57.2%・補い率29.7→27.8% / 合算 25.8→25.0点・回収83.6→83.8%。空になるレースは適用しない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace !== null && tierOfRace !== undefined) {
+          const EXA_CHIRI_CUT = { '-1': ['◎>☆','◎>●','⑳>◎','◎>⑳','◯>✕','▲>◎','△>✕','✕>△','✕>◯','◎>✖','◯>✖','☆>◎','◯>☆','✖>◎','△>✖','◎>▲','△>☆'], '0': ['◎>☆','◎>★','◯>✕','✕>◯','△>◯','▲>◎','△>✕','✕>△','◎>▲'], '1': ['◎>✕','⑳>◎','◯>T','△>T','▲>T','✕>T','◯>△','✕>◯','◎>☆','△>◯','◎>▲','☆>★'], '2': ['✕>◎','✕>✖','●>◯'], '3': ['✕>✖','●>◯'] };
+          const cutC = EXA_CHIRI_CUT[String(tierOfRace)];
+          if (cutC && cutC.length) {
+            const markC = {};
+            (res.entries || []).forEach(e => { markC[Number(e.car)] = e.mark; });
+            const keptC = exacta.filter(t => !cutC.includes((markC[Number(t[0])] || '?') + '>' + (markC[Number(t[1])] || '?')));
+            if (keptC.length && keptC.length !== exacta.length) { exacta.length = 0; keptC.forEach(t => exacta.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -6971,7 +6987,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.209';
+    const APP_RELEASE_LABEL = '更新版 v3.210';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
