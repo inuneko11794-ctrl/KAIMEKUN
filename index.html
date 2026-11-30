@@ -7597,7 +7597,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.247';
+    const APP_RELEASE_LABEL = '更新版 v3.248';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8146,8 +8146,19 @@
       g.gain.linearRampToValueAtTime(0, t0 + dur);
       src.connect(f); f.connect(g); g.connect(master); src.start(t0); src.stop(t0 + dur);
     }
+    var heartbeatOn = false;
+    function keepAlive() {
+      if (!AC || heartbeatOn) return; heartbeatOn = true;
+      try {
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.frequency.value = 30; g.gain.value = 0.0001;
+        o.connect(g); g.connect(AC.destination); o.start();
+      } catch (e) {}
+    }
     function cue(key) {
-      if (!AC || AC.state !== 'running') return;
+      if (!AC) return;
+      if (AC.state !== 'running') { try { AC.resume(); } catch (e) {} return; }
+      keepAlive();
       var t = AC.currentTime + 0.02;
       if (key === 'art') { noiseS(t, 2.6, 380, 980, 0.5); tone(196, t, 2.0, 'sine', 0.10); }
       else if (key === 'music') { [659.25, 587.33, 440, 329.63].forEach(function(fr, i){ tone(fr, t + i * 0.28, 0.7, 'triangle', 0.22); }); }
