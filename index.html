@@ -3198,7 +3198,7 @@
       if (meta) {
         let mTxt = (race && race.id ? String(race.id) : 'レース') + ' を展示中';
         try { if (race && lupinSightingOf(res, race)) mTxt += ' ― 🚨 ルパン出没（★が☆を連れずに3着内）'; } catch (e) {}
-        try { if (lupinGangOf(res)) mTxt += ' ― 🎩 ルパン一味参上'; } catch (e) {}
+        try { if (lupinGangOf(res)) mTxt += ' ― 🎩 ルパン一味参上「今宵、万車のお宝はいただく」'; } catch (e) {}
         meta.textContent = mTxt;
       }
     }
@@ -5597,6 +5597,18 @@
           if (kept184.length) { selected.length = 0; kept184.forEach(t => selected.push(t)); }
         }
       } catch (e) {}
+      // ルパン一味参上カット（v3.206、帯67のみ・空転ガード付き）: 参上サイン（☆★ライン3車以上＋別ライン先頭に△か✕）の
+      // レースでは本線3連単から3着◎を外す。実測（参上457R）: 3着◎層 742点・的中11・回収93.4%・万車3、
+      // 切ると参上レースは 17.9→16.3点/R・回収108.1→109.5%・万車捕捉22→19（カレッタ決定 2026-11-30「参上時は3着◎は要らない」）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length <= 7 && lupinGangOf(res)) {
+          const honCar = Number(((res.entries || []).find(e => e.mark === '◎') || {}).car);
+          if (Number.isFinite(honCar)) {
+            const kept206 = selected.filter(t => Number(t[2]) !== honCar);
+            if (kept206.length) { selected.length = 0; kept206.forEach(t => selected.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ●の核（v3.186、帯67のみ）: ●がライン先頭で直後が◯の「惑星直列」では●の勝率が8.0%（通常3.3%の2.4倍）に跳ね上がり、
       // 勝ち88件の52%は番手の◯が2着だった。現行ブックはその勝ちを3連単で19件しか拾えていなかった（実測25,477R）。
       // ●→◯×3着全流しを追加: 対象1,103Rで+2.6点/R・新規的中27・新規万車13・追加層回収151%（最大抜き133%）。
@@ -6255,7 +6267,7 @@
         const res = analyzeRace(race);
         const tierInfo=chaosTierOf(res);
         const banner=document.getElementById('chaosTierBanner');
-        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span>":"");
+        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"");
         const recMap={exa:'recExa',tri:'recTri',tro:'recTro',sExa:'recSExa',sTri:'recSTri'};
         Object.entries(recMap).forEach(([k,id])=>{ const el=document.getElementById(id); if(el)el.classList.toggle('hidden',!isGirlsLab&&tierInfo.rec.includes(k)); });
         const ppBanner=document.getElementById('pairPayoutBanner');
@@ -6706,7 +6718,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.205';
+    const APP_RELEASE_LABEL = '更新版 v3.206';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
