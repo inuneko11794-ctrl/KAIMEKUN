@@ -6031,6 +6031,16 @@
           }
         }
       } catch (e) {}
+      // 本線2車単と厳選2車単の被り解消（v3.219、帯67のみ・ガールズ対象外）: 厳選が持つペアは
+      // 本線2車単から外す（厳選側で買い続けるため財布全体の払戻は不変、点数だけ -1.22点/R）。
+      // 実測（25,477R）: 被り対象19,320R、本線2車単 6.22→5.00点・回収74.7→74.2%。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && Array.isArray(selectExacta) && selectExacta.length) {
+          const selSet219 = new Set(selectExacta.map(t => t.map(Number).join('-')));
+          const kept219 = exacta.filter(t => !selSet219.has(t.map(Number).join('-')));
+          if (kept219.length && kept219.length !== exacta.length) { exacta.length = 0; kept219.forEach(t => exacta.push(t)); }
+        }
+      } catch (e) {}
       // T0×三分戦×弱印番手の結線（v3.216、帯67のみ・ガールズ対象外）: 3車ラインの番手が◎◯以外で
       // ◎がそのラインに居ないとき、先頭⇄番手を 3着{ライン3番手・◎} で結ぶ点を本線3連単に追加する。
       // 実測（25,477R）: 対象1,152R、追加層回収102.9%（前半104.1%/後半101.6%、最大1件抜き97.7%）。
@@ -7111,7 +7121,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.218';
+    const APP_RELEASE_LABEL = '更新版 v3.219';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
