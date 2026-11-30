@@ -275,6 +275,16 @@
   .hk-title3d{background-image:linear-gradient(92deg,#9fd0ff 0%,#e8f4ff 34%,#ffd98a 68%,#ff9db0 100%)!important;filter:drop-shadow(1px 1px 0 rgba(38,74,120,.95)) drop-shadow(2px 2px 0 rgba(30,58,96,.9)) drop-shadow(3px 3px 0 rgba(22,42,72,.85)) drop-shadow(4px 4px 0 rgba(15,30,50,.8)) drop-shadow(7px 12px 16px rgba(0,0,0,.65));transform:perspective(700px) rotateX(7deg);transform-origin:left center;animation:hkFloat 5.5s ease-in-out infinite}
   @keyframes hkFloat{0%,100%{transform:perspective(700px) rotateX(7deg) translateY(0)}50%{transform:perspective(700px) rotateX(7deg) translateY(-2.5px)}}
   html.light-theme .hk-title3d{filter:drop-shadow(1px 1px 0 rgba(120,90,20,.55)) drop-shadow(2px 2px 0 rgba(120,90,20,.4)) drop-shadow(4px 8px 12px rgba(90,60,0,.25))}
+  /* サイト全体の立体化（v3.233）: パネルは浮き、ボタンは押し込め、入力欄は彫り込む */
+  .glass-panel{box-shadow:inset 0 1px 0 rgba(160,210,255,.22),inset 0 -1px 0 rgba(0,0,0,.45),0 2px 0 rgba(10,22,40,.9),0 6px 0 rgba(8,17,32,.55),0 16px 28px rgba(0,0,0,.55)}
+  h2,h3{text-shadow:1px 1px 0 rgba(16,34,58,.9),2px 2px 0 rgba(12,26,46,.65),3px 5px 8px rgba(0,0,0,.55)}
+  html.light-theme h2,html.light-theme h3{text-shadow:1px 1px 0 rgba(120,100,60,.35),2px 3px 6px rgba(90,70,30,.22)}
+  button{box-shadow:0 3px 0 rgba(6,14,26,.85),0 7px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.16)}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(6,14,26,.85),0 3px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+  input,select,textarea{box-shadow:inset 0 2px 6px rgba(0,0,0,.55),inset 0 -1px 0 rgba(160,210,255,.14)}
+  html.light-theme input,html.light-theme select,html.light-theme textarea{box-shadow:inset 0 2px 5px rgba(90,70,30,.22)}
+  .dept-plate{box-shadow:0 2px 0 rgba(10,22,40,.9),0 5px 0 rgba(8,17,32,.5),0 12px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,210,255,.25);transform:perspective(500px) rotateX(4deg)}
+  .workspace-tab{box-shadow:0 2px 0 rgba(6,14,26,.8),0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
   </style>
 </head>
 <body class="p-3 sm:p-6">
@@ -7527,7 +7537,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.232';
+    const APP_RELEASE_LABEL = '更新版 v3.233';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
