@@ -5937,6 +5937,25 @@
           if (kept189.length && kept189.length !== selected.length) { selected.length = 0; kept189.forEach(t => selected.push(t)); }
         }
       } catch (e) {}
+      // 本線3連単のセル切除（v3.212、帯67のみ・ガールズ対象外）: 頭ペア×層×形×単勝台数まで割って、
+      // 働き率<0.30 かつ 実回収<60% かつ 5,000円以上捕捉2件以下のセルを最終段で落とす（19,470点）。
+      // 実測（25,477R）: 本線3連単 18.25→17.42点・的中37.2→37.0%・回収87.5→90.6%・5000+捕捉1,565→1,537。
+      // 空になるレースは適用しない。台数6は6台以上の合算セル。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace !== null && tierOfRace !== undefined) {
+          const multi212 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2).length;
+          const shape212 = multi212 === 2 ? '二分' : (multi212 === 3 ? '三分' : '');
+          const winN212 = Math.min((win || []).length, 6);
+          const TRI_CELL_CUT = { '-1|二分|5': ['▲>△'], '0|二分|4': ['✕>◯','△>◎'], '0|二分|5': ['★>◎','☆>★'], '0|二分|6': ['✖>✕','▲>△','✕>✖','△>▲'], '0|三分|3': ['△>◎'], '0|三分|4': ['●>◯'], '0|三分|5': ['★>☆','☆>✕','☆>△'], '0|三分|6': ['△>▲','✕>✖','▲>△','✖>✕'], '1|二分|4': ['✕>▲','✕>◎'], '1|二分|5': ['△>◎'], '1|二分|6': ['●>◯'], '2|三分|3': ['◯>△','◎>△'], '2|三分|4': ['△>◎'], '2|三分|5': ['◯>⑳','△>◎'], '2|三分|6': ['◎>●','◎>☆','◯>▲'], '3|二分|5': ['T>◎'], '3|二分|6': ['△>✖','✕>▲','✖>✕','✕>◯','★>☆'], '3|三分|3': ['✕>✖','△>✖','✕>▲','△>▲'], '3|三分|4': ['✕>▲','◯>△'], '3|三分|5': ['△>◎','✖>✕','★>◎','★>☆','☆>△'], '3|三分|6': ['✕>▲','★>◎','☆>★','△>☆'] };
+          const cutTri = shape212 ? TRI_CELL_CUT[String(tierOfRace) + '|' + shape212 + '|' + winN212] : null;
+          if (cutTri && cutTri.length && selected.length) {
+            const markTri = {};
+            (res.entries || []).forEach(e => { markTri[Number(e.car)] = e.mark; });
+            const keptTri = selected.filter(t => !cutTri.includes((markTri[Number(t[0])] || '?') + '>' + (markTri[Number(t[1])] || '?')));
+            if (keptTri.length && keptTri.length !== selected.length) { selected.length = 0; keptTri.forEach(t => selected.push(t)); }
+          }
+        }
+      } catch (e) {}
       // 2車単の層別スリム化（v3.202、帯67のみ・ガールズ対象外）: 2車単は3連単が外れたときの保険で、物差しは
       // 層ごとの中央値でトントンになる点数（超堅2.24/T0 5.75/T1 4.88/T2 9.59/T3 11.80点）。層ごとに扱いを変える:
       // 超堅は純脂肪3種のみ、T1は層内的中0件のペア＋◎>Tのみ、T0は働き率（的中×中央値÷コスト）0.20未満、
@@ -7006,7 +7025,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.211';
+    const APP_RELEASE_LABEL = '更新版 v3.212';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
