@@ -6102,9 +6102,10 @@
         }
       } catch (e) {}
       // 富山×二分戦×◎後ろライン（v3.223、帯67のみ・ガールズ対象外）: 未保有の◎頭3連単を全追加。
+      // v3.224で久留米・奈良にも拡張（盤面assay: 久留米 44.7→59.3%、奈良 59.1→69.3%。小倉・川崎二分は悪化するため対象外）。
       // 実測: 対象82Rの盤面回収42.5%→76.2%、全ハズレ34→25件。2車単は追加しない。
       try {
-        if (!res.isGirlsRace && race && typeof race.id === 'string' && race.id.startsWith('富山')
+        if (!res.isGirlsRace && race && typeof race.id === 'string' && ['富山','久留米','奈良'].some(v => race.id.startsWith(v))
           && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
           const multi223 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2);
           if (multi223.length === 2) {
@@ -7174,7 +7175,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.223';
+    const APP_RELEASE_LABEL = '更新版 v3.224';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
