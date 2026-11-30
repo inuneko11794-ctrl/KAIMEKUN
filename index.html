@@ -6086,6 +6086,17 @@
         for (const [tv, label] of [[-1, '超堅'], [0, 'T0'], [1, 'T1'], [2, 'T2'], [3, 'T3']]) if (tierCounts[tv]) parts.push(label + '×' + tierCounts[tv]);
         if (solidCount) parts.push('🧊鉄板級×' + solidCount);
         if (girlsCount) parts.push('対象外×' + girlsCount);
+        // 本日の気候（v3.203、表示のみ）: 序盤3レース（結果確定分・ガールズ除く）で万車が2つ以上出た日は「熱い日」。
+        // 実測（実データ1,024R・115開催日）: 序盤3Rの万車数 0→残りの万車率25.2% / 1→26.2% / 2→33.6%。
+        // レース単位の波（前レースの結果・移動平均）には信号がなく、開催日の気候としてだけ読む。
+        try {
+          const finC = group.map(x => x.r).filter(r => {
+            const ls = r.lines || [];
+            const isG = ls.length > 0 && ls.length === (r.entries || []).length && ls.every(g => g.length === 1);
+            return !isG && Number(r.payout) > 0;
+          });
+          if (finC.length >= 3 && finC.slice(0, 3).filter(r => Number(r.payout) >= 10000).length >= 2) parts.push('本日の気候 🔥熱い日');
+        } catch (e) {}
         summaryLine = '全' + shownCount + 'レース｜' + parts.join('・') + '｜波乱度 平均' + Math.round(dispSum / dispCount);
       }
       // ===== 末尾ブロック（表示専用）：各レースの波乱度・荒れ度タイプ → まとめ行 =====
@@ -6606,7 +6617,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.202';
+    const APP_RELEASE_LABEL = '更新版 v3.203';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
