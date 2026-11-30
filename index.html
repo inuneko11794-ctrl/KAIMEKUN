@@ -999,7 +999,7 @@
         <div class="mt-4 rounded-xl border border-fuchsia-400/30 bg-slate-950/80 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-fuchsia-200">🎨 薬用石鹸 個展 // SOLO EXHIBITION</div>
-            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button></span>
+            <span class="flex items-center gap-2"><span id="paintMeta" class="text-xs font-mono-code text-slate-400">開場待機中</span><button id="paintWaveBtn" type="button" onclick="toggleGalleryWave()" class="text-xs font-bold px-3 py-1 rounded-full" style="background:#274690;color:#f7f1e1">🌊 浪裏: OFF</button><button type="button" onclick="openGallery()" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">個展場に入る →</button></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
@@ -1020,7 +1020,10 @@
               <div class="text-base font-bold tracking-wide">🎨 薬用石鹸 個展場</div>
               <div class="text-[11px]" style="color:#8a7a5c">レースを絵画として展示する部屋。研究室の暗さとは別の、昼の光の場所。</div>
             </div>
-            <button type="button" onclick="closeGallery()" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#3d3225;color:#f7f1e1">研究室へ戻る</button>
+            <div class="flex items-center gap-2">
+              <button id="galleryWaveBtn" type="button" onclick="toggleGalleryWave()" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#274690;color:#f7f1e1">🌊 浪裏モード: OFF</button>
+              <button type="button" onclick="closeGallery()" class="text-sm font-bold px-4 py-2 rounded-full" style="background:#3d3225;color:#f7f1e1">研究室へ戻る</button>
+            </div>
           </div>
           <div id="galleryWall" class="px-4 py-5 space-y-8 max-w-3xl mx-auto"></div>
           <div class="text-center text-[11px] pb-8" style="color:#8a7a5c">― 展示は保存済みレースの新しい順（最大24点）―</div>
@@ -2986,19 +2989,67 @@
       rest.forEach((e, i) => paintOrb(ctx, 92 + i * (456 / Math.max(1, (rest.length - 1) || 1)), h - 52, e.mark, paintPtsOf(e.mark), { car: Number(e.car), scale: 0.62, dim: true, light }));
       return true;
     }
+    // 浪裏モード（v3.196・表示専用）: 絵の上に浮世絵の波を重ねる。波面の高さは並び順の印の強さ。
+    let galleryWaveMode = false;
+    let paintLastArgs = null;
+    function waveRidge(res, w, h) {
+      const seq = [];
+      (res.lineSummaryList || []).forEach(g => (g.members || []).forEach(m => seq.push(m.convertedMark)));
+      if (!seq.length) return null;
+      return seq.map((mk, i) => ({ x: seq.length === 1 ? w / 2 : (w * 0.08) + i * ((w * 0.84) / (seq.length - 1)), y: h * 0.90 - paintPtsOf(mk) * h * 0.062, mk }));
+    }
+    function drawWaveOverlay(ctx, w, h, res, light) {
+      const ridge = waveRidge(res, w, h);
+      if (!ridge) return;
+      const smooth = pts => { ctx.beginPath(); pts.forEach((p, i) => { if (!i) ctx.moveTo(p.x, p.y); else { const q = pts[i - 1]; ctx.quadraticCurveTo(q.x, q.y, (q.x + p.x) / 2, (q.y + p.y) / 2); } }); ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y); };
+      const layers = [
+        { off: 34, col: light ? 'rgba(39,70,144,0.30)' : 'rgba(39,70,144,0.35)' },
+        { off: 20, col: light ? 'rgba(58,110,165,0.38)' : 'rgba(58,110,165,0.42)' },
+        { off: 8, col: light ? 'rgba(84,140,196,0.45)' : 'rgba(84,140,196,0.48)' }
+      ];
+      for (const L of layers) {
+        const pts = ridge.map(p => ({ x: p.x, y: p.y + L.off }));
+        ctx.save(); ctx.fillStyle = L.col;
+        smooth(pts); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      ctx.save();
+      ctx.strokeStyle = light ? 'rgba(255,255,255,0.95)' : 'rgba(230,242,255,0.9)';
+      ctx.fillStyle = light ? 'rgba(255,255,255,0.9)' : 'rgba(230,242,255,0.85)';
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      smooth(ridge); ctx.stroke();
+      ridge.forEach((p, i) => {
+        const isPeak = i > 0 && i < ridge.length - 1 && p.y <= ridge[i - 1].y && p.y <= ridge[i + 1].y;
+        ctx.beginPath(); ctx.arc(p.x, p.y - 3, isPeak ? 5 : 3, 0, 7); ctx.fill();
+        if (isPeak) for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(p.x - 8 + k * 8, p.y - 8 - k * 2, 6 - k, Math.PI * 0.95, Math.PI * 1.95); ctx.stroke(); }
+      });
+      ctx.restore();
+    }
+    function toggleGalleryWave() {
+      galleryWaveMode = !galleryWaveMode;
+      const b = document.getElementById('galleryWaveBtn');
+      if (b) b.textContent = galleryWaveMode ? '🌊 浪裏モード: ON' : '🌊 浪裏モード: OFF';
+      const pw = document.getElementById('paintWaveBtn');
+      if (pw) pw.textContent = galleryWaveMode ? '🌊 浪裏: ON' : '🌊 浪裏: OFF';
+      renderGallery();
+      if (paintLastArgs) renderPaintings(paintLastArgs[0], paintLastArgs[1]);
+    }
     function renderPaintings(res, race) {
       const fBox = document.getElementById('paintFormation');
       const rBox = document.getElementById('paintResult');
       const meta = document.getElementById('paintMeta');
       if (!fBox || !rBox || !res) return;
+      paintLastArgs = [res, race];
       {
         const [cv, ctx] = paintCanvas(640, 400, false);
         drawFormationPainting(ctx, 640, 400, res, false);
+        if (galleryWaveMode) drawWaveOverlay(ctx, 640, 400, res, false);
         fBox.innerHTML = ''; fBox.appendChild(cv);
       }
       {
         const [cv, ctx] = paintCanvas(640, 400, false);
-        if (drawResultPainting(ctx, 640, 400, res, race, false)) { rBox.innerHTML = ''; rBox.appendChild(cv); }
+        const okRes = drawResultPainting(ctx, 640, 400, res, race, false);
+        if (okRes && galleryWaveMode) drawWaveOverlay(ctx, 640, 400, res, false);
+        if (okRes) { rBox.innerHTML = ''; rBox.appendChild(cv); }
         else rBox.innerHTML = '<div class="text-xs text-slate-500 p-3">まだ白いキャンバス（結果待ち）</div>';
       }
       if (meta) meta.textContent = (race && race.id ? String(race.id) : 'レース') + ' を展示中';
@@ -3046,6 +3097,7 @@
           frame.appendChild(label);
           const [cv, ctx] = paintCanvas(640, 400, true);
           const okDraw = kind === 'formation' ? (drawFormationPainting(ctx, 640, 400, res, true), true) : drawResultPainting(ctx, 640, 400, res, race, true);
+          if (okDraw && galleryWaveMode) drawWaveOverlay(ctx, 640, 400, res, true);
           if (okDraw) frame.appendChild(cv);
           else { const ph = document.createElement('div'); ph.className = 'text-xs p-3'; ph.style.color = '#8a7a5c'; ph.textContent = 'まだ白いキャンバス（結果待ち）'; frame.appendChild(ph); }
           pair.appendChild(frame);
@@ -3096,6 +3148,7 @@
           frame.appendChild(label);
           const [cv, ctx] = paintCanvas(640, 400, false);
           const okDraw = kind === 'formation' ? (drawFormationPainting(ctx, 640, 400, res, false), true) : drawResultPainting(ctx, 640, 400, res, race, false);
+          if (okDraw && galleryWaveMode) drawWaveOverlay(ctx, 640, 400, res, false);
           if (okDraw) frame.appendChild(cv);
           pair.appendChild(frame);
         }
@@ -5951,7 +6004,7 @@
         const res = analyzeRace(race);
         const tierInfo=chaosTierOf(res);
         const banner=document.getElementById('chaosTierBanner');
-        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'');
+        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'');
         const recMap={exa:'recExa',tri:'recTri',tro:'recTro',sExa:'recSExa',sTri:'recSTri'};
         Object.entries(recMap).forEach(([k,id])=>{ const el=document.getElementById(id); if(el)el.classList.toggle('hidden',!isGirlsLab&&tierInfo.rec.includes(k)); });
         const ppBanner=document.getElementById('pairPayoutBanner');
@@ -6402,7 +6455,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.195';
+    const APP_RELEASE_LABEL = '更新版 v3.196';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
