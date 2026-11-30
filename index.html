@@ -355,6 +355,7 @@
       <div class="flex gap-2">
         <button id="ticketSheetBtn" type="button" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-sm font-bold">📋 この開催の買い目一覧</button>
         <button id="ticketSheetCopyBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-bold">テキストコピー</button>
+        <button id="ticketSheetSortBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-bold">🕐 時刻順にする</button>
       </div>
       <div id="ticketSheetPanel" class="hidden space-y-3"></div>
     </section>
@@ -4648,12 +4649,19 @@
     // ===== 買い目一覧（開催まとめ） =====
     const ticketSheetBtn = document.getElementById('ticketSheetBtn');
     const ticketSheetCopyBtn = document.getElementById('ticketSheetCopyBtn');
+    const ticketSheetSortBtn = document.getElementById('ticketSheetSortBtn');
+    if (ticketSheetSortBtn) ticketSheetSortBtn.addEventListener('click', () => {
+      ticketSheetSortMode = ticketSheetSortMode === 'time' ? 'num' : 'time';
+      ticketSheetSortBtn.textContent = ticketSheetSortMode === 'time' ? '🔢 番号順にする' : '🕐 時刻順にする';
+      renderTicketSheet();
+      sfx('tap');
+    });
     if (ticketSheetBtn) ticketSheetBtn.addEventListener('click', () => {
       const panel = document.getElementById('ticketSheetPanel');
       if (!panel) return;
       const willOpen = panel.classList.contains('hidden');
-      if (willOpen) { renderTicketSheet(); panel.classList.remove('hidden'); if (ticketSheetCopyBtn) ticketSheetCopyBtn.classList.remove('hidden'); ticketSheetBtn.textContent = '📋 買い目一覧を閉じる'; }
-      else { panel.classList.add('hidden'); if (ticketSheetCopyBtn) ticketSheetCopyBtn.classList.add('hidden'); ticketSheetBtn.textContent = '📋 この開催の買い目一覧'; }
+      if (willOpen) { renderTicketSheet(); panel.classList.remove('hidden'); if (ticketSheetCopyBtn) ticketSheetCopyBtn.classList.remove('hidden'); if (ticketSheetSortBtn) ticketSheetSortBtn.classList.remove('hidden'); ticketSheetBtn.textContent = '📋 買い目一覧を閉じる'; }
+      else { panel.classList.add('hidden'); if (ticketSheetCopyBtn) ticketSheetCopyBtn.classList.add('hidden'); if (ticketSheetSortBtn) ticketSheetSortBtn.classList.add('hidden'); ticketSheetBtn.textContent = '📋 この開催の買い目一覧'; }
       sfx('tap');
     });
     if (ticketSheetCopyBtn) ticketSheetCopyBtn.addEventListener('click', async () => {
@@ -7039,6 +7047,7 @@
       } catch (e) { return null; }
     }
     let ticketSheetText = '';
+    let ticketSheetSortMode = 'num';
     function renderTicketSheet() {
       const panel = document.getElementById('ticketSheetPanel');
       if (!panel) return;
@@ -7049,7 +7058,12 @@
       const key = keyOf(cur);
       const group = allRaces.map((r, i) => ({ r, i })).filter(x => keyOf(x.r) === key);
       const numOf = r => { const m = String(r.id || '').match(/(\d+)R/); return m ? parseInt(m[1], 10) : 999; };
-      group.sort((a, b) => numOf(a.r) - numOf(b.r));
+      if (ticketSheetSortMode === 'time') {
+        const tOf = r => (r.startTime || '99:99');
+        group.sort((a, b) => (tOf(a.r) < tOf(b.r) ? -1 : tOf(a.r) > tOf(b.r) ? 1 : 0) || numOf(a.r) - numOf(b.r));
+      } else {
+        group.sort((a, b) => numOf(a.r) - numOf(b.r));
+      }
       const fmt = (arr, kind) => compactTicketTokens(arr, kind).join('　');
       const texts = [];
       // 末尾まとめ行用の集計（表示専用）
@@ -7076,14 +7090,14 @@
         }
         const trio = trioTokens(t.trifecta);
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + '</div>';
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (r.startTime ? ' <span class="text-cyan-300 text-xs font-mono-code">発走' + r.startTime + '</span>' : '') + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         h += '</div>';
-        const lines = [r.id, '3連単 ' + (fmt(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmt(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trio.join(' ') || '該当なし')];
+        const lines = [r.id + (r.startTime ? ' 発走' + r.startTime : ''), '3連単 ' + (fmt(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmt(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trio.join(' ') || '該当なし')];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単 ' + fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単 ' + fmt(t.selectExacta, 'exa'));
         texts.push(lines.join('\n'));
@@ -7100,7 +7114,7 @@
         // 実測（実データ1,024R・115開催日）: 序盤3Rの万車数 0→残りの万車率25.2% / 1→26.2% / 2→33.6%。
         // レース単位の波（前レースの結果・移動平均）には信号がなく、開催日の気候としてだけ読む。
         try {
-          const finC = group.map(x => x.r).filter(r => {
+          const finC = group.slice().sort((a, b) => numOf(a.r) - numOf(b.r)).map(x => x.r).filter(r => {
             const ls = r.lines || [];
             const isG = ls.length > 0 && ls.length === (r.entries || []).length && ls.every(g => g.length === 1);
             return !isG && Number(r.payout) > 0;
@@ -7627,7 +7641,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.254';
+    const APP_RELEASE_LABEL = '更新版 v3.255';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
