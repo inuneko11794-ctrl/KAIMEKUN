@@ -6080,6 +6080,27 @@
           }
         }
       } catch (e) {}
+      // ☆>★ × 3着◯ の結線（v3.221、帯67・三分戦のみ・ガールズ対象外）: 本線3連単が ☆>★ の頭を
+      // 持つとき 3着◯ を追加する。実測（25,477R）: 新規的中31件・追加層回収120.4%（最大抜き90.4%）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const multi221 = (res.lineSummaryList || []).filter(g => (g.members || []).length >= 2);
+          if (multi221.length === 3) {
+            const markByCar221 = {};
+            (res.entries || []).forEach(e => { markByCar221[Number(e.car)] = e.mark; });
+            const cars221 = (res.entries || []).map(e => Number(e.car));
+            const starA221 = cars221.find(c => markByCar221[c] === '☆');
+            const starB221 = cars221.find(c => markByCar221[c] === '★');
+            const maru221 = cars221.find(c => markByCar221[c] === '◯');
+            if (starA221 !== undefined && starB221 !== undefined && maru221 !== undefined) {
+              const have221 = new Set(selected.map(t => t.map(Number).join('-')));
+              const headHeld221 = [...have221].some(k => k.startsWith(starA221 + '-' + starB221 + '-'));
+              const tk221 = starA221 + '-' + starB221 + '-' + maru221;
+              if (headHeld221 && !have221.has(tk221)) selected.push([starA221, starB221, maru221]);
+            }
+          }
+        }
+      } catch (e) {}
       // 川崎×三分戦×◎後ろライン（v3.213→v3.214、帯67のみ・ガールズ対象外）: 川崎は三分戦で◎が後ろラインに
       // いるほうが強い唯一の会場（◎勝ち50.8%・3着内80.8%、前ライン◎は勝ち36.5%まで落ちる）。
       // 現行ブックは◎が勝った65件中3連単を持っていたのが31件だけだったため、未保有の◎頭3連単を全追加する。
@@ -7129,7 +7150,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.220';
+    const APP_RELEASE_LABEL = '更新版 v3.221';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
