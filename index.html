@@ -3016,18 +3016,23 @@
       }
       ctx.save();
       const foam = light ? 'rgba(255,255,255,0.98)' : 'rgba(235,245,255,0.95)';
-      ctx.strokeStyle = foam;
-      ctx.fillStyle = foam;
+      const edge = light ? 'rgba(64,102,168,0.55)' : 'rgba(24,44,92,0.45)';
       ctx.lineCap = 'round';
-      ctx.lineWidth = 3 * sc;
+      // 稜線
+      ctx.strokeStyle = edge; ctx.lineWidth = 4.6 * sc;
       smooth(ridge); ctx.stroke();
-      // 稜線全体に泡の粒（大きめ・濃いめ）
+      ctx.strokeStyle = foam; ctx.lineWidth = 3 * sc;
+      smooth(ridge); ctx.stroke();
+      // 稜線全体に泡の粒（縁取り付き）
       ridge.forEach((p, i) => {
-        ctx.globalAlpha = 0.7 + rnd(i * 3 + 1) * 0.3;
-        ctx.beginPath(); ctx.arc(p.x, p.y - 3 * sc, (3 + rnd(i * 5 + 2) * 2.4) * sc, 0, 7); ctx.fill();
+        const r = (3 + rnd(i * 5 + 2) * 2.4) * sc;
+        ctx.globalAlpha = 0.5; ctx.fillStyle = edge;
+        ctx.beginPath(); ctx.arc(p.x + 1.2 * sc, p.y - 3 * sc + 1.2 * sc, r, 0, 7); ctx.fill();
+        ctx.globalAlpha = 0.75 + rnd(i * 3 + 1) * 0.25; ctx.fillStyle = foam;
+        ctx.beginPath(); ctx.arc(p.x, p.y - 3 * sc, r, 0, 7); ctx.fill();
       });
       ctx.globalAlpha = 1;
-      // 山ごとに爪と泡房：指5本を大きく扇状に広げ、崩れる側へ垂らす
+      // 山ごとに爪と泡房：指は平行な鉤。付け根を稜線方向に離し、指先も間隔を保つ
       ridge.forEach((p, i) => {
         const isPeak = ridge.length > 2 && i > 0 && i < ridge.length - 1 && p.y <= ridge[i - 1].y && p.y <= ridge[i + 1].y;
         const isTop = p.y === Math.min(...ridge.map(q => q.y));
@@ -3038,29 +3043,43 @@
         const strength = isTop ? 1.3 : 1.05;
         for (let f = 0; f < 5; f++) {
           const t = f / 4;
-          const len = (48 - t * 21) * sc * strength;
-          const sx = p.x + lean * t * 15 * sc, sy = p.y - 2 * sc - t * 2 * sc;
-          const cx = sx + lean * len * 0.40, cy = sy - len * (0.68 - t * 0.40);
-          const ex = sx + lean * len * (0.60 + t * 0.42), ey = sy + len * (0.16 + t * 0.52);
-          ctx.lineWidth = Math.max(1.8, (5.8 - t * 1.5) * sc);
-          ctx.globalAlpha = 0.95;
+          const len = (46 - t * 9) * sc * strength;
+          const sx = p.x + lean * (t * 40 - 8) * sc, sy = p.y - 2 * sc + t * 5 * sc;
+          const cx = sx + lean * len * 0.30, cy = sy - len * 0.58;
+          const ex = sx + lean * len * 0.36, ey = sy + len * 0.60;
+          // 縁取り（太め・藍）→ 本体（白）の二度描き
+          ctx.strokeStyle = edge; ctx.globalAlpha = 0.55;
+          ctx.lineWidth = Math.max(2.6, (7.6 - t * 1.6) * sc);
           ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
-          ctx.beginPath(); ctx.arc(ex, ey, (2.8 + rnd(i * 31 + f * 7) * 1.8) * sc, 0, 7); ctx.fill();
+          ctx.strokeStyle = foam; ctx.globalAlpha = 0.96;
+          ctx.lineWidth = Math.max(1.8, (5.2 - t * 1.2) * sc);
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+          // 指先の泡玉
+          ctx.globalAlpha = 0.55; ctx.fillStyle = edge;
+          ctx.beginPath(); ctx.arc(ex + 1.2 * sc, ey + 1.2 * sc, (3 + rnd(i * 31 + f * 7) * 1.8) * sc, 0, 7); ctx.fill();
+          ctx.globalAlpha = 0.95; ctx.fillStyle = foam;
+          ctx.beginPath(); ctx.arc(ex, ey, (3 + rnd(i * 31 + f * 7) * 1.8) * sc, 0, 7); ctx.fill();
         }
-        // 泡房（山の周りに粒の雲・濃く大きく）
+        // 泡房（山の周りに粒の雲）
         for (let k = 0; k < 18; k++) {
           const a = rnd(i * 57 + k * 13) * Math.PI - Math.PI * 0.15;
           const d = (8 + rnd(i * 71 + k * 17) * 32) * sc * strength;
           const fx = p.x + Math.cos(a) * d * 1.35, fy = p.y - 5 * sc - Math.abs(Math.sin(a)) * d * 0.6 + rnd(i * 91 + k) * 7 * sc;
-          ctx.globalAlpha = 0.5 + rnd(i * 43 + k * 3) * 0.45;
-          ctx.beginPath(); ctx.arc(fx, fy, (1.6 + rnd(i * 37 + k * 11) * 3.4) * sc, 0, 7); ctx.fill();
+          const r = (1.6 + rnd(i * 37 + k * 11) * 3.4) * sc;
+          ctx.globalAlpha = 0.4; ctx.fillStyle = edge;
+          ctx.beginPath(); ctx.arc(fx + 1.2 * sc, fy + 1.2 * sc, r, 0, 7); ctx.fill();
+          ctx.globalAlpha = 0.5 + rnd(i * 43 + k * 3) * 0.45; ctx.fillStyle = foam;
+          ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
         }
-        // 崩れ側の斜面に飛沫
-        for (let k = 0; k < 12; k++) {
-          const d = (12 + rnd(i * 101 + k * 19) * 36) * sc;
-          const fx = p.x + lean * d, fy = p.y + d * 0.55 + rnd(i * 113 + k) * 9 * sc;
-          ctx.globalAlpha = 0.45 + rnd(i * 127 + k * 7) * 0.4;
-          ctx.beginPath(); ctx.arc(fx, fy, (1.2 + rnd(i * 131 + k) * 2.2) * sc, 0, 7); ctx.fill();
+        // 崩れ側の斜面に飛沫（多め・大きめ）
+        for (let k = 0; k < 16; k++) {
+          const d = (12 + rnd(i * 101 + k * 19) * 40) * sc;
+          const fx = p.x + lean * d, fy = p.y + d * 0.55 + rnd(i * 113 + k) * 10 * sc;
+          const r = (1.4 + rnd(i * 131 + k) * 2.4) * sc;
+          ctx.globalAlpha = 0.35; ctx.fillStyle = edge;
+          ctx.beginPath(); ctx.arc(fx + 1.2 * sc, fy + 1.2 * sc, r, 0, 7); ctx.fill();
+          ctx.globalAlpha = 0.5 + rnd(i * 127 + k * 7) * 0.4; ctx.fillStyle = foam;
+          ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fill();
         }
         ctx.globalAlpha = 1;
       });
@@ -6497,7 +6516,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.198';
+    const APP_RELEASE_LABEL = '更新版 v3.199';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
