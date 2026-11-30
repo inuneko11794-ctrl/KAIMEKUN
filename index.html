@@ -1080,17 +1080,17 @@
           @keyframes hkCutLines { 0% { transform:translateX(-3%); } 100% { transform:translateX(3%); } }
           @keyframes hkKenBurns { 0% { transform:scale(1.03) translate(0,0); } 100% { transform:scale(1.13) translate(-1.2%,1%); } }
           .bs-scene .bs-bg { position:absolute; inset:0; background-size:cover; background-position:center; }
-          .bs-scene.on .bs-bg { animation:hkKenBurns 2.6s ease-out both; }
-          .bs-scene[data-scene="keirin"].on .bs-bg { animation-duration:6s; }
+          .bs-scene.on .bs-bg { animation:hkKenBurns 3.4s ease-out both; }
+          .bs-scene[data-scene="keirin"].on .bs-bg { animation-duration:8s; }
           @keyframes hkPhraseIn { 0% { opacity:0; transform:translateY(16px); } 100% { opacity:1; transform:translateY(0); } }
           .bs-scene.on .bs-phrase { animation:hkPhraseIn .8s ease-out var(--d,0s) both; }
-          .bs-scene[data-scene="keirin"].on .bs-text { animation-delay:2.2s; }
+          .bs-scene[data-scene="keirin"].on .bs-text { animation-delay:3s; }
           @keyframes hkSlashIn { 0% { clip-path:polygon(0 0,-30% 0,-60% 100%,-30% 100%); } 100% { clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%); } }
           .bs-scene.on { animation:hkSlashIn .55s cubic-bezier(.7,0,.3,1) both; }
           @keyframes hkShowSafety { to { opacity:0; visibility:hidden; } }
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
-          #bootShow { animation:hkShowSafety .1s 17.5s forwards; }
+          #bootShow { animation:hkShowSafety .1s 21.5s forwards; }
           #bootShow.go { animation:hkShowIn .22s ease-out both; }
           #bootShow.out { animation:hkShowOut 1.05s ease-out both; }
           @keyframes hkFishSwim { 0% { transform:translate(-16vw,0) rotate(-5deg); opacity:0; } 10% { opacity:1; } 30% { transform:translate(22vw,-16px) rotate(4deg); opacity:1; } 55% { transform:translate(55vw,8px) rotate(-4deg); opacity:1; } 80% { transform:translate(88vw,-10px) rotate(3deg); opacity:1; } 100% { transform:translate(118vw,0) rotate(-3deg); opacity:0; } }
@@ -7597,7 +7597,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.246';
+    const APP_RELEASE_LABEL = '更新版 v3.247';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8105,9 +8105,9 @@
     (function(){
       var t = el('position:absolute;left:0;right:0;top:43%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(30px,7.2vw,60px);letter-spacing:.08em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),4px 4px 0 rgba(8,20,40,.6),0 0 30px rgba(140,200,255,.85);opacity:0', '☣ GENOME LAB');
       t.className = 'bs-text'; scenes.keirin.appendChild(t);
-      var by = el('position:absolute;left:0;right:0;top:56%;text-align:center;font-family:serif;font-weight:700;font-size:clamp(14px,3.4vw,24px);letter-spacing:.5em;color:#cfe6ff;text-shadow:1.5px 1.5px 0 rgba(8,20,40,.9),0 0 16px rgba(140,200,255,.7);opacity:0;--d:2.9s', '― By KEIRIN ―');
+      var by = el('position:absolute;left:0;right:0;top:56%;text-align:center;font-family:serif;font-weight:700;font-size:clamp(14px,3.4vw,24px);letter-spacing:.5em;color:#cfe6ff;text-shadow:1.5px 1.5px 0 rgba(8,20,40,.9),0 0 16px rgba(140,200,255,.7);opacity:0;--d:3.8s', '― By KEIRIN ―');
       by.className = 'bs-phrase'; scenes.keirin.appendChild(by);
-      var st = el('position:absolute;left:0;right:0;top:66%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(22px,5.4vw,42px);letter-spacing:.14em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),0 0 24px rgba(140,200,255,.8);opacity:0;--d:3.4s', '発走 ― 観測開始');
+      var st = el('position:absolute;left:0;right:0;top:66%;text-align:center;font-family:serif;font-weight:900;font-size:clamp(22px,5.4vw,42px);letter-spacing:.14em;color:#ffffff;text-shadow:2px 2px 0 rgba(8,20,40,.9),0 0 24px rgba(140,200,255,.8);opacity:0;--d:4.5s', '発走 ― 観測開始');
       st.className = 'bs-phrase'; scenes.keirin.appendChild(st);
     })();
     // フィナーレの光
@@ -8149,9 +8149,9 @@
     function cue(key) {
       if (!AC || AC.state !== 'running') return;
       var t = AC.currentTime + 0.02;
-      if (key === 'art') { noiseS(t, 2.0, 380, 980, 0.5); tone(196, t, 1.6, 'sine', 0.10); }
-      else if (key === 'music') { [659.25, 587.33, 440, 329.63].forEach(function(fr, i){ tone(fr, t + i * 0.22, 0.6, 'triangle', 0.22); }); }
-      else if (key === 'space') { tone(55, t, 2.0, 'sine', 0.30); tone(55.7, t, 2.0, 'sine', 0.18); tone(440, t + 0.1, 1.2, 'sine', 0.05); }
+      if (key === 'art') { noiseS(t, 2.6, 380, 980, 0.5); tone(196, t, 2.0, 'sine', 0.10); }
+      else if (key === 'music') { [659.25, 587.33, 440, 329.63].forEach(function(fr, i){ tone(fr, t + i * 0.28, 0.7, 'triangle', 0.22); }); }
+      else if (key === 'space') { tone(55, t, 2.6, 'sine', 0.30); tone(55.7, t, 2.6, 'sine', 0.18); tone(440, t + 0.1, 1.5, 'sine', 0.05); }
       else if (key === 'snipe') { tone(880, t, 0.09, 'square', 0.08); tone(880, t + 0.22, 0.09, 'square', 0.08); tone(1318.5, t + 0.55, 0.3, 'square', 0.10); }
       else if (key === 'keirin') { tone(1568, t, 0.5, 'triangle', 0.16); tone(2093, t, 0.65, 'sine', 0.10); noiseS(t + 0.05, 1.6, 500, 2400, 0.20); }
     }
@@ -8162,7 +8162,7 @@
       noiseS(t, 1.5, 300, 3200, 0.10);
     }
     // 連続上演（タップでスキップ可）
-    var START = 900, SLOT = 2100, done = false;
+    var START = 900, SLOT = 2800, done = false;
     function finish() {
       if (done) return; done = true;
       if (!show.classList.contains('go')) { if (show.parentNode) show.parentNode.removeChild(show); return; }
@@ -8190,7 +8190,7 @@
         label.textContent = names[key]; curKey = key; cue(key);
       }, START + i * SLOT);
     });
-    setTimeout(finish, START + 4 * SLOT + 5200);
+    setTimeout(finish, START + 4 * SLOT + 7000);
     document.addEventListener('pointerdown', function(){
       if (done || !show.parentNode) return;
       if (AC && AC.state !== 'running') {
