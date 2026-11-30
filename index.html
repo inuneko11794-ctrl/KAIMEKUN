@@ -1066,7 +1066,7 @@
             <div class="max-w-3xl mx-auto px-4 py-10">
               <div class="text-center pb-7">
                 <div class="text-lg font-bold tracking-widest" style="color:#a8dcf5">🐠 水族館</div>
-                <div class="text-[11px] pt-1" style="color:#7fa8c4">大水槽ではいちばん新しいレースの魚たちが泳ぐ。水槽は海の状態べつ</div>
+                <div class="text-[11px] pt-1" style="color:#7fa8c4">大水槽ではレースの魚たちが泳ぐ。水槽をタップすると、その海のレースに入れ替わる</div>
               </div>
               <div id="aquaTank" class="flex justify-center"></div>
               <div id="aquaSummary" class="pt-6"></div>
@@ -3457,27 +3457,32 @@
       sum.innerHTML = '';
       const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && Array.isArray(r.entries) && r.entries.length)
         .slice().sort((a, b) => String(b.recordedAt || '').localeCompare(String(a.recordedAt || '')));
-      const tanks = { '凪': { n: 0, max: 0 }, '小波': { n: 0, max: 0 }, '大波': { n: 0, max: 0 }, '嵐': { n: 0, max: 0 } };
+      const tanks = { '凪': [], '小波': [], '大波': [], '嵐': [] };
       let latest = null;
       for (const race of src) {
-        let res = null;
-        res = galleryResOf(race);
+        const res = galleryResOf(race);
         if (!res) continue;
         if (!latest) latest = { race, res };
         if (race.resultOrder) {
           const sea = seaStateOf(res);
-          if (sea && tanks[sea]) { tanks[sea].n++; tanks[sea].max = Math.max(tanks[sea].max, Number(race.payout || 0)); }
+          if (sea && tanks[sea]) tanks[sea].push({ race, res });
         }
       }
+      aquaState = { raf: null, fish: [], t: 0, tanks, idx: {}, selSea: '', ctx: null, capEl: null };
       const grid = document.createElement('div');
       grid.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3';
       for (const sea of ['凪', '小波', '大波', '嵐']) {
-        const t = tanks[sea];
-        const cell = document.createElement('div');
-        cell.style.cssText = 'background:rgba(255,255,255,0.05);border:1px solid rgba(168,220,245,0.25);border-radius:8px;padding:10px;text-align:center';
+        const list = tanks[sea];
+        const max = list.reduce((a, x) => Math.max(a, Number(x.race.payout || 0)), 0);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.id = 'aquaCell-' + sea;
+        cell.setAttribute('onclick', "aquaSelect('" + sea + "')");
+        cell.style.cssText = 'background:rgba(255,255,255,0.05);border:1px solid rgba(168,220,245,0.25);border-radius:8px;padding:10px;text-align:center;cursor:pointer;width:100%;color:inherit';
         cell.innerHTML = '<div class="text-sm font-bold" style="color:#a8dcf5">' + sea + 'の水槽</div>'
-          + '<div class="text-[11px] pt-1" style="color:#cfeaf8">飼育 ' + t.n + '件</div>'
-          + '<div class="text-[11px]" style="color:#7fa8c4">最大個体 ' + (t.max ? Number(t.max).toLocaleString() + '円' : '―') + '</div>';
+          + '<div class="text-[11px] pt-1" style="color:#cfeaf8">飼育 ' + list.length + '件</div>'
+          + '<div class="text-[11px]" style="color:#7fa8c4">最大個体 ' + (max ? Number(max).toLocaleString() + '円' : '―') + '</div>'
+          + '<div class="text-[10px] pt-1" style="color:#5d84a0">タップで大水槽へ</div>';
         grid.appendChild(cell);
       }
       sum.appendChild(grid);
@@ -3485,17 +3490,38 @@
       const cap = document.createElement('div');
       cap.className = 'text-center text-[11px] pb-2';
       cap.style.color = '#7fa8c4';
-      cap.textContent = '大水槽の住人：' + String(latest.race.id || '無題');
       tank.appendChild(cap);
+      aquaState.capEl = cap;
       const [cv, ctx] = paintCanvas(640, 360, false);
       cv.style.maxWidth = '100%';
       tank.appendChild(cv);
+      aquaState.ctx = ctx;
+      aquaShowRace(latest.race, latest.res, '');
+      aquaDrawLoop();
+    }
+    // 水槽タップ（v3.209）: その海の状態のレースを新しい順に大水槽へ。タップのたびに次のレースへ巡回する。
+    function aquaSelect(sea) {
+      if (!aquaState || !aquaState.tanks) return;
+      const list = aquaState.tanks[sea] || [];
+      if (!list.length) return;
+      const i = (aquaState.idx[sea] || 0) % list.length;
+      aquaState.idx[sea] = i + 1;
+      aquaState.selSea = sea;
+      for (const s2 of ['凪', '小波', '大波', '嵐']) {
+        const el = document.getElementById('aquaCell-' + s2);
+        if (el) el.style.border = s2 === sea ? '1px solid #f0d48a' : '1px solid rgba(168,220,245,0.25)';
+      }
+      aquaShowRace(list[i].race, list[i].res, sea + 'の水槽（' + (i + 1) + '／' + list.length + '件目）');
+    }
+    function aquaShowRace(race, res, label) {
+      if (!aquaState) return;
+      if (aquaState.capEl) aquaState.capEl.textContent = '大水槽の住人：' + String(race.id || '無題') + (label ? ' ― ' + label : '');
       const grpOf = {};
-      (latest.res.lineSummaryList || []).forEach((g, gi) => {
+      (res.lineSummaryList || []).forEach((g, gi) => {
         const ms = g.members || [];
         if (ms.length >= 2) ms.forEach((m, mi) => { grpOf[Number(m.car)] = { grp: gi, slot: mi }; });
       });
-      const fish = (latest.res.entries || []).map((e, i) => {
+      aquaState.fish = (res.entries || []).map((e, i) => {
         const g = grpOf[Number(e.car)] || { grp: -1, slot: 0 };
         return {
           car: Number(e.car), mark: e.mark, pts: paintPtsOf(e.mark),
@@ -3503,7 +3529,10 @@
           grp: g.grp, slot: g.slot
         };
       });
-      aquaState = { raf: null, fish, t: 0 };
+    }
+    function aquaDrawLoop() {
+      if (!aquaState || !aquaState.ctx) return;
+      const ctx = aquaState.ctx;
       const FISH_COLORS = { '◎': '#f0d48a', '◯': '#f5f0e1', '△': '#a8dcf5', '✕': '#c9b8f5' };
       function drawTank() {
         if (!aquaState) return;
@@ -6942,7 +6971,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.208';
+    const APP_RELEASE_LABEL = '更新版 v3.209';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
