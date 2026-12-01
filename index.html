@@ -7831,7 +7831,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.260';
+    const APP_RELEASE_LABEL = '更新版 v3.261';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8328,6 +8328,44 @@
     addBg(scenes.space, 'boot_space.webp');
     addText(scenes.space, '宇 宙', '#eaf4ff', '2px 2px 0 rgba(6,18,44,.9),0 0 26px rgba(150,190,255,.8)');
     // 04 宇宙狙撃 ― 実写の惑星にスコープを重ねる
+    var snipeFx = null;
+    function bootSnipeImpact() {
+      if (done || !snipeFx || !show.parentNode) return;
+      try {
+        var q = function(sel){ return snipeFx.querySelector(sel); };
+        var veil = q('.bs-fx-veil'), flashEl = q('.bs-fx-flash'), ring = q('.bs-fx-ring'), glow = q('.bs-fx-glow'), smoke = q('.bs-fx-smoke'), sparksBox = q('.bs-fx-sparks');
+        veil.animate([{ opacity: 0 }, { opacity: 0.5, offset: 0.12 }, { opacity: 0 }], { duration: 190, easing: 'ease-out' });
+        flashEl.animate([{ opacity: 0, transform: 'scale(.35)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.18 }, { opacity: 0, transform: 'scale(1.35)' }], { duration: 300, easing: 'ease-out' });
+        ring.animate([{ opacity: 0.95, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(11)' }], { duration: 560, easing: 'cubic-bezier(.1,.6,.3,1)' });
+        glow.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.15 }, { opacity: 0 }], { duration: 950, easing: 'ease-out' });
+        smoke.animate([{ opacity: 0, transform: 'translateY(0) scale(.5)' }, { opacity: 0.75, offset: 0.3 }, { opacity: 0, transform: 'translateY(-46px) scale(1.7)' }], { duration: 1400, easing: 'ease-out' });
+        scenes.snipe.animate([
+          { transform: 'translate(0,0)' },
+          { transform: 'translate(-7px,3px)' },
+          { transform: 'translate(5px,-2px)' },
+          { transform: 'translate(-3px,1px)' },
+          { transform: 'translate(0,0)' }
+        ], { duration: 300, easing: 'ease-out' });
+        var colors = ['#fff6c8', '#ffe89a', '#ffd23e', '#ffab3c', '#ff7d1f', '#ffffff'];
+        for (var i = 0; i < 30; i++) {
+          var sp = document.createElement('div');
+          var streak = Math.random() < 0.45;
+          var len = streak ? 9 + Math.random() * 13 : 3 + Math.random() * 2.5;
+          sp.style.cssText = 'position:absolute;left:0;top:0;border-radius:2px;background:' + colors[i % colors.length] + ';box-shadow:0 0 7px rgba(255,180,70,.95);width:' + len + 'px;height:' + (streak ? 2 : len) + 'px';
+          sparksBox.appendChild(sp);
+          var ang = Math.random() * Math.PI * 2;
+          var dist = 60 + Math.random() * 230;
+          var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist + 34 + Math.random() * 66;
+          var rot = Math.atan2(dy, dx) * 180 / Math.PI;
+          sp.animate([
+            { transform: 'translate(-50%,-50%) rotate(' + rot + 'deg)', opacity: 1 },
+            { transform: 'translate(calc(-50% + ' + (dx * 0.72) + 'px), calc(-50% + ' + (dy * 0.72) + 'px)) rotate(' + rot + 'deg)', opacity: 1, offset: 0.55 },
+            { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) rotate(' + rot + 'deg)', opacity: 0 }
+          ], { duration: 430 + Math.random() * 480, easing: 'cubic-bezier(.12,.62,.3,1)' });
+          (function(node){ setTimeout(function(){ if (node.parentNode) node.parentNode.removeChild(node); }, 1000); })(sp);
+        }
+      } catch (e) {}
+    }
     addBg(scenes.snipe, 'boot_space.webp');
     (function(){
       var scope = el('position:absolute;left:54%;top:44%;width:210px;height:210px;margin:-105px 0 0 -105px;opacity:0');
@@ -8338,6 +8376,15 @@
         + '<div style="position:absolute;top:50%;left:-18px;height:2px;width:246px;margin-top:-1px;background:rgba(125,255,154,.8)"></div>'
         + '<div class="bs-dot" style="position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#ff4545;box-shadow:0 0 18px rgba(255,69,69,.95);opacity:0"></div>';
       scenes.snipe.appendChild(scope);
+      var fx = el('position:absolute;inset:0;pointer-events:none;z-index:4');
+      fx.innerHTML = '<div class="bs-fx-flash" style="position:absolute;left:54%;top:44%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(255,236,170,.95) 22%,rgba(255,166,48,.55) 48%,rgba(255,110,0,0) 70%);opacity:0"></div>'
+        + '<div class="bs-fx-ring" style="position:absolute;left:54%;top:44%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid rgba(255,220,150,.9);box-shadow:0 0 18px rgba(255,170,60,.7);opacity:0"></div>'
+        + '<div class="bs-fx-glow" style="position:absolute;left:54%;top:44%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.9),rgba(255,110,20,.45) 55%,rgba(255,110,20,0) 75%);opacity:0"></div>'
+        + '<div class="bs-fx-smoke" style="position:absolute;left:54%;top:44%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(200,205,215,.34),rgba(160,165,175,.14) 55%,rgba(160,165,175,0) 72%);opacity:0"></div>'
+        + '<div class="bs-fx-sparks" style="position:absolute;left:54%;top:44%;width:0;height:0"></div>'
+        + '<div class="bs-fx-veil" style="position:absolute;inset:0;background:#fff6df;opacity:0"></div>';
+      scenes.snipe.appendChild(fx);
+      snipeFx = fx;
       var t = el('position:absolute;left:0;right:0;top:72%;text-align:center;font-weight:900;font-size:clamp(26px,6vw,48px);letter-spacing:.3em;color:#d9ffe2;text-shadow:2px 2px 0 rgba(4,26,14,.9),0 0 26px rgba(125,255,154,.75);opacity:0', 'LOCK ON');
       t.className = 'bs-text'; scenes.snipe.appendChild(t);
     })();
@@ -8472,6 +8519,7 @@
         sc.style.display = 'block'; void sc.offsetWidth; sc.classList.add('on');
         try { sc.animate([{ transform:'scale(1.045)' }, { transform:'scale(1)' }], { duration:480, easing:'ease-out' }); } catch (e) {}
         label.textContent = names[key]; curKey = key; cue(key);
+        if (key === 'snipe') setTimeout(bootSnipeImpact, 2550);
       }, sceneAt);
     });
     setTimeout(finish, acc);
