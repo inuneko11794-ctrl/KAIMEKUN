@@ -1205,7 +1205,20 @@
           @keyframes hkRingOut { 0% { transform:translate(-50%,-50%) scale(.3); opacity:.85; } 100% { transform:translate(-50%,-50%) scale(2.6); opacity:0; } }
           .bs-scene.on .bs-ring { animation:hkRingOut 2.2s ease-out var(--d,0s) both; }
           .bs-rays { transform-origin:center; animation:hkSpin 26s linear infinite; }
-        </style>
+        
+/* OPENING v4: each word gets its own camera move, not a shared zoom */
+#bootShow .bs-scene[data-scene="art"].on .bs-bg{animation:waveDive 2.8s cubic-bezier(.2,.7,.15,1) both!important}
+#bootShow .bs-scene[data-scene="music"].on .bs-bg{animation:musicOrbit 4.6s cubic-bezier(.22,.65,.25,1) both!important}
+#bootShow .bs-scene[data-scene="space"].on .bs-bg{animation:spaceLaunch 2.8s cubic-bezier(.12,.75,.18,1) both!important}
+#bootShow .bs-scene[data-scene="snipe"].on .bs-bg{animation:targetLock 2.8s cubic-bezier(.18,.72,.2,1) both!important}
+#bootShow .bs-scene[data-scene="keirin"].on .bs-bg{animation:bankRush 7s cubic-bezier(.12,.72,.16,1) both!important}
+@keyframes waveDive{0%{transform:scale(1.34) translate3d(0,7%,0);filter:saturate(1.45) brightness(.62)}35%{transform:scale(1.2) translate3d(-2%,-1%,0);filter:saturate(1.6) brightness(1.12)}72%{transform:scale(1.12) translate3d(2%,-3%,0)}100%{transform:scale(1.18) translate3d(-1%,-1%,0);filter:saturate(1.35) brightness(.95)}}
+@keyframes musicOrbit{0%{transform:scale(1.28) translate3d(3%,2%,0) rotate(-.8deg);filter:saturate(1.25) brightness(.62)}35%{transform:scale(1.17) translate3d(-2%,-1%,0) rotate(.35deg);filter:saturate(1.5) brightness(1.08)}70%{transform:scale(1.1) translate3d(1%,1%,0) rotate(-.2deg)}100%{transform:scale(1.16) translate3d(-1%,0,0);filter:saturate(1.35) brightness(1)}}
+@keyframes spaceLaunch{0%{transform:scale(1.08) translate3d(0,0,0);filter:brightness(.55) saturate(1.4)}25%{transform:scale(1.18) translate3d(0,0,0);filter:brightness(.95) saturate(1.55)}100%{transform:scale(1.62) translate3d(0,0,0);filter:brightness(1.15) saturate(1.7)}}
+@keyframes targetLock{0%{transform:scale(1.08) translate3d(2%,1%,0);filter:brightness(.62) saturate(1.25)}45%{transform:scale(1.32) translate3d(-3%,-2%,0);filter:brightness(1.12) saturate(1.55)}72%{transform:scale(1.27) translate3d(-2%,-1%,0)}100%{transform:scale(1.38) translate3d(-3%,-2%,0);filter:brightness(1.05) saturate(1.45)}}
+@keyframes bankRush{0%{transform:scale(1.06) translate3d(0,3%,0);filter:brightness(.58) saturate(1.3)}22%{transform:scale(1.2) translate3d(-2%,0,0);filter:brightness(.95) saturate(1.5)}55%{transform:scale(1.38) translate3d(2%,-1%,0);filter:brightness(1.15) saturate(1.65)}78%{transform:scale(1.5) translate3d(-1%,0,0)}100%{transform:scale(1.62) translate3d(0,-1%,0);filter:brightness(1.05) saturate(1.5)}}
+@media(prefers-reduced-motion:reduce){#bootShow .bs-scene.on .bs-bg{animation:none!important}}
+</style>
         <div id="honkiOverlay" class="fixed inset-0 z-50 hidden overflow-y-auto" style="background:radial-gradient(900px 400px at 70% -10%, rgba(64,140,255,.13), transparent 60%),radial-gradient(700px 380px at 10% 110%, rgba(255,70,90,.09), transparent 60%),linear-gradient(180deg,#060b14,#04070d);color:#dbe7f3">
           <div class="max-w-4xl mx-auto px-4 py-6">
             <div class="flex items-center justify-between pb-3">
