@@ -1244,6 +1244,20 @@
               <div class="text-center text-[11px] pt-7" style="color:#6d4a55">― 良いレースは、開けた瞬間に分かる ―</div>
             </div>
           </div>
+          <div style="background:linear-gradient(180deg,#0a1424 0%,#04070d 100%);color:#dbe7f5">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-5">
+                <div class="text-lg font-bold tracking-widest" style="color:#8fd0ff">📉 ドローダウン観測所</div>
+                <div class="text-[11px] pt-1" style="color:#5f7ea6">資金の山と谷を観測する。谷の深さを知る者が、長く戦える</div>
+              </div>
+              <div id="ddControls" class="pb-4"></div>
+              <div id="ddStats" class="pb-4"></div>
+              <div id="ddChart"></div>
+              <div id="ddTable" class="pt-4"></div>
+              <div id="ddNote" class="text-[11px] pt-4" style="color:#54708f"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#3d5a7d">― 谷は必ず来る。深さだけ測っておく ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -3586,6 +3600,7 @@
       renderAquarium();
       renderSniper();
       renderSommelier();
+      renderDrawdown();
     }
     // ルパン一味参上（v3.205、表示のみ）: ☆★ラインが3車以上に育ち、別ラインの先頭に△（次元）か✕（五ェ門）が控える形。
     // 実測（帯67・457R）: ★勝率7.2%（★全体3.6%の2倍）・★3着内30.9%・万車率31.9%。
@@ -3818,6 +3833,143 @@
       if (!picks.length) list.innerHTML = '<div class="text-sm text-center" style="color:#96707e">選べる一本がまだありません。</div>';
     }
     let snAudioCtx = null;
+    // ドローダウン観測所（v3.265、表示のみ）: 保存済みレースの実績から累計収支と最大DDをその場で計算する。
+    let ddSeries = 0; // 0=全体 1=本線3連単 2=本線2車単 3=厳選3連単 4=厳選2車単
+    let ddRange = 'all';
+    const DD_SERIES = [
+      { name: '全体', color: '#ffd166' },
+      { name: '本線3連単', color: '#6fb7ff' },
+      { name: '本線2車単', color: '#7ee2a8' },
+      { name: '厳選3連単', color: '#e5a9bc' },
+      { name: '厳選2車単', color: '#b7e39a' },
+    ];
+    function ddSetSeries(i) { ddSeries = i; renderDrawdown(); }
+    function ddSetRange(v) { ddRange = v; renderDrawdown(); }
+    function ddRows() {
+      const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && parseFinish(r).length >= 3);
+      const rows = [];
+      let missingPay = 0;
+      for (const race of src) {
+        let T = null;
+        try { T = ensureRaceTickets(race); } catch (e) {}
+        if (!T) continue;
+        const fin = parseFinish(race);
+        const win3 = fin.join('-'), win2 = fin[0] + '-' + fin[1];
+        const tk = t => (Array.isArray(t) ? t.map(Number).join('-') : String(t));
+        const tri = (T.trifecta || []).map(tk), exa = (T.exacta || []).map(tk);
+        const sTri = (T.selectTrifecta || []).map(tk), sExa = (T.selectExacta || []).map(tk);
+        const triYen = Number(race.payout || 0), exaYen = Number(race.exactaPayout || 0);
+        const triHit = tri.includes(win3), exaHit = exa.includes(win2);
+        const sTriHit = sTri.includes(win3), sExaHit = sExa.includes(win2);
+        if ((triHit || sTriHit) && !triYen) missingPay++;
+        if ((exaHit || sExaHit) && !exaYen) missingPay++;
+        const nets = [
+          (triHit ? triYen : 0) + (exaHit ? exaYen : 0) + (sTriHit ? triYen : 0) + (sExaHit ? exaYen : 0) - (tri.length + exa.length + sTri.length + sExa.length) * 100,
+          (triHit ? triYen : 0) - tri.length * 100,
+          (exaHit ? exaYen : 0) - exa.length * 100,
+          (sTriHit ? triYen : 0) - sTri.length * 100,
+          (sExaHit ? exaYen : 0) - sExa.length * 100,
+        ];
+        const totalPay = (triHit ? triYen : 0) + (exaHit ? exaYen : 0) + (sTriHit ? triYen : 0) + (sExaHit ? exaYen : 0);
+        rows.push({
+          id: String(race.id || ''), date: race.eventDate || race.dataEntryDate || '',
+          time: race.startTime || '99:99', nets, totalPay,
+        });
+      }
+      const vOf = id => { const m = id.match(/^(.+?)\d+R/); return m ? m[1] : id; };
+      const nOf = id => { const m = id.match(/(\d+)R/); return m ? Number(m[1]) : 0; };
+      rows.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || vOf(a.id).localeCompare(vOf(b.id)) || nOf(a.id) - nOf(b.id));
+      return { rows, missingPay };
+    }
+    function renderDrawdown() {
+      const ctl = document.getElementById('ddControls');
+      if (!ctl) return;
+      const statsEl = document.getElementById('ddStats'), chartEl = document.getElementById('ddChart'), tblEl = document.getElementById('ddTable'), noteEl = document.getElementById('ddNote');
+      const all = ddRows();
+      const dates = [...new Set(all.rows.map(r => r.date).filter(Boolean))].sort().reverse();
+      if (ddRange !== 'all' && !dates.includes(ddRange)) ddRange = 'all';
+      const rows = ddRange === 'all' ? all.rows : all.rows.filter(r => r.date === ddRange);
+      let cHtml = '<div class="flex flex-wrap gap-1.5 justify-center pb-2">';
+      DD_SERIES.forEach((s, i) => {
+        const on = i === ddSeries;
+        cHtml += '<button onclick="ddSetSeries(' + i + ')" class="text-[11px] px-2.5 py-1 rounded-full border" style="border-color:' + s.color + (on ? ';background:' + s.color + ';color:#081120;font-weight:700' : ';color:' + s.color) + '">' + s.name + '</button>';
+      });
+      cHtml += '</div><div class="text-center"><select onchange="ddSetRange(this.value)" class="text-[11px] bg-slate-900 border border-slate-600 rounded-lg px-2 py-1" style="color:#a9c0d8"><option value="all"' + (ddRange === 'all' ? ' selected' : '') + '>全期間（' + all.rows.length + 'R）</option>';
+      for (const d of dates) cHtml += '<option value="' + d + '"' + (ddRange === d ? ' selected' : '') + '>' + d + '（' + all.rows.filter(r => r.date === d).length + 'R）</option>';
+      cHtml += '</select></div>';
+      ctl.innerHTML = cHtml;
+      if (!rows.length) {
+        statsEl.innerHTML = '<div class="text-sm text-center" style="color:#93a9c4">まだ観測できる結果がありません。結果が入ったレースが貯まると、ここに山と谷が描かれます。</div>';
+        chartEl.innerHTML = ''; tblEl.innerHTML = ''; noteEl.innerHTML = '';
+        return;
+      }
+      const si = ddSeries;
+      let cum = 0, peak = 0, peakLbl = '開始前', maxDD = 0, ddPeakLbl = '開始前', ddTroughLbl = '', plus = 0, run = 0, maxRun = 0;
+      const pts = [{ x: 0, y: 0, lbl: '開始前' }];
+      rows.forEach((r, i) => {
+        cum += r.nets[si];
+        if (r.nets[0] > 0) plus++;
+        run = r.totalPay === 0 ? run + 1 : 0; if (run > maxRun) maxRun = run;
+        if (cum > peak) { peak = cum; peakLbl = r.id; }
+        const d = peak - cum;
+        if (d > maxDD) { maxDD = d; ddPeakLbl = peakLbl; ddTroughLbl = r.id; }
+        pts.push({ x: i + 1, y: cum, lbl: r.id });
+      });
+      const final = cum;
+      const fmt = n => (n > 0 ? '+' : '') + n.toLocaleString() + '円';
+      const card = (ttl, val, sub, col) => '<div class="rounded-xl border px-3 py-2.5" style="border-color:rgba(111,183,255,.25);background:rgba(8,15,26,.7)"><div class="text-[10px]" style="color:#7d99bb">' + ttl + '</div><div class="text-base font-bold" style="color:' + col + '">' + val + '</div><div class="text-[10px]" style="color:#54708f">' + sub + '</div></div>';
+      let sHtml = '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
+      sHtml += card('最大ドローダウン', maxDD.toLocaleString() + '円', ddTroughLbl ? ddPeakLbl + ' → ' + ddTroughLbl : '下落なし', '#ff8fa3');
+      sHtml += card('最終累計', fmt(final), rows.length + 'レース', final >= 0 ? '#7ee2a8' : '#ff8fa3');
+      sHtml += card('ピーク', fmt(peak), peakLbl, '#ffd166');
+      if (si === 0) sHtml += card('最長全外し', maxRun + '連', '全券種ハズレの連続', '#a9c0d8');
+      sHtml += card('プラス収支レース', plus + 'R', (plus / rows.length * 100).toFixed(1) + '%', '#a9c0d8');
+      sHtml += '</div>';
+      statsEl.innerHTML = sHtml;
+      // ---- SVGチャート ----
+      const W = 720, H = 250, PL = 64, PR = 10, PT = 14, PB = 22;
+      let mn = 0, mx = 0;
+      pts.forEach(p => { if (p.y < mn) mn = p.y; if (p.y > mx) mx = p.y; });
+      const pad = Math.max(2000, (mx - mn) * 0.08); mn -= pad; mx += pad;
+      const X = x => PL + (W - PL - PR) * (pts.length <= 1 ? 0 : x / (pts.length - 1));
+      const Y = y => PT + (H - PT - PB) * (1 - (y - mn) / (mx - mn));
+      let peakIdx = 0, troughIdx = 0;
+      pts.forEach((p, i) => { if (p.lbl === ddPeakLbl) peakIdx = i; if (p.lbl === ddTroughLbl) troughIdx = i; });
+      let g = '';
+      const ticks = 4;
+      for (let i = 0; i <= ticks; i++) {
+        const v = mn + (mx - mn) * i / ticks, y = Y(v);
+        g += '<line x1="' + PL + '" y1="' + y + '" x2="' + (W - PR) + '" y2="' + y + '" stroke="rgba(111,183,255,.12)" stroke-width="1"/><text x="' + (PL - 6) + '" y="' + (y + 3) + '" font-size="9" fill="#54708f" text-anchor="end">' + Math.round(v / 1000) + 'k</text>';
+      }
+      g += '<line x1="' + PL + '" y1="' + Y(0) + '" x2="' + (W - PR) + '" y2="' + Y(0) + '" stroke="rgba(219,231,245,.4)" stroke-width="1"/>';
+      if (maxDD > 0 && troughIdx > peakIdx) {
+        g += '<rect x="' + X(peakIdx) + '" y="' + PT + '" width="' + (X(troughIdx) - X(peakIdx)) + '" height="' + (H - PT - PB) + '" fill="rgba(255,90,120,.09)"/>';
+      }
+      let dAttr = '';
+      pts.forEach((p, i) => { dAttr += (i === 0 ? 'M' : 'L') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1) + ' '; });
+      const col = DD_SERIES[si].color;
+      g += '<path d="' + dAttr + '" fill="none" stroke="' + col + '" stroke-width="1.8"/>';
+      if (maxDD > 0) {
+        g += '<circle cx="' + X(peakIdx) + '" cy="' + Y(pts[peakIdx].y) + '" r="3.5" fill="#ffd166"/><text x="' + X(peakIdx) + '" y="' + (Y(pts[peakIdx].y) - 8) + '" font-size="9.5" fill="#ffd166" text-anchor="middle">ピーク ' + fmt(pts[peakIdx].y) + '</text>';
+        g += '<circle cx="' + X(troughIdx) + '" cy="' + Y(pts[troughIdx].y) + '" r="3.5" fill="#ff8fa3"/><text x="' + X(troughIdx) + '" y="' + (Y(pts[troughIdx].y) + 14) + '" font-size="9.5" fill="#ff8fa3" text-anchor="middle">谷 ' + fmt(pts[troughIdx].y) + '</text>';
+      }
+      chartEl.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full" style="background:rgba(4,8,15,.6);border:1px solid rgba(111,183,255,.18);border-radius:12px">' + g + '</svg>';
+      // ---- 直近テーブル ----
+      let cum2 = 0; const cumArr = rows.map(r => (cum2 += r.nets[si]));
+      const tail = rows.slice(-60);
+      let tHtml = '<div class="text-[11px] space-y-1">';
+      tail.forEach((r, k) => {
+        const i = rows.length - tail.length + k;
+        const net = r.nets[si], c = cumArr[i];
+        const mark = r.id === ddTroughLbl ? ' <span style="color:#ff8fa3">▼谷</span>' : (r.id === ddPeakLbl && maxDD > 0 ? ' <span style="color:#ffd166">▲ピーク</span>' : '');
+        tHtml += '<div class="flex justify-between gap-2 border-b border-slate-800/60 pb-1"><span style="color:#7d99bb">' + r.date.slice(5) + ' ' + (r.time === '99:99' ? '' : r.time) + '</span><span class="flex-1 truncate">' + r.id + mark + '</span><span style="color:' + (net >= 0 ? '#7ee2a8' : '#ff8fa3') + '">' + fmt(net) + '</span><span style="color:#a9c0d8">累計 ' + fmt(c) + '</span></div>';
+      });
+      tHtml += '</div>';
+      if (rows.length > 60) tHtml += '<div class="text-[10px] pt-2" style="color:#54708f">直近60レースを表示（全' + rows.length + 'レースで計算）</div>';
+      tblEl.innerHTML = tHtml;
+      noteEl.innerHTML = '保存済みレースの買い目と払戻から計算（1点100円）。3連複は払戻を記録していないため対象外。' + (all.missingPay ? '払戻が未記録の的中レースが' + all.missingPay + '件あり、0円として計算しています。' : '');
+    }
+
     function sniperShotSfx() {
       try {
         if (!snAudioCtx) snAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -7838,7 +7990,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.264';
+    const APP_RELEASE_LABEL = '更新版 v3.265';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
