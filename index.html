@@ -1252,6 +1252,8 @@
               </div>
               <div id="ddControls" class="pb-4"></div>
               <div id="ddStats" class="pb-4"></div>
+              <div id="ddStats2" class="pb-4"></div>
+              <div id="ddTypes" class="pb-4"></div>
               <div id="ddChart"></div>
               <div id="ddTable" class="pt-4"></div>
               <div id="ddNote" class="text-[11px] pt-4" style="color:#54708f"></div>
@@ -3874,6 +3876,11 @@
         rows.push({
           id: String(race.id || ''), date: race.eventDate || race.dataEntryDate || '',
           time: race.startTime || '99:99', nets, totalPay,
+          pts: [tri.length + exa.length + sTri.length + sExa.length, tri.length, exa.length, sTri.length, sExa.length],
+          hits: [triHit || exaHit || sTriHit || sExaHit, triHit, exaHit, sTriHit, sExaHit],
+          pays: [(triHit ? triYen : 0) + (exaHit ? exaYen : 0) + (sTriHit ? triYen : 0) + (sExaHit ? exaYen : 0), triHit ? triYen : 0, exaHit ? exaYen : 0, sTriHit ? triYen : 0, sExaHit ? exaYen : 0],
+          triHit, triPts: tri.length, triYen,
+          exaPayAll: (exaHit ? exaYen : 0) + (sExaHit ? exaYen : 0),
         });
       }
       const vOf = id => { const m = id.match(/^(.+?)\d+R/); return m ? m[1] : id; };
@@ -3885,6 +3892,7 @@
       const ctl = document.getElementById('ddControls');
       if (!ctl) return;
       const statsEl = document.getElementById('ddStats'), chartEl = document.getElementById('ddChart'), tblEl = document.getElementById('ddTable'), noteEl = document.getElementById('ddNote');
+      const stats2El = document.getElementById('ddStats2'), typesEl = document.getElementById('ddTypes');
       const all = ddRows();
       const dates = [...new Set(all.rows.map(r => r.date).filter(Boolean))].sort().reverse();
       if (ddRange !== 'all' && !dates.includes(ddRange)) ddRange = 'all';
@@ -3900,7 +3908,7 @@
       ctl.innerHTML = cHtml;
       if (!rows.length) {
         statsEl.innerHTML = '<div class="text-sm text-center" style="color:#93a9c4">まだ観測できる結果がありません。結果が入ったレースが貯まると、ここに山と谷が描かれます。</div>';
-        chartEl.innerHTML = ''; tblEl.innerHTML = ''; noteEl.innerHTML = '';
+        chartEl.innerHTML = ''; tblEl.innerHTML = ''; noteEl.innerHTML = ''; if (stats2El) stats2El.innerHTML = ''; if (typesEl) typesEl.innerHTML = '';
         return;
       }
       const si = ddSeries;
@@ -3926,6 +3934,53 @@
       sHtml += card('プラス収支レース', plus + 'R', (plus / rows.length * 100).toFixed(1) + '%', '#a9c0d8');
       sHtml += '</div>';
       statsEl.innerHTML = sHtml;
+      // ---- 数学指標（v3.266）: 範囲内の全レースから計算。券種を問わない盤面の物差し ----
+      {
+        const n = rows.length;
+        const totPts = rows.reduce((a, r) => a + r.pts[0], 0);
+        const totPay = rows.reduce((a, r) => a + r.pays[0], 0);
+        const tonton = rows.filter(r => r.pays[0] >= r.pts[0] * 100 && r.pts[0] > 0).length;
+        const kuAtariDen = rows.filter(r => r.pays[0] > 0).length;
+        const kuAtari = rows.filter(r => r.pays[0] > 0 && r.pays[0] < r.pts[0] * 100).length;
+        const miss = rows.filter(r => !r.triHit);
+        const coverPay = miss.reduce((a, r) => a + r.exaPayAll, 0);
+        const coverDen = miss.reduce((a, r) => a + r.triPts * 100, 0);
+        const coverRate = coverDen > 0 ? coverPay / coverDen * 100 : 0;
+        const coverOcc = miss.length ? miss.filter(r => r.exaPayAll > 0).length / miss.length * 100 : 0;
+        let wRun = 0, maxWRun = 0;
+        rows.forEach(r => { wRun = r.totalPay > 0 ? wRun + 1 : 0; if (wRun > maxWRun) maxWRun = wRun; });
+        const pct = x => x.toFixed(1) + '%';
+        let mHtml = '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
+        mHtml += card('トントン率', pct(n ? tonton / n * 100 : 0), '払戻≧賭け金（本線＋厳選）', '#ffd166');
+        mHtml += card('補い率', pct(coverRate), '3連単ミス時、2車単系が3連単点数をどれだけ戻すか', '#7ee2a8');
+        mHtml += card('補い発生率', pct(coverOcc), '3連単ミス' + miss.length + 'R中、2車単系が払った割合', '#7ee2a8');
+        mHtml += card('空当たり率', pct(kuAtariDen ? kuAtari / kuAtariDen * 100 : 0), '当たったのに賭け金に届かない割合', '#ff8fa3');
+        mHtml += card('最長連勝', maxWRun + '連', 'どこかの券種が払った連続', '#a9c0d8');
+        mHtml += card('合算回収率', pct(totPts ? totPay / (totPts * 100) * 100 : 0), '点数 ' + totPts.toLocaleString() + '点 ／ 払戻 ' + totPay.toLocaleString() + '円', '#a9c0d8');
+        mHtml += '</div>';
+        if (stats2El) stats2El.innerHTML = mHtml;
+        // ---- 券種別テーブル＋体温三分割 ----
+        const med = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
+        let tHtml2 = '<div class="rounded-xl border px-3 py-2.5" style="border-color:rgba(111,183,255,.25);background:rgba(8,15,26,.7)">';
+        tHtml2 += '<div class="text-[10px] pb-1.5" style="color:#7d99bb">券種別（この期間）</div>';
+        tHtml2 += '<div class="grid grid-cols-6 text-[10px] pb-1" style="color:#54708f"><span>券種</span><span class="text-right">点数/R</span><span class="text-right">的中率</span><span class="text-right">回収率</span><span class="text-right">働き率</span><span class="text-right">配当中央値</span></div>';
+        for (let k = 1; k <= 4; k++) {
+          const P = rows.reduce((a, r) => a + r.pts[k], 0);
+          const H = rows.filter(r => r.hits[k]).length;
+          const PY = rows.reduce((a, r) => a + r.pays[k], 0);
+          const hitPays = rows.filter(r => r.hits[k]).map(r => r.pays[k]);
+          const md = med(hitPays);
+          const work = P > 0 ? (H * md / (P * 100)).toFixed(2) : '0.00';
+          tHtml2 += '<div class="grid grid-cols-6 text-[11px] py-0.5 border-t border-slate-800/60"><span style="color:' + DD_SERIES[k].color + '">' + DD_SERIES[k].name + '</span><span class="text-right">' + (n ? (P / n).toFixed(2) : '0') + '</span><span class="text-right">' + pct(n ? H / n * 100 : 0) + '</span><span class="text-right">' + pct(P ? PY / (P * 100) * 100 : 0) + '</span><span class="text-right">' + work + '</span><span class="text-right">' + md.toLocaleString() + '円</span></div>';
+        }
+        const triHits = rows.filter(r => r.triHit);
+        const band = y => y < 1845 ? 0 : y < 7380 ? 1 : 2;
+        const bc = [0, 0, 0];
+        triHits.forEach(r => bc[band(r.triYen)]++);
+        tHtml2 += '<div class="pt-2 text-[11px]" style="color:#7d99bb">本線3連単的中の体温：<span style="color:#8fd0ff">平熱 ' + bc[0] + '</span> ・ <span style="color:#ffd166">微熱 ' + bc[1] + '</span> ・ <span style="color:#ff8fa3">高熱 ' + bc[2] + '</span>（全' + triHits.length + '件）</div>';
+        tHtml2 += '</div>';
+        if (typesEl) typesEl.innerHTML = tHtml2;
+      }
       // ---- SVGチャート ----
       const W = 720, H = 250, PL = 64, PR = 10, PT = 14, PB = 22;
       let mn = 0, mx = 0;
@@ -7990,7 +8045,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.265';
+    const APP_RELEASE_LABEL = '更新版 v3.266';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
