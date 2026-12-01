@@ -8744,7 +8744,7 @@
       var cv = document.createElement('canvas');
       cv.className = 'opening-cine-layer';
       cv.setAttribute('aria-hidden','true');
-      cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.92';
+      cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.92';
       scenes[kind].appendChild(cv);
       cineLayers[kind] = { canvas:cv, ctx:cv.getContext('2d'), w:0, h:0, particles:[] };
       var count = kind === 'space' ? 110 : kind === 'music' ? 72 : kind === 'keirin' ? 85 : 58;
@@ -8765,7 +8765,7 @@
         if(active==='art'){
           // 波頭が幾重にも重なり、しぶきが舞う
           for(var wi=0;wi<7;wi++){ctx.beginPath();var base=H*(.48+wi*.075);for(var x=0;x<=W+8;x+=8){var y=base+Math.sin(x*.012-t*(1.1+wi*.08)+wi)*H*.035+Math.sin(x*.027-t*1.8+wi*2)*H*.012;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle='rgba(130,210,255,'+(0.09+wi*.018)+')';ctx.lineWidth=1.2+wi*.35;ctx.shadowBlur=14;ctx.shadowColor='#8bdcff';ctx.stroke();}
-          layer.particles.forEach(function(p){p.x+=.0018*p.v;if(p.x>1){p.x=0;p.y=.48+Math.random()*.48;}p.y-=.0009*p.v;if(p.y<.22)p.y=.55+Math.random()*.4;var px=p.x*W,py=p.y*H;ctx.beginPath();ctx.arc(px,py,p.r,0,Math.PI*2);ctx.fillStyle='rgba(220,245,255,'+(.25+.5*Math.abs(Math.sin(t*2+p.phase))+')';ctx.fill();});
+          layer.particles.forEach(function(p){p.x+=.0018*p.v;if(p.x>1){p.x=0;p.y=.48+Math.random()*.48;}p.y-=.0009*p.v;if(p.y<.22)p.y=.55+Math.random()*.4;var px=p.x*W,py=p.y*H;ctx.beginPath();ctx.arc(px,py,p.r,0,Math.PI*2);ctx.fillStyle='rgba(220,245,255,'+(.25+.5*Math.abs(Math.sin(t*2+p.phase)))+')';ctx.fill();});
         } else if(active==='music'){
           // 音の波形・五線譜・拍に呼応する光
           var mid=H*.56;
