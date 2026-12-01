@@ -7838,7 +7838,7 @@
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.263';
+    const APP_RELEASE_LABEL = '更新版 v3.264';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8478,7 +8478,7 @@
     var AC = null, master = null;
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
-      master = AC.createGain(); master.gain.value = 0.30;
+      master = AC.createGain(); master.gain.value = 0.38;
       var ampOut = null;
       try {
         var ampShelf = AC.createBiquadFilter(); ampShelf.type = 'lowshelf'; ampShelf.frequency.value = 110; ampShelf.gain.value = 9;
@@ -8608,13 +8608,30 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + 0.1);
     }
+    function gong(t0, vol) {
+      if (!AC || !master) return;
+      [98, 147.3, 221, 331, 497].forEach(function(fr, i){
+        tone(fr, t0, 2.6 - i * 0.3, 'sine', vol * (1 - i * 0.16));
+      });
+      noiseS(t0, 1.8, 500, 2400, vol * 0.22);
+    }
+    function roll(t0, n, gap, vol) {
+      for (var i = 0; i < n; i++) taiko(t0 + i * gap, vol * (0.6 + 0.4 * i / Math.max(1, n - 1)));
+    }
+    function riser(t0) {
+      if (!AC || !master) return;
+      noiseS(t0, 0.5, 500, 3600, 0.07);
+      tone(196, t0, 0.5, 'sawtooth', 0.016, 392);
+      tone(261.63, t0, 0.5, 'sawtooth', 0.012, 523.25);
+    }
     function cue(key) {
       if (!AC) return;
       if (AC.state !== 'running') { try { AC.resume(); } catch (e) {} return; }
       keepAlive();
       var t = AC.currentTime + 0.02;
-      if (key === 'pre') { tone(98, t, 2.4, 'sine', 0.16); tone(147, t + 0.4, 2.0, 'sine', 0.05); noiseS(t, 2.2, 300, 700, 0.12); tone(1568, t + 1.25, 1.1, 'sine', 0.05); tone(2093, t + 1.25, 0.9, 'sine', 0.03); pad([130.81, 196, 329.63, 293.66], t + 0.1, 2.6, 0.05); taiko(t + 1.25, 0.5); tone(65.41, t + 1.25, 1.4, 'sine', 0.12); sub(t + 1.25, 1.6, 0.55, 58, 31); pad([65.41, 98, 196], t + 0.1, 2.6, 0.04); crash(t + 1.25, 0.05); }
-      else if (key === 'art') { noiseS(t, 2.6, 380, 980, 0.5); tone(196, t, 2.0, 'sine', 0.10); tone(72, t + 0.95, 0.85, 'sine', 0.30, 40); noiseS(t + 1.5, 1.2, 500, 1500, 0.22); taiko(t + 0.05, 0.55); taiko(t + 0.8, 0.4); taiko(t + 1.45, 0.5); taiko(t + 1.68, 0.34); [1046.5, 1174.66, 1318.5, 1567.98, 1760].forEach(function(fr, i){ pluck(fr, t + 0.35 + i * 0.42, 0.05); }); sub(t + 0.95, 1.1, 0.5, 64, 34); taiko(t + 2.15, 0.45); taiko(t + 2.38, 0.3); pad([98, 146.83, 196], t + 0.2, 2.4, 0.035); }
+      if (key !== 'pre') riser(t);
+      if (key === 'pre') { tone(98, t, 2.4, 'sine', 0.16); tone(147, t + 0.4, 2.0, 'sine', 0.05); noiseS(t, 2.2, 300, 700, 0.12); tone(1568, t + 1.25, 1.1, 'sine', 0.05); tone(2093, t + 1.25, 0.9, 'sine', 0.03); pad([130.81, 196, 329.63, 293.66], t + 0.1, 2.6, 0.05); taiko(t + 1.25, 0.5); tone(65.41, t + 1.25, 1.4, 'sine', 0.12); sub(t + 1.25, 1.6, 0.55, 58, 31); pad([65.41, 98, 196], t + 0.1, 2.6, 0.04); crash(t + 1.25, 0.05); gong(t + 1.25, 0.30); roll(t + 0.82, 4, 0.11, 0.22); }
+      else if (key === 'art') { noiseS(t, 2.6, 380, 980, 0.5); tone(196, t, 2.0, 'sine', 0.10); tone(72, t + 0.95, 0.85, 'sine', 0.30, 40); noiseS(t + 1.5, 1.2, 500, 1500, 0.22); taiko(t + 0.05, 0.55); taiko(t + 0.8, 0.4); taiko(t + 1.45, 0.5); taiko(t + 1.68, 0.34); [1046.5, 1174.66, 1318.5, 1567.98, 1760].forEach(function(fr, i){ pluck(fr, t + 0.35 + i * 0.42, 0.05); }); sub(t + 0.95, 1.1, 0.5, 64, 34); taiko(t + 2.15, 0.45); taiko(t + 2.38, 0.3); pad([98, 146.83, 196], t + 0.2, 2.4, 0.035); stab([261.63, 329.63, 392, 523.25], t + 0.9, 0.5, 0.10); gong(t + 1.5, 0.16); crash(t + 1.5, 0.10); }
       else if (key === 'music') {
         [130.81, 98, 130.81, 98].forEach(function(fr, i){ tone(fr * 2, t + i * 1.05, 1.0, 'sine', 0.07); });
         var mel = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25, 880, 783.99, 880, 1046.5, 783.99, 659.25, 587.33, 523.25];
@@ -8629,9 +8646,11 @@
         tone(1046.5, t + 2.2, 2.0, 'triangle', 0.05); tone(1318.5, t + 3.1, 1.4, 'triangle', 0.04);
         mel.forEach(function(fr, i){ tone(fr * 2, t + 0.12 + i * 0.21, 0.9, 'sine', 0.055); });
         sub(t + 0.1, 4.2, 0.16, 49, 41); stab([261.63, 329.63, 392], t + 4.28, 0.5, 0.07);
+        [659.25, 783.99, 880, 783.99].forEach(function(fr, i){ tone(fr, t + 2.31 + i * 0.42, 0.8, 'triangle', 0.05); });
+        stab([523.25, 659.25, 783.99, 1046.5], t + 4.32, 0.9, 0.10); crash(t + 4.32, 0.08); gong(t + 4.32, 0.10);
       }
-      else if (key === 'space') { tone(55, t, 2.6, 'sine', 0.30); tone(55.7, t, 2.6, 'sine', 0.18); tone(440, t + 0.1, 1.5, 'sine', 0.05); tone(1200, t + 0.3, 1.9, 'sine', 0.022, 1900); tone(880, t + 1.4, 0.9, 'sine', 0.03); pad([130.81, 164.81, 196, 246.94, 293.66], t + 0.05, 2.7, 0.05); tone(392, t + 1.15, 1.3, 'triangle', 0.05); tone(587.33, t + 1.9, 0.8, 'sine', 0.03); sub(t, 2.8, 0.34, 38, 33); pad([65.41, 82.41, 98], t + 0.05, 2.7, 0.04); crash(t + 0.4, 0.03); }
-      else if (key === 'snipe') { tone(880, t + 0.2, 0.08, 'square', 0.07); tone(880, t + 0.45, 0.08, 'square', 0.07); tone(1046.5, t + 1.0, 0.1, 'square', 0.06); tone(1318.5, t + 1.7, 0.3, 'square', 0.09); noiseHit(t + 2.55); tone(130, t + 2.55, 0.35, 'sine', 0.5, 38); noiseHit(t + 2.78, 0.32); pad([110, 164.81, 220], t, 2.3, 0.04); stab([130.81, 155.56, 196], t + 2.28, 0.24, 0.16); crash(t + 2.55, 0.10); taiko(t + 2.55, 0.6); taiko(t + 2.74, 0.4); taiko(t + 2.98, 0.26); sub(t + 2.55, 1.15, 0.85, 120, 27); stab([261.63, 311.13, 392], t + 2.55, 0.4, 0.10); crash(t + 2.56, 0.14); }
+      else if (key === 'space') { tone(55, t, 2.6, 'sine', 0.30); tone(55.7, t, 2.6, 'sine', 0.18); tone(440, t + 0.1, 1.5, 'sine', 0.05); tone(1200, t + 0.3, 1.9, 'sine', 0.022, 1900); tone(880, t + 1.4, 0.9, 'sine', 0.03); pad([130.81, 164.81, 196, 246.94, 293.66], t + 0.05, 2.7, 0.05); tone(392, t + 1.15, 1.3, 'triangle', 0.05); tone(587.33, t + 1.9, 0.8, 'sine', 0.03); sub(t, 2.8, 0.34, 38, 33); pad([65.41, 82.41, 98], t + 0.05, 2.7, 0.04); crash(t + 0.4, 0.03); stab([196, 246.94, 293.66], t + 0.7, 0.8, 0.06); stab([220, 261.63, 329.63], t + 1.7, 0.9, 0.06); [1567.98, 1760, 2093, 1760, 2349.32, 2637].forEach(function(fr, i){ pluck(fr, t + 0.5 + i * 0.31, 0.028); }); }
+      else if (key === 'snipe') { tone(880, t + 0.2, 0.08, 'square', 0.07); tone(880, t + 0.45, 0.08, 'square', 0.07); tone(1046.5, t + 1.0, 0.1, 'square', 0.06); tone(1318.5, t + 1.7, 0.3, 'square', 0.09); noiseHit(t + 2.55); tone(130, t + 2.55, 0.35, 'sine', 0.5, 38); noiseHit(t + 2.78, 0.32); pad([110, 164.81, 220], t, 2.3, 0.04); stab([130.81, 155.56, 196], t + 2.28, 0.24, 0.16); crash(t + 2.55, 0.10); taiko(t + 2.55, 0.6); taiko(t + 2.74, 0.4); taiko(t + 2.98, 0.26); sub(t + 2.55, 1.15, 0.85, 120, 27); stab([261.63, 311.13, 392], t + 2.55, 0.4, 0.10); crash(t + 2.56, 0.14); [0.9, 1.55, 2.08].forEach(function(off){ tone(57, t + off, 0.16, 'sine', 0.5, 40); tone(57, t + off + 0.17, 0.14, 'sine', 0.38, 40); }); riser(t + 2.05); }
       else if (key === 'keirin') {
         var bt = t + 0.3; [0, .5, .47, .44, .41, .38, .35, .32, .29, .26].forEach(function(gp){ bt += gp; bellAt(bt); });
         noiseS(t + 0.1, 4.6, 500, 2600, 0.13); noiseS(t + 4.1, 2.4, 700, 3200, 0.10);
@@ -8641,6 +8660,9 @@
         sub(t + 4.5, 2.0, 0.7, 62, 29); stab([1046.5, 1318.5, 1567.98], t + 4.5, 1.2, 0.07); crash(t + 4.52, 0.18);
         [4.5, 4.68, 4.84, 4.98, 5.10, 5.20].forEach(function(off, i){ taiko(t + off, 0.20 + i * 0.05); });
         pad([65.41, 98, 130.81], t + 4.5, 2.4, 0.05);
+        for (var sh = 0; sh < 14; sh++) noiseS(t + 0.3 + sh * 0.43, 0.05, 6000, 7000, 0.05);
+        stab([659.25, 783.99, 1046.5, 1318.5], t + 5.6, 0.8, 0.10); crash(t + 5.6, 0.10);
+        stab([523.25, 659.25, 783.99, 1046.5], t + 6.35, 1.4, 0.12); gong(t + 6.35, 0.14); bellAt(t + 6.35);
       }
     }
     function cueFinale() {
@@ -8648,7 +8670,7 @@
       var t = AC.currentTime + 0.02;
       [261.63, 329.63, 392, 523.25].forEach(function(fr){ tone(fr, t, 1.6, 'sine', 0.14); });
       noiseS(t, 1.5, 300, 3200, 0.10);
-      pad([130.81, 196, 261.63, 329.63, 392], t, 1.8, 0.06); stab([523.25, 659.25, 783.99], t, 1.4, 0.10); crash(t, 0.12); taiko(t, 0.5); sub(t, 1.9, 0.65, 58, 28); crash(t + 0.02, 0.15); stab([1046.5, 1318.5, 1567.98], t, 1.2, 0.06);
+      pad([130.81, 196, 261.63, 329.63, 392], t, 1.8, 0.06); stab([523.25, 659.25, 783.99], t, 1.4, 0.10); crash(t, 0.12); taiko(t, 0.5); sub(t, 1.9, 0.65, 58, 28); crash(t + 0.02, 0.15); stab([1046.5, 1318.5, 1567.98], t, 1.2, 0.06); gong(t, 0.30); roll(t, 5, 0.09, 0.18); pad([523.25, 659.25, 783.99, 1046.5], t, 1.7, 0.04);
     }
     // 連続上演（タップでスキップ可）
     var START = 900, SLOT = 2800, done = false;
