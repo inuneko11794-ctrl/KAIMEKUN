@@ -1218,6 +1218,36 @@
 @keyframes targetLock{0%{transform:scale(1.08) translate3d(2%,1%,0);filter:brightness(.62) saturate(1.25)}45%{transform:scale(1.32) translate3d(-3%,-2%,0);filter:brightness(1.12) saturate(1.55)}72%{transform:scale(1.27) translate3d(-2%,-1%,0)}100%{transform:scale(1.38) translate3d(-3%,-2%,0);filter:brightness(1.05) saturate(1.45)}}
 @keyframes bankRush{0%{transform:scale(1.06) translate3d(0,3%,0);filter:brightness(.58) saturate(1.3)}22%{transform:scale(1.2) translate3d(-2%,0,0);filter:brightness(.95) saturate(1.5)}55%{transform:scale(1.38) translate3d(2%,-1%,0);filter:brightness(1.15) saturate(1.65)}78%{transform:scale(1.5) translate3d(-1%,0,0)}100%{transform:scale(1.62) translate3d(0,-1%,0);filter:brightness(1.05) saturate(1.5)}}
 @media(prefers-reduced-motion:reduce){#bootShow .bs-scene.on .bs-bg{animation:none!important}}
+
+/* GENOME COMMAND UI v4 — department tabs / tactile feedback */
+#workspaceTabs{padding:8px;gap:7px;background:linear-gradient(115deg,rgba(5,12,24,.97),rgba(12,25,45,.94),rgba(23,15,38,.94));border:1px solid rgba(126,190,255,.32);box-shadow:0 12px 30px rgba(0,0,0,.48),inset 0 1px 0 rgba(210,235,255,.12)}
+#workspaceTabs .workspace-tab{position:relative;isolation:isolate;overflow:hidden;min-height:48px;padding:11px 15px;border-radius:12px;background:linear-gradient(180deg,rgba(20,37,61,.96),rgba(8,17,31,.96));border:1px solid rgba(130,175,220,.24);color:#b9cce0;letter-spacing:.025em;box-shadow:0 3px 0 rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.09);transition:transform .22s,border-color .22s,box-shadow .22s,background .22s}
+#workspaceTabs .workspace-tab:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:linear-gradient(115deg,transparent,rgba(255,255,255,.17),transparent);transform:translateX(-120%);transition:opacity .2s}
+#workspaceTabs .workspace-tab:after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:4px;background:currentColor;opacity:0;transform:scaleX(.25);transition:transform .25s,opacity .25s}
+#workspaceTabs .workspace-tab:hover{transform:translateY(-2px);border-color:rgba(160,210,255,.58);box-shadow:0 5px 0 rgba(0,0,0,.62),0 9px 20px rgba(0,0,0,.25)}
+#workspaceTabs .workspace-tab:hover:before{opacity:1;animation:tabShimmer .8s ease}
+#workspaceTabs .workspace-tab[aria-selected="true"]{color:#f5fbff;background:linear-gradient(135deg,rgba(21,76,112,.98),rgba(17,39,68,.98));border-color:#62c8ff;box-shadow:0 0 0 1px rgba(98,200,255,.18),0 0 24px rgba(56,189,248,.22),0 4px 0 rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.2);animation:tabWake .42s cubic-bezier(.2,.8,.2,1)}
+#workspaceTabs .workspace-tab[aria-selected="true"]:after{opacity:.9;transform:scaleX(1)}
+#workspaceTabs .workspace-tab[data-workspace-tab="predict"][aria-selected="true"]{color:#ffe7a3;border-color:#e9b94d;background:linear-gradient(135deg,rgba(103,68,18,.92),rgba(34,29,25,.98));box-shadow:0 0 22px rgba(245,183,65,.2),0 4px 0 rgba(0,0,0,.65)}
+#workspaceTabs .workspace-tab[data-workspace-tab="analysis"][aria-selected="true"]{color:#a9efff;border-color:#38bdf8;background:linear-gradient(135deg,rgba(10,83,112,.92),rgba(10,27,47,.98));box-shadow:0 0 22px rgba(56,189,248,.22),0 4px 0 rgba(0,0,0,.65)}
+#workspaceTabs .workspace-tab[data-workspace-tab="input"][aria-selected="true"]{color:#b9f7df;border-color:#34d399;background:linear-gradient(135deg,rgba(13,91,71,.92),rgba(9,31,31,.98));box-shadow:0 0 22px rgba(52,211,153,.2),0 4px 0 rgba(0,0,0,.65)}
+#workspaceTabs .workspace-tab[data-workspace-tab="learning"][aria-selected="true"]{color:#e6c8ff;border-color:#c084fc;background:linear-gradient(135deg,rgba(80,42,124,.92),rgba(26,20,48,.98));box-shadow:0 0 22px rgba(192,132,252,.22),0 4px 0 rgba(0,0,0,.65)}
+#workspaceTabs .workspace-tab[data-workspace-tab="data"][aria-selected="true"]{color:#ffc4d0;border-color:#fb7185;background:linear-gradient(135deg,rgba(113,38,63,.92),rgba(38,19,34,.98));box-shadow:0 0 22px rgba(251,113,133,.2),0 4px 0 rgba(0,0,0,.65)}
+.workspace-panel:not([hidden]){animation:panelMaterialize .32s ease both}
+#floorGuide{background:linear-gradient(100deg,rgba(8,17,30,.94),rgba(15,27,45,.92));border-color:rgba(110,170,220,.25);box-shadow:0 7px 22px rgba(0,0,0,.28)}
+#floorGuide .fg-chip{border-radius:9px;background:linear-gradient(180deg,rgba(26,48,73,.92),rgba(12,25,42,.92));border-color:rgba(115,180,230,.28);color:#c8e5fb;padding:8px 12px;transition:all .18s;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#floorGuide .fg-chip:hover{border-color:#67caff;background:rgba(22,80,112,.55);color:#fff;transform:translateY(-1px)}
+#floorGuide .fg-chip:active{transform:scale(.96)}
+@keyframes tabWake{0%{transform:scale(.96) translateY(2px);filter:brightness(1.5)}100%{transform:scale(1) translateY(0);filter:brightness(1)}}
+@keyframes tabShimmer{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes panelMaterialize{0%{opacity:.55;transform:translateY(7px);filter:blur(2px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
+html.light-theme #workspaceTabs{background:linear-gradient(110deg,rgba(239,248,255,.98),rgba(255,250,237,.98));border-color:rgba(40,110,160,.25)}
+html.light-theme #workspaceTabs .workspace-tab{background:linear-gradient(180deg,#fff,#eaf2fa);color:#475569;border-color:#cbd5e1}
+html.light-theme #workspaceTabs .workspace-tab[aria-selected="true"]{color:#075985;background:linear-gradient(135deg,#dff5ff,#fff);border-color:#38bdf8}
+html.light-theme #floorGuide{background:rgba(248,252,255,.96)}
+html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#edf5fb);color:#24516e;border-color:#b9d2e3}
+@media(max-width:640px){#workspaceTabs{top:0;padding:6px;gap:5px;border-radius:0 0 13px 13px}#workspaceTabs .workspace-tab{padding:10px 12px;min-height:44px;font-size:.75rem}.workspace-panel:not([hidden]){animation-duration:.22s}}
+@media(prefers-reduced-motion:reduce){#workspaceTabs .workspace-tab,#floorGuide .fg-chip,.workspace-panel{animation:none!important;transition:none!important}}
 </style>
         <div id="honkiOverlay" class="fixed inset-0 z-50 hidden overflow-y-auto" style="background:radial-gradient(900px 400px at 70% -10%, rgba(64,140,255,.13), transparent 60%),radial-gradient(700px 380px at 10% 110%, rgba(255,70,90,.09), transparent 60%),linear-gradient(180deg,#060b14,#04070d);color:#dbe7f3">
           <div class="max-w-4xl mx-auto px-4 py-6">
@@ -4972,6 +5002,11 @@
         if (sfxCtx.state === 'suspended') sfxCtx.resume();
         const seqs = {
           tap: [[58, 0, 0.11, 'sine', 0.55], [50, 0.17, 0.09, 'sine', 0.38]],
+          tab_predict: [[392,0,.09,'sine',.12],[587.33,.07,.13,'triangle',.10]],
+          tab_analysis: [[440,0,.08,'sine',.11],[659.25,.08,.09,'sine',.10],[880,.16,.15,'triangle',.09]],
+          tab_input: [[330,0,.07,'triangle',.10],[440,.06,.07,'triangle',.10],[554.37,.12,.16,'sine',.09]],
+          tab_learning: [[523.25,0,.08,'sine',.10],[659.25,.08,.08,'sine',.10],[783.99,.16,.08,'triangle',.10],[1046.5,.24,.17,'sine',.09]],
+          tab_data: [[293.66,0,.11,'sine',.11],[369.99,.10,.11,'triangle',.10],[440,.20,.16,'sine',.09]],
           save: [[660, 0, 0.07, 'sine', 0.15], [990, 0.08, 0.1, 'sine', 0.15]],
           win: [[523.25, 0, 0.1, 'triangle', 0.2], [659.25, 0.1, 0.1, 'triangle', 0.2], [783.99, 0.2, 0.1, 'triangle', 0.2], [1046.5, 0.3, 0.24, 'triangle', 0.22]],
           lose: [[329.63, 0, 0.12, 'sine', 0.15], [261.63, 0.12, 0.2, 'sine', 0.15]]
@@ -8140,7 +8175,7 @@
     function switchWorkspaceTab(tab) {
       const allowed = ['predict','analysis','input','learning','data'];
       if (!allowed.includes(tab)) return;
-      if (tab !== activeWorkspaceTab) sfx('tap');
+      if (tab !== activeWorkspaceTab) sfx('tab_' + tab);
       activeWorkspaceTab = tab;
       document.querySelectorAll('[data-workspace-panel]').forEach(panel => {
         panel.hidden = panel.dataset.workspacePanel !== tab;
