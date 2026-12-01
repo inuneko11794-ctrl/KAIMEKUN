@@ -353,6 +353,7 @@
   <div class="bs-scene" data-scene="keirin" style="display:none;position:absolute;inset:0;background:linear-gradient(115deg,#04070d 55%,#0a1626)"></div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:ui-monospace,monospace"></div>
 </div>
+<div id="bootCover" aria-hidden="true"></div>
 
 
   <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl glass-panel border-cyan-400 px-4 py-3 text-sm text-cyan-100 shadow-2xl transition-all"></div>
@@ -1158,6 +1159,8 @@
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
           #bootShow { animation:hkShowSafety .1s 27.5s forwards; }
+          #bootCover { position:fixed; inset:0; z-index:86; background:linear-gradient(115deg,#03060c 55%,#081426); pointer-events:none; animation:hkBootCover 1.9s ease forwards; }
+          @keyframes hkBootCover { 0%,68% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
           #bootShow.go { animation:hkShowIn .22s ease-out both; }
           #bootShow.out { animation:hkShowOut 1.05s ease-out both; }
           @keyframes hkFishSwim { 0% { transform:translate(-16vw,0) rotate(-5deg); opacity:0; } 10% { opacity:1; } 30% { transform:translate(22vw,-16px) rotate(4deg); opacity:1; } 55% { transform:translate(55vw,8px) rotate(-4deg); opacity:1; } 80% { transform:translate(88vw,-10px) rotate(3deg); opacity:1; } 100% { transform:translate(118vw,0) rotate(-3deg); opacity:0; } }
@@ -8149,7 +8152,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.267';
+    const APP_RELEASE_LABEL = '更新版 v3.268';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8622,7 +8625,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     pre.style.cssText = 'position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 46%,#16283f,#02040a 72%)';
     show.appendChild(pre); scenes.pre = pre;
     ['art','music','space','snipe','keirin'].forEach(function(k){ scenes[k] = show.querySelector('[data-scene="' + k + '"]'); });
-    var order = ['pre','art','music','space','snipe','keirin'];
+    var order = ['pre','art','music','snipe','keirin'];
     var names = { pre:'PROLOGUE ― 序幕', art:'OPENING 01/05 ― 浪裏', music:'OPENING 02/05 ― 旋律', space:'OPENING 03/05 ― 宇宙', snipe:'OPENING 04/05 ― 宇宙狙撃', keirin:'OPENING 05/05 ― 競輪' };
     function el(css, text) { var d = document.createElement('div'); d.style.cssText = css; if (text != null) d.textContent = text; return d; }
     function addBg(scene, img) {
