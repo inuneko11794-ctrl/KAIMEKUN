@@ -1924,7 +1924,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) { console.warn('保存先の引っ越しに失敗（従来方式で継続）', e); }
     }
     window.addEventListener('pagehide', () => { if (idbReady) scheduleIdbWrite(); });
+    let __racesDataVersion = 0;
     function persistRaces() {
+      __racesDataVersion++;
       if (DEMO_MODE) return true;
       try { scheduleManshaNoteSync(); } catch (e) {}
       if (idbReady || ('indexedDB' in window)) { scheduleIdbWrite(); return true; }
@@ -8466,10 +8468,15 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if(rakushoLine)rakushoLine.textContent=(tickets.rakushoPicks&&tickets.rakushoPicks.length)?'洛書発動: '+tickets.rakushoPicks.map(p=>p.label+' '+p.ticket.join('-')+'（0点）').join(' / '):'洛書発動: 該当なし';
       renderBetStats();
     }
+    let __betStatsSig = '';
     function renderBetStats() {
       const basis = document.getElementById('betStatsDateBasis')?.value || 'entry';
       const from = document.getElementById('betStatsFrom')?.value || '';
       const to = document.getElementById('betStatsTo')?.value || '';
+      // 軽量化（v3.280）: データも絞り込み条件も変わっていない再描画では、全レース再集計を丸ごと省略する
+      const __sig = allRaces.length + '|' + __racesDataVersion + '|' + basis + '|' + from + '|' + to;
+      if (__sig === __betStatsSig) return;
+      __betStatsSig = __sig;
       const eligible = allRaces.filter(r => {
         const finish = parseFinish(r);
         if (finish.length < 3 || !r.autoTickets || !r.autoTickets.generatedAt) return false;
@@ -8517,7 +8524,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
           return { n, tt, rate: n ? tt / n * 100 : 0, roi: inv ? ret / inv * 100 : 0 };
         };
-        const shogiTierOf = r => { try { return chaosTierOf(analyzeRace(r)).tier; } catch (e) { return null; } };
+        const __tierCache = new Map();
+        const shogiTierOf = r => { if (!__tierCache.has(r)) { try { __tierCache.set(r, chaosTierOf(analyzeRace(r)).tier); } catch (e) { __tierCache.set(r, null); } } return __tierCache.get(r); };
         const shogiCells = [{ label: '全体', rs: shogiData }, { label: '超堅 🦥', rs: shogiData.filter(r => shogiTierOf(r) === -1) }, { label: 'T0 🐕', rs: shogiData.filter(r => shogiTierOf(r) === 0) }, { label: 'T1 🐈', rs: shogiData.filter(r => shogiTierOf(r) === 1) }, { label: 'T2 🐒', rs: shogiData.filter(r => shogiTierOf(r) === 2) }, { label: 'T3 🐦', rs: shogiData.filter(r => shogiTierOf(r) === 3) }];
         const shogiAll = shogiCalc(shogiData);
         if (shogiSum) shogiSum.textContent = '本線合算 回収率 ' + shogiAll.roi.toFixed(1) + '% ／ トントン率 ' + shogiAll.rate.toFixed(1) + '%（' + shogiAll.tt + '/' + shogiAll.n + 'R）';
@@ -8883,7 +8891,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.279';
+    const APP_RELEASE_LABEL = '更新版 v3.280';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
