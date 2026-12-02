@@ -8787,7 +8787,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.276';
+    const APP_RELEASE_LABEL = '更新版 v3.277';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -8883,6 +8883,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       switchWorkspaceTab(activeWorkspaceTab);
     }
     initWorkspaceTabs();
+    // オーバーレイ避難（v3.277）: glass-panelのbackdrop-filter等がfixed要素の基準枠になり、
+    // 望遠鏡・個展場・予想アニメが全画面にならずページ内の箱＋巨大な黒余白になっていた。
+    // 3つのオーバーレイをbody直下へ移し、fixedを画面基準に戻す。
+    try { ['honkiOverlay', 'galleryOverlay', 'predAnimOverlay'].forEach(id => { const el = document.getElementById(id); if (el && el.parentNode !== document.body) document.body.appendChild(el); }); } catch (e) {}
     // 総合案内所フロアガイド（v3.195）: タブ再配置の後に案内所をタブバー直後へ移し、チップはタブ切替＋スクロールで案内する
     try {
       const fg = document.getElementById('floorGuide');
