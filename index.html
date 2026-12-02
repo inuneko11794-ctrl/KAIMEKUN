@@ -585,7 +585,7 @@
             </label>
             <div class="flex items-center gap-2">
               <button id="chooseInstantMdFileBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-xs font-mono-code text-purple-200 font-bold transition">📄 MDファイルを選択</button>
-              <input type="file" id="instantMdFileInput" accept=".md,.txt,.markdown" class="hidden" />
+              <input type="file" id="instantMdFileInput" accept=".md,.txt,.markdown" class="hidden" multiple />
               <button id="applyInstantMdBtn" type="button" disabled class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-xs text-emerald-200 font-bold disabled:opacity-40">反映・登録</button>
               <button id="clearInstantPasteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-xs font-mono-code text-rose-200 font-bold transition">
                 🗑️ 削除
@@ -2508,23 +2508,37 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       document.getElementById('instantMdFileInput').click();
     });
     document.getElementById('instantMdFileInput').addEventListener('change', (ev) => {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = String(e.target.result || '');
+      const files = ev.target.files ? Array.from(ev.target.files) : [];
+      if (!files.length) return;
+      const texts = [];
+      let fileIdx = 0;
+      const finishRead = () => {
+        const text = texts.join('\n');
         instantPasteInput.value = text;
         pendingInstantMdRaces = parseMarkdownRaces(text).map(race => ({...race, eventDate: race.eventDate || '', dataEntryDate:todayForEntry(), exactaPayout: race.exactaPayout ?? null, payout: race.payout ?? null}));
-        document.getElementById('instantReadStatus').textContent = `${file.name} / ${text.length.toLocaleString()}文字 / MD形式 ${pendingInstantMdRaces.length}レース検出。下欄に日付・配当を入力してください`;
+        document.getElementById('instantReadStatus').textContent = files.length === 1
+          ? `${files[0].name} / ${text.length.toLocaleString()}文字 / MD形式 ${pendingInstantMdRaces.length}レース検出。下欄に日付・配当を入力してください`
+          : `${files.length}ファイル / 合計${text.length.toLocaleString()}文字 / MD形式 ${pendingInstantMdRaces.length}レース検出。下欄に日付・配当を入力してください`;
         runInstantDiagnosisFromTextarea();
         renderInstantResultEntryRows();
         document.getElementById('applyInstantMdBtn').disabled = pendingInstantMdRaces.length === 0;
         ev.target.value = '';
       };
-      reader.onerror = () => {
-        document.getElementById('instantReadStatus').textContent = 'ファイルを読み込めませんでした。別のファイルを選択してください';
+      const readNext = () => {
+        if (fileIdx >= files.length) { finishRead(); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          texts.push(String(e.target.result || ''));
+          fileIdx++;
+          readNext();
+        };
+        reader.onerror = () => {
+          document.getElementById('instantReadStatus').textContent = 'ファイルを読み込めませんでした。別のファイルを選択してください';
+          ev.target.value = '';
+        };
+        reader.readAsText(files[fileIdx], 'UTF-8');
       };
-      reader.readAsText(file, 'UTF-8');
+      readNext();
     });
 
     document.getElementById('clearInstantPasteBtn').addEventListener('click', () => {
@@ -8152,7 +8166,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.268';
+    const APP_RELEASE_LABEL = '更新版 v3.269';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
