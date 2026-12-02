@@ -7519,6 +7519,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 弱印頭6通りの逆連動・純補い追加（v3.272、帯67・T0〜T3のみ・ガールズ対象外）:
+      // 本線3連単が頭ペアを持っていないレースにだけ、☆>◎・☆>★・★>☆・★>◎・●>◯・T>◎ を本線2車単へ足す。
+      // 物差しは2車単中央値（☆>◎4,550円・★>◎5,220円・★>☆4,140円・T>◎3,450円・☆>★3,200円・●>◯2,730円、
+      // 通常の2車単中央値940円の3〜5倍）。超堅ではこの6通りはほぼ決まらない（★>☆・★>◎は0件）ため対象外。
+      // 単勝は確定済みで影響なし、3連単・厳選には触れない。
+      // 実測（25,477R）: 追加20,383点（+0.88点/R）・的中242件・補い率24.7→29.2%・全ハズレ−242件・盤面回収82.2→81.5%。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7
+            && tierOfRace !== null && tierOfRace !== undefined && tierOfRace >= 0) {
+          const markByCar272 = {};
+          (res.entries || []).forEach(e => { markByCar272[Number(e.car)] = e.mark; });
+          const carByMark272 = {};
+          (res.entries || []).forEach(e => { carByMark272[e.mark] = Number(e.car); });
+          const triHeads272 = new Set((selected || []).map(t => Number(t[0]) + '-' + Number(t[1])));
+          const haveExa272 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
+          const PAT272 = [['☆', '◎'], ['☆', '★'], ['★', '☆'], ['★', '◎'], ['●', '◯'], ['T', '◎']];
+          for (const pair272 of PAT272) {
+            const hc272 = carByMark272[pair272[0]], sc272 = carByMark272[pair272[1]];
+            if (hc272 === undefined || sc272 === undefined) continue;
+            const key272 = hc272 + '-' + sc272;
+            if (triHeads272.has(key272) || haveExa272.has(key272)) continue;
+            exacta.push([hc272, sc272]);
+            haveExa272.add(key272);
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -8660,7 +8686,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.271';
+    const APP_RELEASE_LABEL = '更新版 v3.272';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
