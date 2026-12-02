@@ -7687,6 +7687,61 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+
+      // 弱セル・チリツモカット帯89版 第2ラウンド（v3.279、帯89・全層・ガールズ対象外）: v3.278の盤面を起点に、
+      // 残った弱セルを追加で切る。本線3連単は（層×形×頭ペア印×3着印）セル<70%（10点以上）と（層×3着印）層<45%（30点以上）、
+      // 厳選3連単は（層×頭ペア印×3着印）セル<90%（10点以上）、本線2車単は（層×頭ペア印）セル<70%（20点以上）。
+      // 実測（帯89・2,435R、将棋盤）: 点数 40.28→32.47点/R、トントン 544→555件（+11）、全ハズレ 228→228。
+      // 注意: 同じ2,435Rへの二重の内サンプル適合のため、+11は上限値として見る。厳選2車単・単勝は不変。
+      const CUT_MAIN_3279 = {
+  "0": ["三▲>△|◯","三◎>⑳|▲","三◎>⑳|◯","三◎>⑳|✖","三◎>▲|⑳","三◎>▲|●","三◎>●|▲","三◎>◯|✕","三◎>✕|◯","三◎>✕|✖","三◎>✖|⑳","三◯>▲|△","三◯>▲|◎","三◯>▲|★","三◯>▲|☆","三◯>▲|✕","三◯>△|✖","三◯>◎|▲","三◯>◎|✖","三◯>☆|△","三◯>☆|◎","三◯>☆|●","三◯>☆|★","三◯>☆|☆","三◯>☆|✕","三◯>✕|▲","三◯>✖|△","三◯>✖|◎","三◯>✖|★","三◯>✖|☆","三◯>✖|✕","三★>☆|☆","三☆>★|☆","他◎>T|✖","他◎>⑳|△","他◎>△|⑳","他◎>△|◯","他◎>△|✕","他◎>◯|⑳","他◎>☆|T","他◎>✖|T","他◯>◎|★","他◯>◎|✕","他◯>✖|★","他◯>✖|☆","他✕>✖|★","他✕>✖|☆"],
+  "1": ["三△>▲|☆","三◎>⑳|☆","三◎>▲|✖","三◎>☆|⑳","三◎>✕|◯","三◎>✖|▲","三●>◯|◎","三●>◯|☆","三◯>☆|☆","三✕>✖|☆","他T>◎|△","他T>◎|◯","他T>◎|☆","他⑳>◎|☆","他▲>△|☆","他△>▲|★","他◎>T|▲","他◎>T|△","他◎>T|●","他◎>T|◯","他◎>T|☆","他◎>T|✕","他◎>T|✖","他◎>⑳|△","他◎>▲|T","他◎>△|T","他◎>△|⑳","他◎>●|T","他◎>◯|⑳","他◎>☆|T","他◎>☆|☆","他◎>✕|T","他◎>✕|⑳","他◎>✖|T","他●>◯|△","他●>◯|◎","他●>◯|★","他●>◯|☆","他☆>◎|☆","他✕>✖|◎","他✕>✖|☆"],
+  "2": ["三▲>△|◎","三◎>▲|✖","三◎>☆|⑳","三◎>✖|▲","三◯>▲|☆","三◯>△|✕","三✖>✕|◯","他◎>⑳|✖","他◎>▲|△","他◎>▲|☽","他◎>△|▲","他◎>△|◯","他◎>△|☽","他◎>◯|☽","他◎>★|◯","他◎>★|☽","他◎>☆|☽","他◎>✕|☽","他◎>✖|☽","他◎>✖|✕","他◯>△|●"],
+  "3": ["他◎>△|☽","他◎>★|☽","他◎>☆|◯","他◎>✕|△","他◎>✕|☽","他◯>◎|✕","他✕>◎|☆"],
+  "-1": ["三▲>△|☆","三△>◎|★","三◎>★|☆","三◎>☆|△","三◎>☆|◯","三◎>☆|★","三◎>☆|☆","三◎>☆|✕","三◎>✕|☆","三●>◯|☆","三◯>△|☆","三◯>✕|☆","三★>☆|△","三★>☆|☆","三☆>◎|☆","三☆>★|◎","三☆>★|☆","三✕>◎|☆","三✖>✕|◎","三✖>✕|★","三✖>✕|☆"]
+      };
+      const CUT_SEL_3279 = {
+  "0": ["△>▲|☽"],
+  "1": ["△>▲|●","△>▲|☆"],
+  "-1": ["◎>◯|▲","◎>◯|△","◎>◯|✕","◎>◯|✖"]
+      };
+      const CUT_EXA_3279 = {
+  "0": ["⑳>◎","▲>△","△>▲","△>◎","△>◯","●>◯","◯>△","◯>●","✕>◎","✖>✕"],
+  "1": ["▲>△","△>◎","◎>☆","●>◯","◯>△","◯>◎","◯>✕","✕>◎"],
+  "2": ["⑳>◎","▲>△","◎>⑳","◯>△","✕>◯","✖>✕"],
+  "3": ["⑳>◎","△>▲","△>◎","◎>◯","◎>☆","◯>●","◯>✕","✖>✕"],
+  "-1": ["△>▲","◎>◯","✕>◎","✕>✖","✖>✕"]
+      };
+      const CUT_THIRD_3279 = {
+  "1": ["T","⑳"],
+  "2": ["☽"],
+  "-1": ["△","◎","★","✕","✖"]
+      };
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 8 && (res.entries || []).length <= 9
+            && tierOfRace !== null && tierOfRace !== undefined) {
+          const markByCar279 = {};
+          (res.entries || []).forEach(e => { markByCar279[Number(e.car)] = e.mark; });
+          const groups279 = res.lineSummaryList || [];
+          const shape279 = groups279.length === 2 ? '二' : groups279.length === 3 ? '三' : '他';
+          const cutMain279 = new Set(CUT_MAIN_3279[tierOfRace] || []);
+          const cutThird279 = new Set(CUT_THIRD_3279[tierOfRace] || []);
+          if (cutMain279.size || cutThird279.size) {
+            const kept279 = selected.filter(t => !cutMain279.has(shape279 + (markByCar279[Number(t[0])] || '?') + '>' + (markByCar279[Number(t[1])] || '?') + '|' + (markByCar279[Number(t[2])] || '?')) && !cutThird279.has(markByCar279[Number(t[2])] || '?'));
+            if (kept279.length !== selected.length) { selected.length = 0; kept279.forEach(t => selected.push(t)); }
+          }
+          const cutSel279 = new Set(CUT_SEL_3279[tierOfRace] || []);
+          if (cutSel279.size && Array.isArray(selectTrifecta)) {
+            const keptS279 = selectTrifecta.filter(t => !cutSel279.has((markByCar279[Number(t[0])] || '?') + '>' + (markByCar279[Number(t[1])] || '?') + '|' + (markByCar279[Number(t[2])] || '?')));
+            if (keptS279.length !== selectTrifecta.length) { selectTrifecta.length = 0; keptS279.forEach(t => selectTrifecta.push(t)); }
+          }
+          const cutExa279 = new Set(CUT_EXA_3279[tierOfRace] || []);
+          if (cutExa279.size && Array.isArray(exacta)) {
+            const keptE279 = exacta.filter(t => !cutExa279.has((markByCar279[Number(t[0])] || '?') + '>' + (markByCar279[Number(t[1])] || '?')));
+            if (keptE279.length !== exacta.length) { exacta.length = 0; keptE279.forEach(t => exacta.push(t)); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -8828,7 +8883,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.278';
+    const APP_RELEASE_LABEL = '更新版 v3.279';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
