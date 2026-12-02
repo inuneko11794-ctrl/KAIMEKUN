@@ -7869,6 +7869,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               if (!haveG.has(k)) { haveG.add(k); selected.push(t); }
             });
           });
+          // v3.284: T頭の死にセル3つ（相手◎・△・✕）を本線2車単から切除。
+          // 実測（合体済みガールズ124件・現行ブック再生）: 3セル合計461点・的中0件。
+          // 切除シミュレーション: 点数21.94→18.23点/R、補い29件・中央値1.40倍・全額20件は不変、トントン14→16、全ハズレ6不変。
+          // T>◯（的中4件・補いの大当たり側）とT>T（補い1件あり）は残す。
+          const keptEG = exacta.filter(t => !(markByCarG[Number(t[0])] === 'T' && ['◎', '△', '✕'].includes(markByCarG[Number(t[1])])));
+          if (keptEG.length !== exacta.length) { exacta.length = 0; keptEG.forEach(t => exacta.push(t)); }
         }
       } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
@@ -8951,7 +8957,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.283';
+    const APP_RELEASE_LABEL = '更新版 v3.284';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
