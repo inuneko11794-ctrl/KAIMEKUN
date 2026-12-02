@@ -1369,6 +1369,29 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               <div class="text-center text-[11px] pt-7" style="color:#3d5a7d">― 谷は必ず来る。深さだけ測っておく ―</div>
             </div>
           </div>
+          <div style="background:linear-gradient(180deg,#1c0f0a 0%,#0c0503 100%);color:#f7e8dc">
+            <div class="max-w-3xl mx-auto px-4 py-10">
+              <div class="text-center pb-5">
+                <div class="text-lg font-bold tracking-widest" style="color:#ff9d6b">🔥 万車ノート</div>
+                <div class="text-[11px] pt-1" style="color:#b0826a">結果のすべてを刻み、一万円の炎の癖を読む</div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-2 pb-4">
+                <button id="manshaNoteSyncBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:rgba(255,120,60,.16);border:1px solid rgba(255,157,107,.45);color:#ffc9a8">サイトの結果から同期</button>
+                <button id="manshaNoteImportBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold" style="background:rgba(255,120,60,.16);border:1px solid rgba(255,157,107,.45);color:#ffc9a8">🔥 ノートJSON読み込み</button>
+                <input id="manshaNoteImportInput" type="file" accept=".json,application/json" class="hidden" />
+                <span id="manshaNoteImportStatus" class="text-xs" style="color:#b0826a"></span>
+              </div>
+              <div id="manshaNoteStats" class="pb-4"></div>
+              <div id="manshaNoteReading" class="pb-4"></div>
+              <div id="manshaNoteHeads" class="pb-4"></div>
+              <div id="manshaNoteSums" class="pb-4"></div>
+              <div id="manshaNoteTechs" class="pb-4"></div>
+              <div id="manshaNoteGaps" class="pb-4"></div>
+              <div id="manshaNotePairs" class="pb-4"></div>
+              <div id="manshaNoteInsights"></div>
+              <div class="text-center text-[11px] pt-7" style="color:#8a5f49">― 炎は数えるもの。燃え方は、後から分かる ―</div>
+            </div>
+          </div>
         </div>
 
         <div class="mt-4 rounded-xl border border-amber-400/30 bg-slate-950/70 p-3 space-y-2">
@@ -1816,6 +1839,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     window.addEventListener('pagehide', () => { if (idbReady) scheduleIdbWrite(); });
     function persistRaces() {
       if (DEMO_MODE) return true;
+      try { scheduleManshaNoteSync(); } catch (e) {}
       if (idbReady || ('indexedDB' in window)) { scheduleIdbWrite(); return true; }
       try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(allRaces)); return true; }
       catch (err) { console.error('レース保存失敗', err); showToast('⚠️ 保存容量またはブラウザ設定を確認してください'); return false; }
@@ -2385,6 +2409,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     let lastInstantMdSignature = '';
     function syncInstantMdImportFromPaste() {
       const text = instantPasteInput.value || '';
+      try { ingestManshaNoteFromMdText(text); } catch (e) {}
       const mdRaces = parseMarkdownRaces(text);
       const signature = mdRaces.map(r => r.id + ':' + r.entries.length + ':' + JSON.stringify(r.lines)).join('|');
       if (signature === lastInstantMdSignature) return;
@@ -2521,11 +2546,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       let fileIdx = 0;
       const finishRead = () => {
         const text = texts.join('\n');
+        const noteTaken = ingestManshaNoteFromMdText(text);
         instantPasteInput.value = text;
         pendingInstantMdRaces = parseMarkdownRaces(text).map(race => ({...race, eventDate: race.eventDate || '', dataEntryDate:todayForEntry(), exactaPayout: race.exactaPayout ?? null, payout: race.payout ?? null}));
         document.getElementById('instantReadStatus').textContent = files.length === 1
           ? `${files[0].name} / ${text.length.toLocaleString()}文字 / MD形式 ${pendingInstantMdRaces.length}レース検出。下欄に日付・配当を入力してください`
           : `${files.length}ファイル / 合計${text.length.toLocaleString()}文字 / MD形式 ${pendingInstantMdRaces.length}レース検出。下欄に日付・配当を入力してください`;
+        if (noteTaken > 0) document.getElementById('instantReadStatus').textContent += ` ／ 🔥万車ノートに ${noteTaken}件取り込み`;
         runInstantDiagnosisFromTextarea();
         renderInstantResultEntryRows();
         document.getElementById('applyInstantMdBtn').disabled = pendingInstantMdRaces.length === 0;
@@ -3726,6 +3753,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       renderSniper();
       renderSommelier();
       renderDrawdown();
+      renderManshaNote();
     }
     // ルパン一味参上（v3.205、表示のみ）: ☆★ラインが3車以上に育ち、別ラインの先頭に△（次元）か✕（五ェ門）が控える形。
     // 実測（帯67・457R）: ★勝率7.2%（★全体3.6%の2倍）・★3着内30.9%・万車率31.9%。
@@ -5114,6 +5142,322 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     if (manshaImportApplyBtn) manshaImportApplyBtn.addEventListener('click', () => { applyManshaImportPlan(); });
     refreshBulkMeetingSelect();
 
+    // ===== 万車ノート内蔵版（v3.271）: 結果レコード専用ストア＋集計ルーム。買い目には一切触れない =====
+    const NOTE_IDB_KEY = 'mansha_note_v1';
+    const NOTE_LS_KEY = 'kaimekun_mansha_note_v1';
+    let manshaNoteRecords = [];
+    let manshaNoteLoaded = false, manshaNoteLoading = false;
+    let manshaNotePending = [];
+    let manshaNoteSyncTimer = null;
+
+    function noteKeyOf(rec) {
+      if (!rec || !rec.date || !rec.venue || rec.raceNo === null || rec.raceNo === undefined) return null;
+      return String(rec.date) + '|' + String(rec.venue) + '|' + Number(rec.raceNo);
+    }
+    function normalizeNoteRecord(rec) {
+      if (!rec || !rec.first || !rec.second || !rec.third) return null;
+      const cars = [Number(rec.first.car), Number(rec.second.car), Number(rec.third.car)];
+      if (cars.some(c => !Number.isInteger(c) || c < 1 || c > 9) || new Set(cars).size !== 3) return null;
+      const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
+      const pos = (p, car) => ({ car: car, name: p && p.name ? String(p.name) : '', tech: p && p.tech ? String(p.tech) : '' });
+      return {
+        id: rec.id ? String(rec.id) : '',
+        date: rec.date ? String(rec.date) : '',
+        venue: rec.venue ? String(rec.venue) : '',
+        cup: rec.cup ? String(rec.cup) : '',
+        dayLabel: rec.dayLabel ? String(rec.dayLabel) : '',
+        stack: (rec.stack === null || rec.stack === undefined) ? null : num(rec.stack),
+        raceNo: num(rec.raceNo),
+        klass: rec.klass ? String(rec.klass) : '',
+        first: pos(rec.first, cars[0]), second: pos(rec.second, cars[1]), third: pos(rec.third, cars[2]),
+        sanrentan: num(rec.sanrentan), sanPop: num(rec.sanPop),
+        nirentan: num(rec.nirentan), niPop: num(rec.niPop),
+        source: rec.source ? String(rec.source) : 'user'
+      };
+    }
+    function noteRichness(r) {
+      let n = 0;
+      ['first', 'second', 'third'].forEach(k => { if (r[k] && r[k].name) n++; if (r[k] && r[k].tech) n++; });
+      return n;
+    }
+    function mergeNoteRecords(ex, inc) {
+      const base = noteRichness(inc) > noteRichness(ex) ? inc : ex;
+      const other = base === inc ? ex : inc;
+      const out = Object.assign({}, base);
+      ['date', 'venue', 'cup', 'dayLabel', 'klass', 'source'].forEach(k => { if (!out[k] && other[k]) out[k] = other[k]; });
+      ['stack', 'raceNo', 'sanrentan', 'sanPop', 'nirentan', 'niPop'].forEach(k => { if ((out[k] === null || out[k] === undefined) && other[k] !== null && other[k] !== undefined) out[k] = other[k]; });
+      if (!out.id && other.id) out.id = other.id;
+      ['first', 'second', 'third'].forEach(k => { out[k] = { car: base[k].car, name: base[k].name || other[k].name || '', tech: base[k].tech || other[k].tech || '' }; });
+      return out;
+    }
+    function persistManshaNote() {
+      if (DEMO_MODE) return;
+      let s = '';
+      try { s = JSON.stringify(manshaNoteRecords); } catch (e) { return; }
+      if ('indexedDB' in window) {
+        idbSet(NOTE_IDB_KEY, s).then(ok => { if (!ok) { try { localStorage.setItem(NOTE_LS_KEY, s); } catch (e) {} } }).catch(() => {});
+      } else {
+        try { localStorage.setItem(NOTE_LS_KEY, s); } catch (e) {}
+      }
+    }
+    function upsertNoteRecords(records) {
+      const list = (records || []).map(normalizeNoteRecord).filter(Boolean);
+      if (!list.length) return { added: 0, updated: 0, skipped: 0 };
+      if (!manshaNoteLoaded) { manshaNotePending.push(...list); return { added: 0, updated: 0, skipped: 0, queued: list.length }; }
+      const byId = new Map(), byKey = new Map();
+      manshaNoteRecords.forEach((r, i) => { if (r.id) byId.set(String(r.id), i); const k = noteKeyOf(r); if (k) byKey.set(k, i); });
+      let added = 0, updated = 0, skipped = 0;
+      list.forEach(rec => {
+        let idx;
+        if (rec.id && byId.has(String(rec.id))) idx = byId.get(String(rec.id));
+        if (idx === undefined) { const k = noteKeyOf(rec); if (k && byKey.has(k)) idx = byKey.get(k); }
+        if (idx === undefined) {
+          manshaNoteRecords.push(rec);
+          const ni = manshaNoteRecords.length - 1;
+          if (rec.id) byId.set(String(rec.id), ni);
+          const k = noteKeyOf(rec); if (k) byKey.set(k, ni);
+          added++;
+        } else {
+          const merged = mergeNoteRecords(manshaNoteRecords[idx], rec);
+          if (manshaNoteRecords[idx].id) merged.id = manshaNoteRecords[idx].id;
+          if (JSON.stringify(merged) !== JSON.stringify(manshaNoteRecords[idx])) { manshaNoteRecords[idx] = merged; updated++; }
+          else skipped++;
+        }
+      });
+      if (added || updated) persistManshaNote();
+      return { added: added, updated: updated, skipped: skipped };
+    }
+    async function hydrateManshaNote() {
+      if (manshaNoteLoaded || manshaNoteLoading) return;
+      manshaNoteLoading = true;
+      try {
+        if (!DEMO_MODE) {
+          let raw = null;
+          if ('indexedDB' in window) { try { raw = await idbGet(NOTE_IDB_KEY); } catch (e) {} }
+          if (!raw) { try { raw = localStorage.getItem(NOTE_LS_KEY); } catch (e) {} }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) manshaNoteRecords = parsed.map(normalizeNoteRecord).filter(Boolean);
+          }
+        }
+      } catch (e) { console.warn('万車ノート読込失敗', e); }
+      manshaNoteLoaded = true; manshaNoteLoading = false;
+      if (manshaNotePending.length) { const p = manshaNotePending; manshaNotePending = []; upsertNoteRecords(p); }
+      try { syncManshaNoteFromRaces(); } catch (e) {}
+      try { renderManshaNote(); } catch (e) {}
+    }
+    // サイトの保存レース（結果・払戻あり）→ ノートレコード。生成方法は万車ノート書き出しと同一（idは開催キーで固定）
+    function buildNoteRecordFromRace(race) {
+      if (!race || !race.resultOrder) return null;
+      const fin = String(race.resultOrder).match(/[1-9]/g);
+      if (!fin || fin.length < 3) return null;
+      const cars = fin.map(Number).slice(0, 3);
+      if (new Set(cars).size !== 3) return null;
+      if (race.payout === null || race.payout === undefined) { if (race.exactaPayout === null || race.exactaPayout === undefined) return null; }
+      const idm = String(race.id || '').match(/^(.+?)(\d+)R\s*(.*)$/);
+      const venue = idm ? idm[1] : '';
+      const raceNo = idm ? Number(idm[2]) : bulkRaceNoOf(race);
+      const entryOf = car => (race.entries || []).find(e => Number(e.car) === car);
+      const nameOf = car => { const e = entryOf(car); return e ? (e.name || '') : ''; };
+      const techOf = car => { const e = entryOf(car); return e ? (e.tech || '') : ''; };
+      const date = race.eventDate || '';
+      return {
+        id: 'site:' + date + '|' + venue + '|' + raceNo,
+        date: date, venue: venue, cup: '', dayLabel: '', stack: null,
+        raceNo: raceNo, klass: idm ? idm[3] : '',
+        first: { car: cars[0], name: nameOf(cars[0]), tech: techOf(cars[0]) },
+        second: { car: cars[1], name: nameOf(cars[1]), tech: techOf(cars[1]) },
+        third: { car: cars[2], name: nameOf(cars[2]), tech: techOf(cars[2]) },
+        sanrentan: (race.payout === null || race.payout === undefined) ? null : Number(race.payout), sanPop: null,
+        nirentan: (race.exactaPayout === null || race.exactaPayout === undefined) ? null : Number(race.exactaPayout), niPop: null,
+        source: 'user'
+      };
+    }
+    function syncManshaNoteFromRaces() {
+      const recs = [];
+      (typeof allRaces !== 'undefined' ? allRaces : []).forEach(r => { const rec = buildNoteRecordFromRace(r); if (rec) recs.push(rec); });
+      if (!recs.length) return { added: 0, updated: 0, skipped: 0 };
+      return upsertNoteRecords(recs);
+    }
+    function scheduleManshaNoteSync() {
+      if (manshaNoteSyncTimer) return;
+      manshaNoteSyncTimer = setTimeout(() => { manshaNoteSyncTimer = null; try { syncManshaNoteFromRaces(); } catch (e) {} }, 800);
+    }
+
+    // ===== 万車ノート集計（mansha_learn_core の analyze 移植・定義は再現コードが正） =====
+    const NOTE_MAN_YEN = 10000;
+    const noteTotalOf = r => r.first.car + r.second.car + r.third.car;
+    const noteTrifectaOf = r => r.first.car + '-' + r.second.car + '-' + r.third.car;
+    const noteExactaOf = r => r.first.car + '-' + r.second.car;
+    const noteIsMan = r => (r.sanrentan || 0) >= NOTE_MAN_YEN || (r.nirentan || 0) >= NOTE_MAN_YEN;
+    function noteGapOf(r) { const a = r.first.car, b = r.second.car, c = r.third.car; const head = Math.abs(a - b), tail = Math.abs(b - c); return { head: head, tail: tail, sum: head + tail, headShape: a + '-' + b, tailShape: b + '-' + c }; }
+    function noteLift(hits, n, big, total) { if (total === 0) return 1; return ((hits + 0.5) / (n + 1)) / ((big + 0.5) / (total + 1)); }
+    function noteByTime(a, b) { if (a.date !== b.date) return a.date < b.date ? -1 : 1; const s = (a.stack || 1) - (b.stack || 1); if (s !== 0) return s; return (a.raceNo || 0) - (b.raceNo || 0); }
+    function noteAvg(nums) { if (!nums.length) return null; return nums.reduce((s, n) => s + n, 0) / nums.length; }
+    function noteModeNumber(values) { if (!values.length) return null; const map = new Map(); for (const v of values) map.set(v, (map.get(v) || 0) + 1); let best = values[0] || 0, count = 0; for (const [value, n] of map) { if (n > count || (n === count && value < best)) { best = value; count = n; } } return { value: best, count: count }; }
+    function noteConfidenceOf(big) { if (big <= 0) return { confidence: 0.08, confidenceLabel: '未学習' }; if (big < 4) return { confidence: 0.3, confidenceLabel: '仮説' }; if (big < 8) return { confidence: 0.5, confidenceLabel: '芽' }; if (big < 16) return { confidence: 0.7, confidenceLabel: '傾向' }; return { confidence: 0.88, confidenceLabel: '安定' }; }
+    const NOTE_TECHS = ['逃', '捲', '差', 'マ'];
+    function noteAnalyze(races) {
+      const ordered = [...races].sort(noteByTime);
+      const total = ordered.length;
+      const bigRaces = ordered.filter(noteIsMan);
+      const big = bigRaces.length;
+      const conf = noteConfidenceOf(big);
+      const confidence = conf.confidence, confidenceLabel = conf.confidenceLabel;
+      const heads = [];
+      for (let car = 1; car <= 9; car++) { const all = ordered.filter(r => r.first.car === car).length; const hits = bigRaces.filter(r => r.first.car === car).length; heads.push({ car: car, all: all, big: hits, lift: noteLift(hits, all, big, total) }); }
+      const sumMap = new Map();
+      for (const race of ordered) { const sum = noteTotalOf(race); const slot = sumMap.get(sum) || { all: 0, big: 0 }; slot.all += 1; if (noteIsMan(race)) slot.big += 1; sumMap.set(sum, slot); }
+      const sums = [...sumMap.entries()].sort((a, b) => a[0] - b[0]).map(([sum, slot]) => ({ sum: sum, all: slot.all, big: slot.big, lift: noteLift(slot.big, slot.all, big, total) }));
+      const techs = NOTE_TECHS.map(tech => { const all = ordered.filter(r => r.first.tech === tech).length; const hits = bigRaces.filter(r => r.first.tech === tech).length; return { tech: tech, all: all, big: hits, lift: noteLift(hits, all, big, total) }; });
+      const pairMap = new Map();
+      for (const race of ordered) { const key = noteExactaOf(race); const slot = pairMap.get(key) || { hits: 0, all: 0 }; slot.all += 1; if (noteIsMan(race)) slot.hits += 1; pairMap.set(key, slot); }
+      const pairs = [...pairMap.entries()].map(([pair, slot]) => ({ pair: pair, hits: slot.hits, all: slot.all })).filter(s => s.hits > 0).sort((a, b) => b.hits - a.hits || b.all - a.all);
+      const gapSumMap = new Map(), headDiffMap = new Map(), tailDiffMap = new Map(), headMap = new Map(), tailMap = new Map();
+      const bumpShape = (map, shape, man) => { const slot = map.get(shape) || { shape: shape, big: 0, rest: 0 }; if (man) slot.big += 1; else slot.rest += 1; map.set(shape, slot); };
+      const bumpDiff = (map, diff, man) => { const slot = map.get(diff) || { sum: diff, big: 0, rest: 0 }; if (man) slot.big += 1; else slot.rest += 1; map.set(diff, slot); };
+      for (const race of ordered) { const gap = noteGapOf(race); const man = noteIsMan(race); const ss = gapSumMap.get(gap.sum) || { sum: gap.sum, big: 0, rest: 0 }; if (man) ss.big += 1; else ss.rest += 1; gapSumMap.set(gap.sum, ss); bumpDiff(headDiffMap, gap.head, man); bumpDiff(tailDiffMap, gap.tail, man); bumpShape(headMap, gap.headShape, man); bumpShape(tailMap, gap.tailShape, man); }
+      const byMan = (a, b) => b.big - a.big || b.rest - a.rest;
+      const gapSums = [...gapSumMap.values()].sort(byMan), gapHeads = [...headMap.values()].sort(byMan), gapTails = [...tailMap.values()].sort(byMan), gapHeadDiffs = [...headDiffMap.values()].sort(byMan), gapTailDiffs = [...tailDiffMap.values()].sort(byMan);
+      let hypothesis;
+      if (!bigRaces.length) hypothesis = 'まだ万車がない。1万円以上の払戻を足すと読みが始まる。';
+      else {
+        const hot = [...heads].filter(h => h.big > 0).sort((a, b) => b.big - a.big || b.lift - a.lift)[0];
+        const sumMode = noteModeNumber(bigRaces.map(noteTotalOf));
+        const tech = [...techs].filter(t => t.big > 0).sort((a, b) => b.big - a.big)[0];
+        const bits = []; if (hot) bits.push('頭' + hot.car + 'が' + hot.big + '件'); if (sumMode) bits.push('合計' + sumMode.value + 'が' + sumMode.count + '件'); if (tech) bits.push('決まり手は' + tech.tech + 'が' + tech.big + '件');
+        hypothesis = 'いまの読み（' + confidenceLabel + '）: ' + bits.join('、') + '。万車は' + bigRaces.length + '件。';
+      }
+      const insights = [];
+      if (!big) { insights.push({ id: 'empty', title: '抜粋できる万車がまだない' }); }
+      else {
+        const cold = [...heads].filter(h => h.all >= 3 && h.big === 0).sort((a, b) => b.all - a.all)[0];
+        if (cold) insights.push({ id: 'cold-' + cold.car, tone: 'cold', title: '頭' + cold.car + 'は勝ちが多いのに万車ゼロ', body: total + 'レース中' + cold.all + '回勝っているが、1万円以上は0件。人気サイドに寄りやすく、万車の頭にはなっていない。' });
+        const hot = [...heads].filter(h => h.big > 0).sort((a, b) => b.big - a.big || b.lift - a.lift)[0];
+        if (hot) { const rate = Math.round((hot.big / Math.max(hot.all, 1)) * 100); const base = Math.round((big / Math.max(total, 1)) * 100); insights.push({ id: 'hot-' + hot.car, tone: 'hot', title: '頭' + hot.car + 'は万車に残りやすい', body: '勝ち' + hot.all + '回のうち万車' + hot.big + '回（' + rate + '%）。全体の万車率は' + base + '%。' + (hot.big < 2 ? 'まだ件数が少ないので、次の1件で読みは動く。' : '件数が増えるほど、この偏りは残りやすい。') }); }
+        const sumMode = noteModeNumber(bigRaces.map(noteTotalOf));
+        if (sumMode) { const values = bigRaces.map(noteTotalOf).sort((a, b) => a - b); const low = values[0] !== undefined ? values[0] : sumMode.value; const high = values[values.length - 1] !== undefined ? values[values.length - 1] : sumMode.value; const interesting = sums.filter(s => s.big > 0).sort((a, b) => b.lift - a.lift)[0]; insights.push({ id: 'sum', tone: 'hot', title: '合計は' + low + '〜' + high + '、中心は' + sumMode.value, body: '万車' + big + '件の車番合計で、' + sumMode.value + 'が' + sumMode.count + '件。' + (interesting ? '合計' + interesting.sum + 'の出現は全体より' + interesting.lift.toFixed(1) + '倍。' : '') + ' 同じ出目が重ならなくても、合計の帯は先に見える。' }); }
+        const techLead = [...techs].filter(t => t.all > 0).sort((a, b) => b.big - a.big || b.lift - a.lift)[0];
+        if (techLead && techLead.big > 0) insights.push({ id: 'tech-' + techLead.tech, tone: 'note', title: '決まり手は' + techLead.tech + 'が' + techLead.big + '/' + big, body: '1着の決まり手が' + techLead.tech + 'だったレースは' + techLead.all + '回で、そのうち万車が' + techLead.big + '回。逃げ・捲り・差しのどれが穴になりやすいかを、ここから足していく。' });
+        const comboCount = new Map(); for (const race of bigRaces) { const key = noteTrifectaOf(race); comboCount.set(key, (comboCount.get(key) || 0) + 1); }
+        const repeated = [...comboCount.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'));
+        if (repeated.length) insights.push({ id: 'repeat', tone: 'hot', title: '同じ3連単がもう一度出た', body: repeated.map(([c, n]) => c + ' が' + n + '回').join('、') + '。出目そのものを優先して見る段階。' });
+        else insights.push({ id: 'norepeat', tone: 'note', title: '同じ3連単の繰り返しはまだない', body: '出目の完全一致より、頭と合計の偏りを先に見ている。記録が増えると、2車単の並びから繰り返しが出てくる。' });
+      }
+      return { total: total, big: big, confidence: confidence, confidenceLabel: confidenceLabel, hypothesis: hypothesis, insights: insights.slice(0, 5), heads: heads, sums: sums, techs: techs, pairs: pairs, gapSums: gapSums, gapHeads: gapHeads, gapTails: gapTails, gapHeadDiffs: gapHeadDiffs, gapTailDiffs: gapTailDiffs, avgSumAll: noteAvg(ordered.map(noteTotalOf)), avgSumBig: noteAvg(bigRaces.map(noteTotalOf)) };
+    }
+    function renderManshaNote() {
+      const statsEl = document.getElementById('manshaNoteStats');
+      if (!statsEl) return;
+      const readEl = document.getElementById('manshaNoteReading');
+      const headsEl = document.getElementById('manshaNoteHeads');
+      const sumsEl = document.getElementById('manshaNoteSums');
+      const techsEl = document.getElementById('manshaNoteTechs');
+      const gapsEl = document.getElementById('manshaNoteGaps');
+      const pairsEl = document.getElementById('manshaNotePairs');
+      const insEl = document.getElementById('manshaNoteInsights');
+      const subEls = [readEl, headsEl, sumsEl, techsEl, gapsEl, pairsEl, insEl];
+      if (!manshaNoteLoaded) {
+        statsEl.innerHTML = '<div class="text-sm text-center" style="color:#c49a86">ノートを読み込んでいます…</div>';
+        subEls.forEach(el => { if (el) el.innerHTML = ''; });
+        return;
+      }
+      const m = noteAnalyze(manshaNoteRecords);
+      const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '-';
+      const card = (ttl, val, sub, col) => '<div class="rounded-xl border px-3 py-2.5" style="border-color:rgba(255,157,107,.25);background:rgba(24,12,6,.7)"><div class="text-[10px]" style="color:#c49a86">' + ttl + '</div><div class="text-base font-bold" style="color:' + col + '">' + val + '</div><div class="text-[10px]" style="color:#8a5f49">' + sub + '</div></div>';
+      let sHtml = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">';
+      sHtml += card('総レース', m.total.toLocaleString() + 'R', 'ノートの記録', '#ffd9a8');
+      sHtml += card('万車', m.big.toLocaleString() + '件', '1万円以上の払戻', '#ff9d6b');
+      sHtml += card('万車率', pct(m.big, m.total), '全体の炎の割合', '#ffd166');
+      sHtml += card('信頼', m.confidenceLabel, '信頼度 ' + m.confidence, '#7ee2a8');
+      sHtml += '</div>';
+      if (m.avgSumAll !== null && m.avgSumAll !== undefined) sHtml += '<div class="text-[11px] text-center pt-2" style="color:#8a5f49">車番合計の平均 ― 万車 ' + (m.avgSumBig !== null && m.avgSumBig !== undefined ? m.avgSumBig.toFixed(1) : '―') + ' ／ 全体 ' + m.avgSumAll.toFixed(1) + '</div>';
+      statsEl.innerHTML = sHtml;
+      if (!m.total) {
+        if (readEl) readEl.innerHTML = '<div class="text-sm text-center" style="color:#c49a86">まだ記録がありません。結果が入ったレースが貯まると、ここに読みが育ちます。</div>';
+        [headsEl, sumsEl, techsEl, gapsEl, pairsEl, insEl].forEach(el => { if (el) el.innerHTML = ''; });
+        return;
+      }
+      if (readEl) readEl.innerHTML = '<div class="rounded-xl border px-4 py-3 text-sm font-bold text-center" style="border-color:rgba(255,157,107,.4);background:rgba(255,120,60,.08);color:#ffd9a8">' + m.hypothesis + '</div>';
+      const head = t => '<div style="font-size:11px;letter-spacing:.25em;color:#e0a37e;padding-bottom:6px">' + t + '</div>';
+      const tbl = (hdrs, rows) => '<div class="overflow-x-auto"><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr>' + hdrs.map(h => '<th style="text-align:left;padding:4px 6px;color:#c49a86;border-bottom:1px solid rgba(255,157,107,.25)">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      const tr = cells => '<tr>' + cells.map(c => '<td style="padding:4px 6px;border-bottom:1px solid rgba(255,157,107,.08);color:#f0ddcd">' + c + '</td>').join('') + '</tr>';
+      if (headsEl) headsEl.innerHTML = head('頭になった車番') + tbl(['車番', '勝ち', '万車', '万車率', 'lift'], m.heads.filter(h => h.all > 0).map(h => tr(['頭' + h.car, h.all, h.big, pct(h.big, h.all), h.lift.toFixed(2)])).join(''));
+      if (sumsEl) sumsEl.innerHTML = head('車番の合計') + tbl(['合計', '件数', '万車', '万車率', 'lift'], m.sums.map(s => tr([s.sum, s.all, s.big, pct(s.big, s.all), s.lift.toFixed(2)])).join(''));
+      if (techsEl) techsEl.innerHTML = head('決まり手（1着）') + tbl(['決まり手', '件数', '万車', '万車率', 'lift'], m.techs.map(t => tr([t.tech, t.all, t.big, pct(t.big, t.all), t.lift.toFixed(2)])).join(''));
+      if (gapsEl) {
+        let g = head('差の和と途中の形') + tbl(['和', '万車', '非万車', '万車率', 'lift'], m.gapSums.slice(0, 8).map(x => tr([x.sum, x.big, x.rest, pct(x.big, x.big + x.rest), noteLift(x.big, x.big + x.rest, m.big, m.total).toFixed(2)])).join(''));
+        const chips = (label, arr) => '<div class="pt-2 text-[11px]" style="color:#c49a86">' + label + '：' + arr.slice(0, 5).map(x => '<span class="inline-block px-2 py-0.5 rounded-full mr-1 mb-1" style="border:1px solid rgba(255,157,107,.3);color:#f0ddcd">差' + x.sum + '（万車' + x.big + '）</span>').join('') + '</div>';
+        g += chips('前半の差', m.gapHeadDiffs) + chips('後半の差', m.gapTailDiffs);
+        gapsEl.innerHTML = g;
+      }
+      if (pairsEl) pairsEl.innerHTML = head('万車に出た2車単') + '<div class="text-xs" style="color:#f0ddcd">' + (m.pairs.length ? m.pairs.slice(0, 10).map(p => p.pair + '（' + p.hits + '）').join('、') : 'まだありません') + '</div>';
+      if (insEl) insEl.innerHTML = head('読み取っていること') + '<div class="space-y-2">' + m.insights.map(i => '<div class="rounded-xl border px-3 py-2.5" style="border-color:rgba(255,157,107,.18);background:rgba(24,12,6,.55)"><div class="text-xs font-bold" style="color:#ffd9a8">' + i.title + '</div>' + (i.body ? '<div class="text-[11px] pt-1" style="color:#cbb3a2">' + i.body + '</div>' : '') + '</div>').join('') + '</div>';
+    }
+
+    // ===== 合体MD埋め込みブロック（<!-- MANSHA_NOTE_JSON {...} -->）の取り込み =====
+    const manshaNoteMdSeen = new Set();
+    function ingestManshaNoteFromMdText(text) {
+      if (!text || text.indexOf('MANSHA_NOTE_JSON') === -1) return 0;
+      let taken = 0;
+      const re = /<!--\s*MANSHA_NOTE_JSON\s*([\s\S]*?)-->/g;
+      let mm;
+      while ((mm = re.exec(text)) !== null) {
+        const raw = mm[1];
+        let h = 0; for (let i = 0; i < raw.length; i++) h = ((h * 31) + raw.charCodeAt(i)) | 0;
+        const sig = raw.length + ':' + h;
+        if (manshaNoteMdSeen.has(sig)) continue;
+        manshaNoteMdSeen.add(sig);
+        try {
+          const data = JSON.parse(raw.trim());
+          const recs = Array.isArray(data) ? data : ((data && data.races) || []);
+          if (Array.isArray(recs) && recs.length) {
+            const res = upsertNoteRecords(recs);
+            taken += res.added + res.updated + (res.queued || 0);
+          }
+        } catch (e) {}
+      }
+      if (taken > 0) {
+        try { renderManshaNote(); } catch (e) {}
+        try { showToast('🔥 万車ノートに ' + taken + '件取り込みました'); } catch (e) {}
+      }
+      return taken;
+    }
+
+    // ===== 万車ノートルームのボタン配線 =====
+    const manshaNoteSyncBtn = document.getElementById('manshaNoteSyncBtn');
+    if (manshaNoteSyncBtn) manshaNoteSyncBtn.addEventListener('click', () => {
+      const res = syncManshaNoteFromRaces();
+      renderManshaNote();
+      showToast('🔥 サイトの結果から同期しました（新規 ' + res.added + '件・更新 ' + res.updated + '件）');
+      sfx('save');
+    });
+    const manshaNoteImportBtn = document.getElementById('manshaNoteImportBtn');
+    const manshaNoteImportInput = document.getElementById('manshaNoteImportInput');
+    if (manshaNoteImportBtn && manshaNoteImportInput) manshaNoteImportBtn.addEventListener('click', () => manshaNoteImportInput.click());
+    if (manshaNoteImportInput) manshaNoteImportInput.addEventListener('change', ev => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const st = document.getElementById('manshaNoteImportStatus');
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(String(e.target.result || ''));
+          const records = Array.isArray(data) ? data : (data.races || []);
+          if (!records.length) { if (st) st.textContent = 'レースが入っていません'; return; }
+          const res = upsertNoteRecords(records);
+          const taken = res.added + res.updated + (res.queued || 0);
+          if (st) st.textContent = records.length + '件読み込み ／ 新規 ' + res.added + '件・更新 ' + res.updated + '件' + (res.queued ? '（反映待ち ' + res.queued + '件）' : '');
+          renderManshaNote();
+          if (taken) { showToast('🔥 万車ノートに ' + taken + '件取り込みました'); sfx('save'); }
+        } catch (err) { if (st) st.textContent = 'JSONを読み込めませんでした'; }
+        ev.target.value = '';
+      };
+      reader.onerror = () => { if (st) st.textContent = 'ファイルを読み込めませんでした'; ev.target.value = ''; };
+      reader.readAsText(file, 'UTF-8');
+    });
+    window.addEventListener('load', () => { hydrateManshaNote(); });
+
     // ===== 効果音（WebAudio合成・音源ファイル不要） =====
     let sfxCtx = null;
     const sfxOn = () => { try { return localStorage.getItem('kaimekun_sfx') !== 'off'; } catch (e) { return true; } };
@@ -5396,6 +5740,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       reader.onload = (e) => {
         const text = e.target.result;
         if (file.name.endsWith('.md') || text.includes('並び予想')) {
+          try { ingestManshaNoteFromMdText(text); } catch (e) {}
           const parsedMd = parseMarkdownRaces(text);
           if (parsedMd.length > 0) {
             pendingInstantMdRaces = parsedMd.map(race => ({...race, eventDate: race.eventDate || '', dataEntryDate:todayForEntry(), exactaPayout: race.exactaPayout ?? null, payout: race.payout ?? null}));
@@ -8271,7 +8616,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.270';
+    const APP_RELEASE_LABEL = '更新版 v3.271';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
