@@ -795,6 +795,13 @@
         <button id="manshaExportBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-200 font-bold">🔥 万車ノートJSON書き出し</button>
         <span id="bulkResultStatus" class="text-xs text-slate-400 self-center"></span>
       </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="manshaImportBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs text-rose-200 font-bold">🔥 万車ノートJSON読み込み</button>
+        <input id="manshaImportFileInput" type="file" accept=".json,application/json" class="hidden" />
+        <button id="manshaImportApplyBtn" type="button" disabled class="px-3 py-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs text-amber-200 font-bold disabled:opacity-40">反映する</button>
+        <span id="manshaImportStatus" class="text-xs text-slate-400 self-center"></span>
+      </div>
+      <div id="manshaImportPreview" class="space-y-1"></div>
       <div id="bulkResultPreview" class="space-y-1"></div>
     </section>
 
@@ -5007,6 +5014,104 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       showToast('🔥 万車 ' + races.length + '件を書き出しました');
     });
+
+    // ===== 万車ノートJSON読み込み（結果・払戻の一括反映） =====
+    let manshaImportPlan = [];
+    let manshaImportSummary = null;
+    function matchManshaRecords(records) {
+      const plan = [];
+      let already = 0, noMatch = 0;
+      const seenKeys = new Set();
+      const races = allRaces || [];
+      (records || []).forEach(rec => {
+        if (!rec || !rec.date || !rec.venue || rec.raceNo == null || !rec.first || !rec.second || !rec.third) { noMatch++; return; }
+        const key = String(rec.date) + '|' + String(rec.venue) + '|' + Number(rec.raceNo);
+        if (seenKeys.has(key)) { noMatch++; return; }
+        seenKeys.add(key);
+        const matches = races.filter(r => (r.eventDate || '') === String(rec.date) && String(r.id || '').includes(String(rec.venue)) && bulkRaceNoOf(r) === Number(rec.raceNo));
+        if (!matches.length) { noMatch++; return; }
+        const target = matches.find(r => !r.resultOrder) || matches[0];
+        const cars = [Number(rec.first.car), Number(rec.second.car), Number(rec.third.car)];
+        const entryCars = new Set((target.entries || []).map(e => Number(e.car)));
+        if (new Set(cars).size !== 3 || cars.some(c => !entryCars.has(c))) { noMatch++; return; }
+        if (target.resultOrder) { already++; return; }
+        plan.push({ race: target, rec: rec, order: cars.join('-') });
+      });
+      return { plan: plan, already: already, noMatch: noMatch };
+    }
+    function renderManshaImportPreview() {
+      const box = document.getElementById('manshaImportPreview'); if (!box) return;
+      box.innerHTML = manshaImportPlan.map(p => {
+        const body = String(p.rec.venue || '') + ' ' + Number(p.rec.raceNo) + 'R ' + p.order + ' ／ 3連単 ' + (p.rec.sanrentan != null ? Number(p.rec.sanrentan).toLocaleString() + '円' : '--') + (p.rec.nirentan != null ? ' ／ 2車単 ' + Number(p.rec.nirentan).toLocaleString() + '円' : '');
+        return '<div class="flex items-center justify-between gap-2 text-xs font-mono-code bg-slate-900/70 border border-slate-800 rounded-lg px-2 py-1.5"><span class="text-slate-200 truncate">' + body + '</span><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">反映予定</span></div>';
+      }).join('');
+      const applyBtn = document.getElementById('manshaImportApplyBtn');
+      if (applyBtn) applyBtn.disabled = manshaImportPlan.length === 0;
+      const st = document.getElementById('manshaImportStatus');
+      if (st && manshaImportSummary) st.textContent = '照合 ' + manshaImportSummary.total + '件 ／ 反映予定 ' + manshaImportPlan.length + '件 ／ 既に結果あり ' + manshaImportSummary.already + '件 ／ 該当レースなし ' + manshaImportSummary.noMatch + '件';
+    }
+    function applyManshaImportPlan() {
+      let applied = 0;
+      manshaImportPlan.forEach(p => {
+        const race = p.race;
+        if (race.resultOrder) return;
+        race.resultOrder = p.order;
+        race.payout = p.rec.sanrentan != null ? Number(p.rec.sanrentan) : null;
+        race.exactaPayout = p.rec.nirentan != null ? Number(p.rec.nirentan) : null;
+        race.resultRecordedAt = new Date().toISOString();
+        if (!race.autoTickets) ensureRaceTickets(race);
+        learnAdaptiveReasonPoints(race);
+        applied++;
+      });
+      if (applied) {
+        persistRaces(); refreshVerticalStockList(); updateBatchStats(); renderCurrentRace(); renderBetLab(); refreshBulkMeetingSelect();
+        showToast('🔥 万車ノートから ' + applied + '件の結果を反映しました！'); sfx('save');
+      }
+      manshaImportPlan = [];
+      manshaImportSummary = null;
+      renderManshaImportPreview();
+      const st = document.getElementById('manshaImportStatus');
+      if (st) st.textContent = applied + '件を反映しました';
+      return applied;
+    }
+    const manshaImportBtn = document.getElementById('manshaImportBtn');
+    const manshaImportInput = document.getElementById('manshaImportFileInput');
+    if (manshaImportBtn && manshaImportInput) manshaImportBtn.addEventListener('click', () => manshaImportInput.click());
+    if (manshaImportInput) manshaImportInput.addEventListener('change', ev => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(String(e.target.result || ''));
+          const records = Array.isArray(data) ? data : (data.races || []);
+          if (!records.length) {
+            manshaImportPlan = []; manshaImportSummary = null; renderManshaImportPreview();
+            const st0 = document.getElementById('manshaImportStatus');
+            if (st0) st0.textContent = 'レースが入っていません';
+            return;
+          }
+          const res = matchManshaRecords(records);
+          manshaImportPlan = res.plan;
+          manshaImportSummary = { total: records.length, already: res.already, noMatch: res.noMatch };
+          renderManshaImportPreview();
+          sfx('tap');
+        } catch (err) {
+          manshaImportPlan = []; manshaImportSummary = null; renderManshaImportPreview();
+          const st1 = document.getElementById('manshaImportStatus');
+          if (st1) st1.textContent = 'JSONを読み込めませんでした';
+        }
+        ev.target.value = '';
+      };
+      reader.onerror = () => {
+        const st2 = document.getElementById('manshaImportStatus');
+        if (st2) st2.textContent = 'ファイルを読み込めませんでした';
+        ev.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+    const manshaImportApplyBtn = document.getElementById('manshaImportApplyBtn');
+    if (manshaImportApplyBtn) manshaImportApplyBtn.addEventListener('click', () => { applyManshaImportPlan(); });
     refreshBulkMeetingSelect();
 
     // ===== 効果音（WebAudio合成・音源ファイル不要） =====
@@ -8166,7 +8271,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.269';
+    const APP_RELEASE_LABEL = '更新版 v3.270';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
