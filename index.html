@@ -8,7 +8,7 @@
     #bootCover {
       position: fixed; inset: 0; z-index: 200 !important;
       display: grid; place-items: center;
-      overflow: hidden; pointer-events: none;
+      overflow: hidden; pointer-events: auto;
       background:
         linear-gradient(#f6c431, #f6c431) top / 100% 16px no-repeat,
         linear-gradient(#9d1820, #9d1820) top 16px left 0 / 100% 6px no-repeat,
@@ -46,6 +46,8 @@
       55% { opacity: 1; transform: scale(.94) rotate(1deg); filter: none; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
+  
+    #bootShow { pointer-events: auto !important; }
   </style>
   <title>GENOME LAB By KEIRIN // 5大奇抜解析プロトコル</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -389,7 +391,7 @@
 </head>
 <body class="p-3 sm:p-6">
   <div id="bootIris" aria-hidden="true"><div class="lens"></div></div>
-<div id="bootShow" aria-hidden="true" style="position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;opacity:0;background:linear-gradient(115deg,#03060c 55%,#081426)">
+<div id="bootShow" aria-hidden="true" style="position:fixed;inset:0;z-index:85;pointer-events:auto;overflow:hidden;opacity:0;background:linear-gradient(115deg,#03060c 55%,#081426)">
   <div class="bs-scene" data-scene="art" style="display:none;position:absolute;inset:0;background:linear-gradient(180deg,#0a1224 0%,#13294d 70%,#0a1224 100%)"></div>
   <div class="bs-scene" data-scene="music" style="display:none;position:absolute;inset:0;background:linear-gradient(180deg,#0d0a24 0%,#1d1440 70%,#0d0a24 100%)"></div>
   <div class="bs-scene" data-scene="space" style="display:none;position:absolute;inset:0;background:radial-gradient(110% 100% at 70% 20%,#101d3d 0%,#02040a 65%)"></div>
@@ -1211,7 +1213,7 @@
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
           #bootShow { animation:hkShowSafety .1s 27.5s forwards; }
-          #bootCover { position:fixed; inset:0; z-index:200; pointer-events:none; animation:hkBootCover 1.15s ease .15s forwards; }
+          #bootCover { position:fixed; inset:0; z-index:200; pointer-events:auto; animation:hkBootCover 1.15s ease .15s forwards; }
           @keyframes hkBootCover { 0%,42% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
           #bootShow.go { animation:hkShowIn .22s ease-out both; }
           #bootShow.out { animation:hkShowOut 1.05s ease-out both; }
@@ -9710,8 +9712,16 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }, sceneAt);
     });
     setTimeout(finish, acc);
-    document.addEventListener('pointerdown', function(){
+    function swallowOpeningTap(e) {
       if (done || !show.parentNode) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    document.addEventListener('click', swallowOpeningTap, true);
+    document.addEventListener('pointerdown', function(e){
+      if (done || !show.parentNode) return;
+      e.preventDefault();
+      e.stopPropagation();
       if (AC && AC.state !== 'running') {
         try {
           var rp = AC.resume();
