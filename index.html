@@ -473,6 +473,7 @@
           <button id="predAnimBtn" type="button" class="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-100 text-xs font-bold">🎬 予想アニメ</button>
         </div>
       </div>
+      <div class="rounded-xl bg-rose-500/10 border border-rose-400/50 px-3 py-2 text-sm font-bold text-rose-300">⛔ 鉄板級の3連単は一時停止中</div>
       <p id="patternBaselineNote" class="text-xs leading-relaxed text-slate-300">検証中...</p>
       <div id="raceVerifyBar" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-400/40 px-3 py-2 text-sm mb-2"></div>
       <div id="chaosTierBanner" class="rounded-xl bg-rose-500/10 border border-rose-400/40 px-3 py-2 text-sm">荒れ度タイプ: --</div>
@@ -6399,11 +6400,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       return { tier: 2, label: '🌊 T2 荒れ 🐒サル', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・単騎なし' };
     }
     // 鉄板級：超堅の中でも特に堅い形（7車立てのみ・2026年検証で非万車率84.0%・◎勝率71.9%）
+    // 波乱度しきい値は v3.274 で 0.20→0.23 に拡張（v3.273の2車単だけの形で再測定: 0.21帯は盤面改善・
+    // 0.22帯は五分・0.23帯は薄いがプラス、0.24帯で回収18.8%に折れる。トントン率は全帯で上昇）。対象712→779件。
     function solidLockOf(res, p) {
       if (!res || res.isGirlsRace) return false;
       if ((res.entries || []).length !== 7) return false;
       if (chaosTierOf(res).tier !== -1) return false;
-      if (!(typeof p === 'number' && p <= 0.20)) return false;
+      if (!(typeof p === 'number' && p <= 0.23)) return false;
       const scoreByCar = {}; (res.entries || []).forEach((e, i) => { scoreByCar[e.car] = res.scores[i]; });
       let tv = 0, prev = null;
       for (const g of (res.lineSummaryList || [])) for (const m of (g.members || [])) { const s = scoreByCar[m.car]; if (typeof s === 'number') { if (prev !== null) tv += Math.abs(s - prev); prev = s; } }
@@ -8703,7 +8706,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.273';
+    const APP_RELEASE_LABEL = '更新版 v3.274';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
