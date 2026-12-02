@@ -7760,6 +7760,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // 帯89の☆★ペア外し（本線2車単）より後段に置くため、☆>★・★>☆は純補いの形でのみ戻る。
       // 実測（帯89・2,435R、事前シミュレーション）: 点数+5.6点/R・全ハズレ228→180件・トントン555→529件
       // （カレッタ判断: 89はトントン率が浅めでよい、全ハズレ減を取る）。3連単・厳選・単勝には触れない。
+      // v3.285: 対象を月の列まで拡張（★>☽・☽>◎・☽>◯・☽>☾・☾>◎・☾>☽ を追加）。
+      // v3.283で印が通し番号化され、旧印では全員☆だった余りが★・☽・☾に分かれたが、ブックの仕掛けが
+      // 追いつかず☽の勝ち44件で捕捉3件・☾は21件で0件だった（全ハズレ196→240の主因）。
+      // 実測（帯89・2,435R、新印・再適合後の盤面でシミュレーション）: 点数29.11→31.74点/R・トントン548→551・全ハズレ240→192。
       try {
         if (!res.isGirlsRace && (res.entries || []).length >= 8 && (res.entries || []).length <= 9
             && tierOfRace !== null && tierOfRace !== undefined && tierOfRace >= 0) {
@@ -7769,7 +7773,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           (res.entries || []).forEach(e => { carByMark281[e.mark] = Number(e.car); });
           const triHeads281 = new Set((selected || []).map(t => Number(t[0]) + '-' + Number(t[1])));
           const haveExa281 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
-          const PAT281 = [['☆', '◎'], ['☆', '★'], ['★', '☆'], ['★', '◎'], ['●', '◯'], ['T', '◎']];
+          const PAT281 = [['☆', '◎'], ['☆', '★'], ['★', '☆'], ['★', '◎'], ['●', '◯'], ['T', '◎'],
+            ['★', '☽'], ['☽', '◎'], ['☽', '◯'], ['☽', '☾'], ['☾', '◎'], ['☾', '☽']];
           for (const pair281 of PAT281) {
             const hc281 = carByMark281[pair281[0]], sc281 = carByMark281[pair281[1]];
             if (hc281 === undefined || sc281 === undefined) continue;
@@ -8957,7 +8962,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.284';
+    const APP_RELEASE_LABEL = '更新版 v3.285';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
