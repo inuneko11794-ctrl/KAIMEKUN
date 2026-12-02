@@ -7744,6 +7744,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 弱印頭6通りの逆連動・純補い追加 帯89版（v3.281、帯89・T0〜T3のみ・ガールズ対象外）:
+      // v3.272（帯67版）と同じ仕組みを帯89にも入れる。本線3連単が頭ペアを持っていないレースにだけ、
+      // ☆>◎・☆>★・★>☆・★>◎・●>◯・T>◎ を本線2車単へ足す（厳選2車単が持つペアは足さない）。
+      // 帯89の☆★ペア外し（本線2車単）より後段に置くため、☆>★・★>☆は純補いの形でのみ戻る。
+      // 実測（帯89・2,435R、事前シミュレーション）: 点数+5.6点/R・全ハズレ228→180件・トントン555→529件
+      // （カレッタ判断: 89はトントン率が浅めでよい、全ハズレ減を取る）。3連単・厳選・単勝には触れない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 8 && (res.entries || []).length <= 9
+            && tierOfRace !== null && tierOfRace !== undefined && tierOfRace >= 0) {
+          const markByCar281 = {};
+          (res.entries || []).forEach(e => { markByCar281[Number(e.car)] = e.mark; });
+          const carByMark281 = {};
+          (res.entries || []).forEach(e => { carByMark281[e.mark] = Number(e.car); });
+          const triHeads281 = new Set((selected || []).map(t => Number(t[0]) + '-' + Number(t[1])));
+          const haveExa281 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
+          const PAT281 = [['☆', '◎'], ['☆', '★'], ['★', '☆'], ['★', '◎'], ['●', '◯'], ['T', '◎']];
+          for (const pair281 of PAT281) {
+            const hc281 = carByMark281[pair281[0]], sc281 = carByMark281[pair281[1]];
+            if (hc281 === undefined || sc281 === undefined) continue;
+            const key281 = hc281 + '-' + sc281;
+            if (triHeads281.has(key281) || haveExa281.has(key281)) continue;
+            exacta.push([hc281, sc281]);
+            haveExa281.add(key281);
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -8891,7 +8917,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.280';
+    const APP_RELEASE_LABEL = '更新版 v3.281';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
