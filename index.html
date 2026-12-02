@@ -7545,6 +7545,23 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 鉄板級の買い目再編（v3.273、鉄板級のみ・ガールズ対象外）: 3連単（本線・厳選とも）を出さず、
+      // 2車単は「厳選2車単＋厳選3連単と頭が違う本線2車単」だけにする。2車単の目的は厳選3連単が
+      // 外れたときに当たること——同じ頭は運命共同体で、外れた時は一緒に外れ、当たった時も中央値160円しか
+      // 払わない。鉄板級の3連単は二重重ねで回収52.1%の出血源だった（本線＋厳選）。
+      // 実測（25,477R・鉄板級712件）: 9.46点→2.54点・回収59.7→74.0%・的中率57.7→56.9%・
+      // トントン125→197件・全ハズレ301→307件・収支−2,712→−470点分。万車レースの2車単捕捉8/87は不変。
+      // 単勝は確定済みで影響なし。買い目の形（2車単だけ）自体が鉄板級の目印になる。
+      try {
+        if (!res.isGirlsRace && solidLockOf(res, predictUpsetForRace(race.id, res, getDnaFreqMapCached()))) {
+          const selHeads273 = new Set((selectTrifecta || []).map(t => Number(t[0]) + '-' + Number(t[1])));
+          selected.length = 0;
+          if (Array.isArray(selectTrifecta)) selectTrifecta.length = 0;
+          const kept273 = (exacta || []).filter(t => !selHeads273.has(Number(t[0]) + '-' + Number(t[1])));
+          exacta.length = 0;
+          kept273.forEach(t => exacta.push(t));
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -8686,7 +8703,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.272';
+    const APP_RELEASE_LABEL = '更新版 v3.273';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
