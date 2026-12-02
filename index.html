@@ -29,7 +29,7 @@
       -webkit-background-clip: text;
       background-clip: text;
       filter: drop-shadow(0 8px 0 #6a1016) drop-shadow(0 0 28px rgba(255,196,60,.85));
-      animation: gateSlam 1.15s cubic-bezier(.22,.8,.28,1) both;
+      animation: gateSlam 1.8s cubic-bezier(.45,.05,.55,.95) both;
     }
     #bootCover::after {
       content: "二本鎖の刻印を解剖する研究所";
@@ -1207,15 +1207,15 @@
           .bs-scene.on .bs-phrase { animation:hkPhraseIn .8s ease-out var(--d,0s) both; }
           .bs-scene[data-scene="keirin"].on .bs-text { animation-delay:3s; }
           @keyframes hkSlashIn { 0% { clip-path:polygon(0 0,-30% 0,-60% 100%,-30% 100%); } 100% { clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%); } }
-          .bs-scene.on { animation:hkSlashIn 1.2s cubic-bezier(.4,0,.2,1) both; }
+          .bs-scene.on { animation:none; }
           @keyframes hkShowSafety { to { opacity:0; visibility:hidden; } }
           @keyframes hkShowIn { 0% { opacity:0; } 100% { opacity:1; } }
           @keyframes hkShowOut { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
           #bootShow { animation:hkShowSafety .1s 27.5s forwards; }
-          #bootCover { position:fixed; inset:0; z-index:200; pointer-events:auto; animation:hkBootCover 1.8s cubic-bezier(.4,0,.2,1) .15s forwards; }
-          @keyframes hkBootCover { 0%,22% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
-          #bootShow.go { animation:hkShowIn .9s cubic-bezier(.4,0,.2,1) both; }
-          #bootShow.out { animation:hkShowOut 1.6s cubic-bezier(.4,0,.2,1) both; }
+          #bootCover { position:fixed; inset:0; z-index:200; pointer-events:auto; animation:hkBootCover 2.8s cubic-bezier(.45,.05,.55,.95) .1s forwards; }
+          @keyframes hkBootCover { 0%,8% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
+          #bootShow.go { animation:hkShowIn 1.5s cubic-bezier(.45,.05,.55,.95) both; }
+          #bootShow.out { animation:hkShowOut 2.2s cubic-bezier(.45,.05,.55,.95) both; }
           @keyframes hkFishSwim { 0% { transform:translate(-16vw,0) rotate(-5deg); opacity:0; } 10% { opacity:1; } 30% { transform:translate(22vw,-16px) rotate(4deg); opacity:1; } 55% { transform:translate(55vw,8px) rotate(-4deg); opacity:1; } 80% { transform:translate(88vw,-10px) rotate(3deg); opacity:1; } 100% { transform:translate(118vw,0) rotate(-3deg); opacity:0; } }
           .bs-scene.on .bs-fish { animation:hkFishSwim var(--t,1.3s) cubic-bezier(.4,.05,.6,.5) var(--d,0s) both; }
           @keyframes hkBubble { 0% { transform:translateY(0); opacity:0; } 18% { opacity:.9; } 100% { transform:translateY(-120px); opacity:0; } }
@@ -9700,16 +9700,16 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       var sceneAt = acc; acc += (DUR[key] || SLOT);
       setTimeout(function(){
         if (done) return;
-        try { slash.animate([{ transform:'translateX(-130%) skewX(-12deg)', opacity:0 }, { opacity:.7, offset:.4 }, { transform:'translateX(130%) skewX(-12deg)', opacity:0 }], { duration:1200, easing:'cubic-bezier(.4,0,.2,1)' }); } catch (e) {}
+        try { slash.animate([{ transform:'translateX(-120%) skewX(-8deg)', opacity:0 }, { opacity:.28, offset:.5 }, { transform:'translateX(120%) skewX(-8deg)', opacity:0 }], { duration:2400, easing:'cubic-bezier(.45,.05,.55,.95)' }); } catch (e) {}
         var leaving = null;
         order.forEach(function(k){ if (scenes[k].style.display !== 'none' && k !== key) leaving = scenes[k]; });
         var sc = scenes[key];
         sc.style.display = 'block'; void sc.offsetWidth; sc.classList.add('on');
-        try { sc.animate([{ opacity:0, transform:'scale(1.02)' }, { opacity:1, transform:'scale(1)' }], { duration:1100, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' }); } catch (e) {}
+        try { sc.animate([{ opacity:0 }, { opacity:1 }], { duration:2400, easing:'cubic-bezier(.45,.05,.55,.95)', fill:'forwards' }); } catch (e) {}
         if (leaving) {
           leaving.classList.remove('on');
-          try { leaving.animate([{ opacity:1 }, { opacity:0 }], { duration:900, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' }); } catch (e) {}
-          setTimeout(function(){ if (leaving !== sc) leaving.style.display = 'none'; }, 920);
+          try { leaving.animate([{ opacity:1 }, { opacity:0 }], { duration:2200, easing:'cubic-bezier(.45,.05,.55,.95)', fill:'forwards' }); } catch (e) {}
+          setTimeout(function(){ if (leaving !== sc) leaving.style.display = 'none'; }, 2250);
         }
         label.textContent = names[key]; curKey = key; cue(key);
         if (key === 'snipe') { setTimeout(bootSnipeTracer, 2390); setTimeout(bootSnipeImpact, 2550); }
