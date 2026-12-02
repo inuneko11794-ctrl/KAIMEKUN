@@ -7770,6 +7770,23 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 3連複の特別枠（v3.282、帯89のみ・ガールズ対象外）: 本線3連単の全頭ペアに「3着＝8番車」を足した集合を
+      // 3連複だけの特別枠として別に持つ（3連単・2車単・厳選・単勝には触れない）。カレッタ指示「3連複だけ入れて特別枠で」。
+      // 実測（帯89・2,435R）: 8番車の3着内率15.3%（9車）と一番来ない車番だが、現行3連複が8絡みの着順を224件外しており、
+      // 特別枠で3連複の拾い+79件（+5.4点/R相当）。表示・結果検証の3連複はこの特別枠を含めて判定する。
+      let trioSpecial282 = [];
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 8 && (res.entries || []).length <= 9) {
+          const have282 = new Set((selected || []).map(t => Number(t[0]) + '-' + Number(t[1]) + '-' + Number(t[2])));
+          const heads282 = [...new Set((selected || []).map(t => Number(t[0]) + '-' + Number(t[1])))];
+          for (const hk282 of heads282) {
+            const a282 = Number(hk282.split('-')[0]), b282 = Number(hk282.split('-')[1]);
+            if (a282 === 8 || b282 === 8) continue;
+            const t282 = [a282, b282, 8];
+            if (!have282.has(t282.join('-'))) { trioSpecial282.push(t282); have282.add(t282.join('-')); }
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -7845,7 +7862,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         }
       } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
-      return {win,exacta,trifecta:selected,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
+      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
         predictionSnapshot:scored.map(x=>({car:x.car,mark:x.mark,basePoints:x.basePoints,adjustment:x.adjustment,featureContributions:x.featureContributions,reasons:x.reasons,totalPoints:x.totalPoints}))};
     }
@@ -8086,6 +8103,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // その集合そのものから、どの組み合わせもちょうど1つのトークンにだけ属する分配として「A=B=C」トークンを構築する
     // （トークンの意味は「各グループから1車ずつ・全て異なる車の組み合わせ」）。合体は点数の大きい順・同点は初出順に
     // 貪欲に抽出し、合体できない残りは単品「1=2=3」形式で出す（例：1=7=234、1=23=4567）。
+    // 3連複の特別枠（v3.282）の表示用トークン: 本線3連単の集合に既にあるものは除く
+    function trioSpecialTokens(tickets) {
+      const base = new Set((tickets.trifecta || []).map(t => t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-')));
+      const out = [];
+      (tickets.trioSpecial || []).forEach(t => { const k = t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-'); if (!base.has(k) && !out.includes(k)) out.push(k); });
+      return out;
+    }
     function trioTokens(trifecta) {
       const remaining = new Map(); // 'a-b-c'（昇順） -> { c:[a,b,c], idx }
       (trifecta || []).forEach((t, i) => {
@@ -8261,7 +8285,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             dispSum += cs.disp; dispCount++;
           }
         }
-        const trio = trioTokens(t.trifecta);
+        const trio = [...trioTokens(t.trifecta), ...trioSpecialTokens(t)];
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
@@ -8374,7 +8398,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         let t = null;
         try { t = ensureRaceTickets(r); } catch (e) {}
         if (!t) continue;
-        const trio = trioTokens(t.trifecta);
+        const trio = [...trioTokens(t.trifecta), ...trioSpecialTokens(t)];
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
@@ -8429,14 +8453,14 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const selTriEl=document.getElementById('autoSelectTrifectaPicks');
       if(selTriEl)selTriEl.innerHTML=(tickets.selectTrifecta&&tickets.selectTrifecta.length)?showC(tickets.selectTrifecta,'tri'):'該当なし';
       const trioEl=document.getElementById('autoTrioPicks');
-      if(trioEl){ const sets=trioTokens(tickets.trifecta); trioEl.innerHTML=sets.length?sets.map(s=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80">'+s+'</span>').join(''):'該当なし'; }
+      if(trioEl){ const sets=trioTokens(tickets.trifecta); const spSets=trioSpecialTokens(tickets); trioEl.innerHTML=(sets.length||spSets.length)?sets.map(s=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80">'+s+'</span>').join('')+spSets.map(s=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80 border border-amber-400/70">'+s+'</span>').join(''):'該当なし'; }
       const verifyEl=document.getElementById('raceVerifyBar');
       if(verifyEl){
         const fin=parseFinish(race);
         if(fin.length>=3){
           const norm=t=>Array.isArray(t)?t.map(Number):String(t).split('-').map(Number);
           const hitN=(arr,len)=> (arr||[]).some(t=>norm(t).slice(0,len).every((v,i)=>v===fin[i]));
-          const trioSets=[...new Set((tickets.trifecta||[]).map(t=>norm(t).slice(0,3).sort((a,b)=>a-b).join('-')))];
+          const trioSets=[...new Set([...(tickets.trifecta||[]),...(tickets.trioSpecial||[])].map(t=>norm(t).slice(0,3).sort((a,b)=>a-b).join('-')))];
           const trioHit=trioSets.some(s=>s===fin.slice(0,3).sort((a,b)=>a-b).join('-'));
           const yen=n=>Number(n)>0?Number(n).toLocaleString()+'円':null;
           const row=(label,hit,n,pay)=>{
@@ -8917,7 +8941,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.281';
+    const APP_RELEASE_LABEL = '更新版 v3.282';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
