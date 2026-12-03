@@ -412,15 +412,16 @@
     </div>
     <div class="hazard-stripes" aria-hidden="true"></div>
     <!-- ヘッダー（不要ボタン削除済・スッキリ構成） -->
-    <header class="glass-panel prism-border rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+    <header class="glass-panel rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
           <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v1.9 · 2026/11/18</button>
         </div>
-        <h1 class="font-ancient hk-title3d text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1">
-          ☣ GENOME LAB <span class="text-base sm:text-xl tracking-[0.25em]">By KEIRIN</span>
+        <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
+          <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
+          <span class="mt-1 block text-[clamp(1.05rem,4.4vw,1.7rem)] tracking-[0.22em]">By KEIRIN</span>
         </h1>
         <p class="mt-1 text-[11px] sm:text-xs font-mono-code tracking-wider text-slate-400">5大奇抜解析プロトコル ― 二本鎖の刻印を解剖する研究所 ／ 総合案内所</p>
       </div>
@@ -10477,6 +10478,19 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     html.light-theme section.glass-panel:hover,
     html.light-theme .max-w-7xl button:active,
     html.light-theme .fg-chip:active { transform: none; }
+  }
+
+  header.glass-panel {
+    border: 1px solid rgba(240, 193, 74, .8) !important;
+    outline: none !important;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, .4) !important;
+  }
+  header.glass-panel::before {
+    inset: auto !important;
+    padding: 0 !important;
+    background: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
   }
 </style>
 
