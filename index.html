@@ -7987,6 +7987,36 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // ✕捲りパターンの2車単追加（v3.294、カレッタ発見・決定／帯67・三分戦のみ・ガールズ対象外）:
+      // 「2車ラインの先頭が単独で勝ち、2-3着を別の1ラインの2車が取る」決着は帯67で1,130件あるのに、
+      // △頭（196件・捕捉4.1%）と✕頭（160件・捕捉1.9%）は頭の相手が自ライン＋◎に寄るため丸ごと盲点だった。
+      // 解剖: 勝ちラインは2番目57%・3番目39%（捲ってくる側）、2-3着の供給は先頭ラインが77%。
+      // 処方: 三分戦で、後ろ（2番目以降）の2車ラインの先頭が△か✕のとき、相手＝先頭ラインの全車の2車単を未保有分だけ足す。
+      // 実測: +0.53点/R・盤面トントン+28・全ハズレ−171・新規的中172件。分割点3か所×両期すべてでトントン非マイナス・全ハズレ減。
+      // ☆頭は件数166件でもトントン−6と足を引くため対象外（カレッタ「☆頭はレアでいい」）。帯89は未測定のため対象外。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const lines294 = res.lines || [];
+          const multi294 = lines294.filter(g => (g || []).length >= 2).length;
+          if (multi294 === 3 && lines294.length >= 2) {
+            const markByCar294 = {};
+            (res.entries || []).forEach(e => { markByCar294[Number(e.car)] = e.mark; });
+            const held294 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
+            lines294.forEach((g, gi) => {
+              if (gi === 0 || (g || []).length !== 2) return;
+              const head294 = Number(g[0]);
+              const hm294 = markByCar294[head294];
+              if (hm294 !== '△' && hm294 !== '✕') return;
+              (lines294[0] || []).forEach(x => {
+                const k294 = head294 + '-' + Number(x);
+                if (held294.has(k294)) return;
+                exacta.push([head294, Number(x)]);
+                held294.add(k294);
+              });
+            });
+          }
+        }
+      } catch (e) {}
       // 3連複の特別枠（v3.282、帯89のみ・ガールズ対象外）: 本線3連単の全頭ペアに「3着＝8番車」を足した集合を
       // 3連複だけの特別枠として別に持つ（3連単・2車単・厳選・単勝には触れない）。カレッタ指示「3連複だけ入れて特別枠で」。
       // 実測（帯89・2,435R）: 8番車の3着内率15.3%（9車）と一番来ない車番だが、現行3連複が8絡みの着順を224件外しており、
@@ -9176,7 +9206,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.293';
+    const APP_RELEASE_LABEL = '更新版 v3.294';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
