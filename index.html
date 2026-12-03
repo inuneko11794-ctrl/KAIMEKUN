@@ -615,7 +615,6 @@
           <button id="exportBackupJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-xs text-cyan-200 font-mono-code">📦 全記録バックアップ</button>
           <button id="importBackupJsonBtn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-xs text-purple-200 font-mono-code">📂 バックアップ読込</button>
           <input id="jsonBackupInput" type="file" accept=".json,application/json" class="hidden" />
-          <a id="codeVersionHistoryLink" href="https://github.com/inuneko11794-ctrl/KAIMEKUN/commits/main/index.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-xs text-amber-200 font-mono-code">🕘 コード履歴・旧版確認</a>
           <button id="exportCustomCsvBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs text-cyan-300 font-mono-code">
             📥 CSV保存
           </button>
@@ -9233,7 +9232,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.296';
+    const APP_RELEASE_LABEL = '更新版 v3.297';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -9317,10 +9316,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       });
       const dataCard = document.createElement('section');
       dataCard.className = 'workspace-data-card space-y-3';
-      dataCard.innerHTML = '<div class="text-sm font-bold text-cyan-200">保存・書き出し・旧版確認</div><div id="workspaceDataActions" class="flex flex-wrap gap-2"></div>';
+      dataCard.innerHTML = '<div class="text-sm font-bold text-cyan-200">保存・書き出し</div><div id="workspaceDataActions" class="flex flex-wrap gap-2"></div>';
       panels.data.appendChild(dataCard);
       const actionBox = dataCard.querySelector('#workspaceDataActions');
-      ['saveRecordsNowBtn','exportBackupJsonBtn','importBackupJsonBtn','jsonBackupInput','exportCustomCsvBtn','codeVersionHistoryLink'].forEach(id => {
+      ['saveRecordsNowBtn','exportBackupJsonBtn','importBackupJsonBtn','jsonBackupInput','exportCustomCsvBtn'].forEach(id => {
         const element = document.getElementById(id);
         if (element) actionBox.appendChild(element);
       });
