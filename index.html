@@ -7904,6 +7904,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           });
         }
       } catch (e) {}
+      // ✕の単騎を2車単の頭に据える（v3.291、カレッタ発案・決定／両帯・ガールズ対象外）:
+      // ✕の単騎はラインの助けがないのに勝率10.0%（帯67）で、ライン内✕の9.0%より勝つ「勝つか消えるか」型。
+      // 勝った180件のうち2車単の頭ペアまで届いていたのは一部だったため、相手◎◯△で未保有のペアを足す。
+      // 実測（相手◎◯△）: 帯67 点数27.00→27.18点/R・トントン3,724→3,722・全ハズレ1,573→1,556（新規で拾う2車単73件）。
+      // 帯89 点数31.66→31.74点/R・トントン543→545・全ハズレ187→185（新規5件）。3連単・厳選・単勝には触れない。
+      try {
+        if (!res.isGirlsRace) {
+          const gsize291 = {};
+          (res.lines || []).forEach(g => { (g || []).forEach(c => { gsize291[Number(c)] = (g || []).length; }); });
+          const carByMark291 = {};
+          (res.entries || []).forEach(e => { carByMark291[e.mark] = Number(e.car); });
+          const held291 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
+          (res.entries || []).forEach(e => {
+            if (e.mark !== '✕' || gsize291[Number(e.car)] !== 1) return;
+            const head291 = Number(e.car);
+            ['◎', '◯', '△'].forEach(pm291 => {
+              const p291 = carByMark291[pm291];
+              if (p291 === undefined || p291 === head291) return;
+              const k291 = head291 + '-' + p291;
+              if (held291.has(k291)) return;
+              exacta.push([head291, p291]);
+              held291.add(k291);
+            });
+          });
+        }
+      } catch (e) {}
       // 3連複の特別枠（v3.282、帯89のみ・ガールズ対象外）: 本線3連単の全頭ペアに「3着＝8番車」を足した集合を
       // 3連複だけの特別枠として別に持つ（3連単・2車単・厳選・単勝には触れない）。カレッタ指示「3連複だけ入れて特別枠で」。
       // 実測（帯89・2,435R）: 8番車の3着内率15.3%（9車）と一番来ない車番だが、現行3連複が8絡みの着順を224件外しており、
@@ -9081,7 +9107,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.290';
+    const APP_RELEASE_LABEL = '更新版 v3.291';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
