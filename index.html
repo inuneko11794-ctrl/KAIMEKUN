@@ -8112,6 +8112,33 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           // T>◯（的中4件・補いの大当たり側）とT>T（補い1件あり）は残す。
           const keptEG = exacta.filter(t => !(markByCarG[Number(t[0])] === 'T' && ['◎', '△', '✕'].includes(markByCarG[Number(t[1])])));
           if (keptEG.length !== exacta.length) { exacta.length = 0; keptEG.forEach(t => exacta.push(t)); }
+          // v3.296: ガールズ2車単の穴埋め＋死にセル切除（合体済みガールズ132件で測定、カレッタ発案「分子＝並び順の印配列」から）。
+          // 3連単ミス97件の解剖: ◯>◎は16件中2件しか拾えておらず、◯>T・T>△・弱印同士の熱い決着が構造的に漏れていた。
+          // 追加（本線2車単・未保有分のみ）: ◯>◎・◯>T・T>△・△>✕・✕>△・△>◯・✕>◯ と ◎>（並び順で◎の直後の車）。
+          // 切除（本線・厳選の2車単）: T>T（312点・的中1）・△>◎（16点・的中0）。
+          // 盤面（132件）: 18.53点/R・補い33件・中央値1.23倍・全額20・トントン17・全ハズレ6
+          //   → 27.02点/R・補い71件・中央値1.93倍・全額53・トントン25・全ハズレ2。通常レースはガールズ分岐外のため差分0。
+          try {
+            const cutG296 = t => { const a = markByCarG[Number(t[0])], b = markByCarG[Number(t[1])]; return (a === 'T' && b === 'T') || (a === '△' && b === '◎'); };
+            const keptE296 = exacta.filter(t => !cutG296(t));
+            if (keptE296.length !== exacta.length) { exacta.length = 0; keptE296.forEach(t => exacta.push(t)); }
+            const keptS296 = selectExacta.filter(t => !cutG296(t));
+            if (keptS296.length !== selectExacta.length) { selectExacta.length = 0; keptS296.forEach(t => selectExacta.push(t)); }
+            const haveE296 = new Set(exacta.map(t => Number(t[0]) + '-' + Number(t[1])));
+            const ADD296 = ['◯>◎', '◯>T', 'T>△', '△>✕', '✕>△', '△>◯', '✕>◯'];
+            allCarsG.forEach(h => allCarsG.forEach(p => {
+              if (h === p) return;
+              if (!ADD296.includes((markByCarG[h] || '') + '>' + (markByCarG[p] || ''))) return;
+              const k = h + '-' + p;
+              if (!haveE296.has(k)) { haveE296.add(k); exacta.push([h, p]); }
+            }));
+            const seqG296 = (groupsG3 || []).flatMap(g => (g.members || []).map(m => Number(m.car)));
+            const hon296 = seqG296.find(c => markByCarG[c] === '◎');
+            if (hon296 != null) {
+              const bi296 = seqG296[seqG296.indexOf(hon296) + 1];
+              if (bi296 != null) { const k = hon296 + '-' + bi296; if (!haveE296.has(k)) { haveE296.add(k); exacta.push([hon296, bi296]); } }
+            }
+          } catch (e) {}
         }
       } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
@@ -9206,7 +9233,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.295';
+    const APP_RELEASE_LABEL = '更新版 v3.296';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
