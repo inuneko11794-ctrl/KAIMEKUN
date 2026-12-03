@@ -7870,6 +7870,40 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           });
         }
       } catch (e) {}
+// 高い頭ペアの下の3連単は2点まで＋切った組は3連複へ回す（v3.290、カレッタ決定・帯89のみ・ガールズ対象外）:
+      // 帯89版の同手術。89は2車単の補い倍率が1.17倍と薄いため、67（キャップ1）より浅いキャップ2が無傷ライン。
+      // 実測（帯89）: 点数32.29→31.66点/R・トントン542→543・全ハズレ187不変。
+      // 3連複は回さないと的中1,246→1,232件（−14）に減るが、切った組（重複除き837点）を特別枠へ回すと1,246件を維持。
+      // キャップ1はトントン−13になるため不採用。※ v3.287の後段・v3.282の前で実行し、回した組は trioRevive289 経由で特別枠に入る。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 8 && (res.entries || []).length <= 9) {
+          const HIGH_PAIR_3290 = new Set(["T>◎", "T>✕", "⑳>◎", "⑳>◯", "▲>◎", "▲>◯", "▲>✕", "△>T", "△>●", "△>★", "△>☆", "△>☾", "△>✖", "◎>T", "◎>▲", "◎>●", "◎>★", "◎>☆", "◎>☽", "◎>☾", "◎>✖", "◯>T", "◯>⑳", "◯>▲", "◯>★", "◯>☆", "◯>☽", "◯>✕", "◯>✖", "★>△", "★>◎", "★>◯", "★>☆", "★>☽", "★>✕", "☆>▲", "☆>△", "☆>◎", "☆>◯", "☆>★", "☆>✕", "☽>◎", "☽>◯", "☽>☾", "☽>✕", "✕>▲", "✕>△", "✕>◯", "✕>★", "✕>☆", "✖>◯", "✖>✕"]);
+          const markByCar290 = {};
+          (res.entries || []).forEach(e => { markByCar290[Number(e.car)] = e.mark; });
+          const isHigh290 = t => HIGH_PAIR_3290.has((markByCar290[Number(t[0])] || '?') + '>' + (markByCar290[Number(t[1])] || '?'));
+          const total290 = {};
+          (selected || []).forEach(t => { if (!isHigh290(t)) return; const hk = Number(t[0]) + '-' + Number(t[1]); total290[hk] = (total290[hk] || 0) + 1; });
+          const drop290 = {};
+          Object.keys(total290).forEach(k => { drop290[k] = Math.max(0, total290[k] - 2); });
+          const dropped290 = [];
+          for (let i = (selected || []).length - 1; i >= 0; i--) {
+            const t = selected[i];
+            const hk = Number(t[0]) + '-' + Number(t[1]);
+            if (!drop290[hk] || !isHigh290(t)) continue;
+            dropped290.push(t);
+            selected.splice(i, 1);
+            drop290[hk]--;
+          }
+          const setKey290 = t => [Number(t[0]), Number(t[1]), Number(t[2])].sort((a, b) => a - b).join('-');
+          const keptSets290 = new Set([...(selected || []), ...(selectTrifecta || []), ...(trioRevive289 || [])].map(setKey290));
+          dropped290.forEach(t => {
+            const k = setKey290(t);
+            if (keptSets290.has(k)) return;
+            keptSets290.add(k);
+            trioRevive289.push([Number(t[0]), Number(t[1]), Number(t[2])].sort((a, b) => a - b));
+          });
+        }
+      } catch (e) {}
       // 3連複の特別枠（v3.282、帯89のみ・ガールズ対象外）: 本線3連単の全頭ペアに「3着＝8番車」を足した集合を
       // 3連複だけの特別枠として別に持つ（3連単・2車単・厳選・単勝には触れない）。カレッタ指示「3連複だけ入れて特別枠で」。
       // 実測（帯89・2,435R）: 8番車の3着内率15.3%（9車）と一番来ない車番だが、現行3連複が8絡みの着順を224件外しており、
@@ -9047,7 +9081,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.289';
+    const APP_RELEASE_LABEL = '更新版 v3.290';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
