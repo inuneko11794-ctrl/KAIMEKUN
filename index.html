@@ -8651,7 +8651,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         }
       });
       if (pendingSelectMode) {
-        panel.insertAdjacentHTML('afterbegin', '<div class="flex items-center gap-2 pb-2"><span class="text-xs font-bold text-rose-200">選択中 ' + pendingSelected.size + '件</span><button type="button" id="pendingDeleteSelectedBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/30 border border-rose-400/60 text-rose-100 text-xs font-bold">\uD83D\uDDD1\uFE0F 選択を削除</button><button type="button" id="pendingSelectCancelBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">やめる</button></div>');
+        panel.insertAdjacentHTML('afterbegin', '<div class="flex items-center gap-2 pb-2"><span class="text-xs font-bold text-rose-200">選択中 ' + pendingSelected.size + '件</span><button type="button" id="pendingDeleteSelectedBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/30 border border-rose-400/60 text-rose-100 text-xs font-bold">\uD83D\uDDD1\uFE0F 選択を削除</button><button type="button" id="pendingCopySelectedBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 text-xs font-bold">\uD83D\uDCCB 選択をコピー</button><button type="button" id="pendingSelectCancelBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">やめる</button></div>');
         const del = document.getElementById('pendingDeleteSelectedBtn');
         if (del) del.addEventListener('click', () => {
           const idxs = [...pendingSelected].filter(i => i >= 0 && i < allRaces.length);
@@ -8667,6 +8667,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (allRaces.length) renderCurrentRace();
           refreshVerticalStockList(); renderPendingSheet();
           showToast('\uD83D\uDDD1\uFE0F ' + idxs.length + '件を削除しました');
+        });
+        const copyBtn = document.getElementById('pendingCopySelectedBtn');
+        if (copyBtn) copyBtn.addEventListener('click', async () => {
+          const orderedIdx = [...panel.querySelectorAll('[data-pending-idx]')].map(el => Number(el.getAttribute('data-pending-idx')));
+          const idxs = orderedIdx.filter(i => pendingSelected.has(i));
+          if (!idxs.length) { showToast('⚠️ 選択がありません'); return; }
+          const fmtC = (arr, kind) => compactTicketTokens(arr, kind).join('\u3000');
+          const facesC = { '-1': '☀️ 超堅 \uD83E\uDD8B', '0': '🌤️ T0 \uD83D\uDC15', '1': '☁️ T1 \uD83D\uDC08', '2': '🌧️ T2 \uD83D\uDC12', '3': '⛈️ T3 \uD83D\uDC26' };
+          const parts = [];
+          for (const i of idxs) {
+            const r = allRaces[i]; if (!r) continue;
+            if (pendingSheetMode === 'chaos') {
+              let face = '';
+              try { const cs = chaosSummaryForRace(r); if (cs) face = cs.girls ? '対象外' : (facesC[String(cs.tier)] || ''); } catch (e) {}
+              parts.push(r.id + (face ? ' ' + face : ''));
+            } else {
+              let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
+              if (!t) { parts.push(r.id); continue; }
+              const lines = [r.id, '3連単 ' + (fmtC(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmtC(t.exacta, 'exa') || '該当なし')];
+              if ((t.selectTrifecta || []).length) lines.push('厳選3連単 ' + fmtC(t.selectTrifecta, 'tri'));
+              if ((t.selectExacta || []).length) lines.push('厳選2車単 ' + fmtC(t.selectExacta, 'exa'));
+              parts.push(lines.join('\n'));
+            }
+          }
+          const text = parts.join('\n\n');
+          try { await navigator.clipboard.writeText(text); }
+          catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+          showToast('\uD83D\uDCCB ' + idxs.length + '件をコピーしました');
         });
         const cancel = document.getElementById('pendingSelectCancelBtn');
         if (cancel) cancel.addEventListener('click', () => { pendingSelected.clear(); pendingSelectMode = false; renderPendingSheet(); });
@@ -9307,7 +9335,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.300';
+    const APP_RELEASE_LABEL = '更新版 v3.301';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
