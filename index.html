@@ -825,6 +825,10 @@
                 🗑️ 全リスト初期化
               </button>
             </div>
+            <div class="flex items-center gap-1.5">
+              <input id="bulkDeleteDateInput" type="date" class="text-xs px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 font-mono-code" />
+              <button id="bulkDeleteByDateBtn" type="button" class="text-xs px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40">🗑️ この日を全削除</button>
+            </div>
             <div id="verticalRaceStockList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
           </div>
         </div>
@@ -4964,6 +4968,26 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       persistRaces();
       populateRaceSelector(); updateBatchStats(); renderCurrentRace(); refreshVerticalStockList();
       showToast('🗑️ 初期サンプルにリセットしました');
+    });
+
+    // v3.299: 日付で一括削除（登録レース一覧の行）。開催日が一致するレースをまとめて消す（開催日なしは登録日で判定）。
+    document.getElementById('bulkDeleteDateInput').value = new Date().toLocaleDateString('sv');
+    document.getElementById('bulkDeleteByDateBtn').addEventListener('click', () => {
+      const d = document.getElementById('bulkDeleteDateInput').value;
+      if (!d) { showToast('⚠️ 日付を選んでください'); return; }
+      const targetIdx = [];
+      allRaces.forEach((r, i) => { if ((r.eventDate || '') === d || (!r.eventDate && (r.dataEntryDate || '') === d)) targetIdx.push(i); });
+      if (!targetIdx.length) { showToast(`その日（${d}）のレースはありません`); return; }
+      if (targetIdx.length >= allRaces.length) { showToast('⚠️ 最低1レースは残す必要があります'); return; }
+      if (!confirm(`${d} のレース ${targetIdx.length}件を全て削除しますか？この操作は元に戻せません。`)) return;
+      const cur = allRaces[currentRaceIdx];
+      targetIdx.sort((a, b) => b - a).forEach(i => allRaces.splice(i, 1));
+      const newIdx = cur ? allRaces.indexOf(cur) : -1;
+      currentRaceIdx = newIdx >= 0 ? newIdx : Math.max(0, Math.min(currentRaceIdx, allRaces.length - 1));
+      persistRaces(); populateRaceSelector(); updateBatchStats();
+      if (allRaces.length) renderCurrentRace();
+      refreshVerticalStockList();
+      showToast(`🗑️ ${d} のレース ${targetIdx.length}件を削除しました`);
     });
 
     document.getElementById('builderCarCount').addEventListener('change', renderBuilderRows);
@@ -9218,7 +9242,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.298';
+    const APP_RELEASE_LABEL = '更新版 v3.299';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
