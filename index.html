@@ -854,7 +854,7 @@
       <div id="bulkResultPreview" class="space-y-1"></div>
     </section>
 
-    <!-- コントロール & レースセレクター + iframe埋め込みコード発行 -->
+    <!-- コントロール & レースセレクター -->
     <section id="raceViewStart" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="glass-panel rounded-2xl p-4 lg:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div class="flex-1">
@@ -886,16 +886,6 @@
         </div>
       </div>
 
-      <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-mono-code text-amber-300">🔗 既存サイト埋め込み用コード</span>
-          <div class="flex items-center gap-1.5">
-            <button id="copyEmbedBtn" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40">コピー</button>
-            <button type="button" data-clear-target="embedCodeInput" class="clear-field-btn text-xs px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40" title="削除">✕</button>
-          </div>
-        </div>
-        <input id="embedCodeInput" value='<iframe src="https://あなたのID.github.io/keirin-abyss-lab/" width="100%" height="950" frameborder="0"></iframe>' onclick="this.select()" title="クリックで全選択できます" class="mt-2 w-full bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs font-mono-code text-slate-100 focus:outline-none" />
-      </div>
     </section>
 
     <!-- 印自動変換＆ライン構成プレビュー -->
@@ -5942,10 +5932,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       ev.target.value = '';
     });
 
-    document.getElementById('copyEmbedBtn').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(document.getElementById('embedCodeInput').value);
-      showToast('🔗 埋め込みコードをコピーしました');
-    });
     document.getElementById('raceSelector').addEventListener('change', (e) => { currentRaceIdx = parseInt(e.target.value, 10); renderCurrentRace(); refreshVerticalStockList(); renderBetLab(); sfx('tap'); });
     let raceNoResultOnly = false;
     let raceManshaOnly = false;
@@ -9232,7 +9218,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.297';
+    const APP_RELEASE_LABEL = '更新版 v3.298';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
