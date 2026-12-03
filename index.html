@@ -7119,6 +7119,59 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 単勝台数の切除（v3.187、帯67のみ）: 単勝の台数（＝2車単の頭の散らばり）は荒れの物差しで、台数6以上では
+      // ◎◯決着率が18.5%まで落ちる（3台では47.8%）。その帯で本線3連単に残っていた ◯→◎（3,410点・回収52.5%）/
+      // T→◎（545点・的中0）/ ◯→☆（987点・44.2%）を切除する（実測25,477R、カレッタ発案）。
+      // 事前シミュレーション: 18.02→17.81点/R・回収86.7→87.2%・万車捕捉777→775。空になるレースには適用しない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && selected.length && (win || []).length >= 6) {
+          const markByCar187 = {};
+          (res.entries || []).forEach(e => { markByCar187[Number(e.car)] = e.mark; });
+          const isCut187 = t => {
+            const h = markByCar187[Number(t[0])], p = markByCar187[Number(t[1])];
+            return (h === '◯' && (p === '◎' || p === '☆')) || (h === 'T' && p === '◎');
+          };
+          const kept187 = selected.filter(t => !isCut187(t));
+          if (kept187.length) { selected.length = 0; kept187.forEach(t => selected.push(t)); }
+        }
+      } catch (e) {}
+      // 台数6以上の◎◯細流し（v3.188、帯67のみ）: 台数6/7で◎◯決着した971件を解剖すると、3着は△・✕・●で74%を占め、
+      // 3連単が拾えなかった主因は3着外し（108件）ではなくペア券自体の不在（736件）だった（T2/T3の移籍とv3.187の切除の複合）。
+      // 台数6以上のレースだけ、◎→◯・◯→◎×3着{△・✕・●}の細い流しを戻す（カレッタの深掘りからの処方）。
+      // 事前シミュレーション: 対象5,251Rで+4.8点/R・新規的中605・追加層回収69.5%・万車+16。全体では17.81→18.91点/R・的中35.0→37.7%・回収87.2→86.2%。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (win || []).length >= 6) {
+          const markByCar188 = {};
+          (res.entries || []).forEach(e => { markByCar188[Number(e.car)] = e.mark; });
+          const allCars188 = (res.entries || []).map(e => Number(e.car));
+          const hon188 = allCars188.find(c => markByCar188[c] === '◎');
+          const tai188 = allCars188.find(c => markByCar188[c] === '◯');
+          if (hon188 != null && tai188 != null) {
+            const thirds188 = allCars188.filter(c => ['△', '✕', '●'].includes(markByCar188[c]));
+            [[hon188, tai188], [tai188, hon188]].forEach(([a, b]) => {
+              thirds188.forEach(th => {
+                if (th === a || th === b) return;
+                const tk = [a, b, th];
+                if (!selected.some(t => t[0] === tk[0] && t[1] === tk[1] && t[2] === tk[2])) selected.push(tk);
+              });
+            });
+          }
+        }
+      } catch (e) {}
+      // 【単勝台数ステージ】(v3.187〜、v3.295で移籍の直後へ移動) 台数を数え、台数ごとに実測した調整を掛ける。
+      // 台数5の内臓脂肪カット（v3.189、帯67のみ）: 同じペアでも台数で生死が分かれる（✕>✖は台数4で94.1%・台数6/7で83.7%の筋肉だが
+      // 台数5では52.0%の脂肪）。台数5のレースだけ、回収55%未満の内臓脂肪ペア（✕>✖ 52.0%・◎>⑳ 47.5%・◎>▲ 41.3%・
+      // ✕>◯ 36.1%・△>✖ 33.7%）を本線3連単から外す。皮下脂肪（◯>● 59.0%・△>◎ 65.5%・◯>△ 68.5%）はクッションとして残す。
+      // 事前シミュレーション: 切除層14,416点・回収46.0%。全体では18.91→18.29点/R・的中37.7→37.2%・回収86.2→87.5%・万車791→773。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (win || []).length === 5 && selected.length) {
+          const markByCar189 = {};
+          (res.entries || []).forEach(e => { markByCar189[Number(e.car)] = e.mark; });
+          const cut189 = ['✕>✖', '◎>⑳', '◎>▲', '✕>◯', '△>✖'];
+          const kept189 = selected.filter(t => !cut189.includes((markByCar189[Number(t[0])] || '') + '>' + (markByCar189[Number(t[1])] || '')));
+          if (kept189.length && kept189.length !== selected.length) { selected.length = 0; kept189.forEach(t => selected.push(t)); }
+        }
+      } catch (e) {}
       // T0・T3の補い（v3.170でT0、v3.171でT3、帯67のみ）: 本線3連単に含まれる1-2着ペアを本線2車単にも入れる。
       // 実測（25,477R・帯67）: 本線3連単の外れのうち「1-2着ペアは合っていたのに3着で外れた」のは全体の28%
       // （T0 35%・T3 31%）。T0は補い率 19.5%→24.1%。T3は新規に補う209R・補い率 27.2%→28.4%。
@@ -7296,59 +7349,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               if (!selected.some(t => t[0] === tk[0] && t[1] === tk[1] && t[2] === tk[2])) selected.push(tk);
             });
           });
-        }
-      } catch (e) {}
-      // 単勝台数の切除（v3.187、帯67のみ）: 単勝の台数（＝2車単の頭の散らばり）は荒れの物差しで、台数6以上では
-      // ◎◯決着率が18.5%まで落ちる（3台では47.8%）。その帯で本線3連単に残っていた ◯→◎（3,410点・回収52.5%）/
-      // T→◎（545点・的中0）/ ◯→☆（987点・44.2%）を切除する（実測25,477R、カレッタ発案）。
-      // 事前シミュレーション: 18.02→17.81点/R・回収86.7→87.2%・万車捕捉777→775。空になるレースには適用しない。
-      try {
-        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && selected.length && (win || []).length >= 6) {
-          const markByCar187 = {};
-          (res.entries || []).forEach(e => { markByCar187[Number(e.car)] = e.mark; });
-          const isCut187 = t => {
-            const h = markByCar187[Number(t[0])], p = markByCar187[Number(t[1])];
-            return (h === '◯' && (p === '◎' || p === '☆')) || (h === 'T' && p === '◎');
-          };
-          const kept187 = selected.filter(t => !isCut187(t));
-          if (kept187.length) { selected.length = 0; kept187.forEach(t => selected.push(t)); }
-        }
-      } catch (e) {}
-      // 台数6以上の◎◯細流し（v3.188、帯67のみ）: 台数6/7で◎◯決着した971件を解剖すると、3着は△・✕・●で74%を占め、
-      // 3連単が拾えなかった主因は3着外し（108件）ではなくペア券自体の不在（736件）だった（T2/T3の移籍とv3.187の切除の複合）。
-      // 台数6以上のレースだけ、◎→◯・◯→◎×3着{△・✕・●}の細い流しを戻す（カレッタの深掘りからの処方）。
-      // 事前シミュレーション: 対象5,251Rで+4.8点/R・新規的中605・追加層回収69.5%・万車+16。全体では17.81→18.91点/R・的中35.0→37.7%・回収87.2→86.2%。
-      try {
-        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (win || []).length >= 6) {
-          const markByCar188 = {};
-          (res.entries || []).forEach(e => { markByCar188[Number(e.car)] = e.mark; });
-          const allCars188 = (res.entries || []).map(e => Number(e.car));
-          const hon188 = allCars188.find(c => markByCar188[c] === '◎');
-          const tai188 = allCars188.find(c => markByCar188[c] === '◯');
-          if (hon188 != null && tai188 != null) {
-            const thirds188 = allCars188.filter(c => ['△', '✕', '●'].includes(markByCar188[c]));
-            [[hon188, tai188], [tai188, hon188]].forEach(([a, b]) => {
-              thirds188.forEach(th => {
-                if (th === a || th === b) return;
-                const tk = [a, b, th];
-                if (!selected.some(t => t[0] === tk[0] && t[1] === tk[1] && t[2] === tk[2])) selected.push(tk);
-              });
-            });
-          }
-        }
-      } catch (e) {}
-      // 【第2段階：単勝台数ステージ】(v3.187〜) 買い目が決まった後に台数を数え、台数ごとに実測した調整だけを最後に掛ける。
-      // 台数5の内臓脂肪カット（v3.189、帯67のみ）: 同じペアでも台数で生死が分かれる（✕>✖は台数4で94.1%・台数6/7で83.7%の筋肉だが
-      // 台数5では52.0%の脂肪）。台数5のレースだけ、回収55%未満の内臓脂肪ペア（✕>✖ 52.0%・◎>⑳ 47.5%・◎>▲ 41.3%・
-      // ✕>◯ 36.1%・△>✖ 33.7%）を本線3連単から外す。皮下脂肪（◯>● 59.0%・△>◎ 65.5%・◯>△ 68.5%）はクッションとして残す。
-      // 事前シミュレーション: 切除層14,416点・回収46.0%。全体では18.91→18.29点/R・的中37.7→37.2%・回収86.2→87.5%・万車791→773。
-      try {
-        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (win || []).length === 5 && selected.length) {
-          const markByCar189 = {};
-          (res.entries || []).forEach(e => { markByCar189[Number(e.car)] = e.mark; });
-          const cut189 = ['✕>✖', '◎>⑳', '◎>▲', '✕>◯', '△>✖'];
-          const kept189 = selected.filter(t => !cut189.includes((markByCar189[Number(t[0])] || '') + '>' + (markByCar189[Number(t[1])] || '')));
-          if (kept189.length && kept189.length !== selected.length) { selected.length = 0; kept189.forEach(t => selected.push(t)); }
         }
       } catch (e) {}
       // 本線3連単のセル切除（v3.212、帯67のみ・ガールズ対象外）: 頭ペア×層×形×単勝台数まで割って、
@@ -9206,7 +9206,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.294';
+    const APP_RELEASE_LABEL = '更新版 v3.295';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
