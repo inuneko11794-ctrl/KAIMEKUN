@@ -9025,8 +9025,27 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         });
         const copyBtn = document.getElementById('pendingCopySelectedBtn');
         if (copyBtn) copyBtn.addEventListener('click', async () => {
-          const orderedIdx = [...panel.querySelectorAll('[data-pending-idx]')].map(el => Number(el.getAttribute('data-pending-idx')));
-          const idxs = orderedIdx.filter(i => pendingSelected.has(i));
+          const dateOfC = r => (r.eventDate || r.dataEntryDate || '9999-99-99');
+          const timeOfC = r => (r.startTime || '99:99');
+          const venueOfC = r => { const m = String(r.id || '').match(/^(.+?)\d+R/); return m ? m[1] : String(r.id || ''); };
+          const numOfC = r => { const m = String(r.id || '').match(/(\d+)R/); return m ? parseInt(m[1], 10) : 999; };
+          const cmpSC = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+          const baseCmpC = (a, b) => cmpSC(dateOfC(allRaces[a]), dateOfC(allRaces[b])) || cmpSC(timeOfC(allRaces[a]), timeOfC(allRaces[b])) || cmpSC(venueOfC(allRaces[a]), venueOfC(allRaces[b])) || numOfC(allRaces[a]) - numOfC(allRaces[b]) || a - b;
+          const selIdxs = [...pendingSelected].filter(i => i >= 0 && i < allRaces.length && allRaces[i]);
+          let idxs;
+          if (pendingSheetMode === 'chaos') {
+            const rankCacheC = new Map();
+            const rankOfC = i => {
+              if (!rankCacheC.has(i)) {
+                let cs = null; try { cs = chaosSummaryForRace(allRaces[i]); } catch (e) {}
+                rankCacheC.set(i, !cs ? -3 : cs.girls ? -2 : cs.tier);
+              }
+              return rankCacheC.get(i);
+            };
+            idxs = selIdxs.sort((a, b) => rankOfC(b) - rankOfC(a) || baseCmpC(a, b));
+          } else {
+            idxs = selIdxs.sort(baseCmpC);
+          }
           if (!idxs.length) { showToast('⚠️ 選択がありません'); return; }
           const fmtC = (arr, kind) => compactTicketTokens(arr, kind).join('\u3000');
           const facesC = { '-1': '☀️ 超堅 \uD83E\uDD8B', '0': '🌤️ T0 \uD83D\uDC15', '1': '☁️ T1 \uD83D\uDC08', '2': '🌧️ T2 \uD83D\uDC12', '3': '⛈️ T3 \uD83D\uDC26' };
@@ -9050,7 +9069,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           const text = parts.join('\n\n');
           try { await navigator.clipboard.writeText(text); }
           catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
-          showToast('\uD83D\uDCCB ' + idxs.length + '件をコピーしました');
+          showToast('\uD83D\uDCCB ' + parts.length + '件をコピーしました');
         });
         const cancel = document.getElementById('pendingSelectCancelBtn');
         if (cancel) cancel.addEventListener('click', () => { pendingSelected.clear(); pendingSelectMode = false; renderPendingSheet(); });
@@ -9691,7 +9710,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.314';
+    const APP_RELEASE_LABEL = '更新版 v3.315';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
