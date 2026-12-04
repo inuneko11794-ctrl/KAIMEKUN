@@ -8096,6 +8096,18 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T0×3-2-1-1は2車単を買わない（v3.304、帯67のみ・ガールズ対象外。鉄板級は超堅のため対象外）:
+      // 効いてる3連単（1点あたり85円）と3連複（v3.303の単騎3連複を含む）はそのまま買い、2車単（本線・厳選とも）を出さない。
+      // 実測（帯67 T0×3-2-1-1・1,756R）: 2車単は1点あたり64円と一番弱く、広く浅い網で当たってもトントンにほぼ届かない
+      // （2車単のおかげのトントンは124件）。全落としで点数30,612→13,953・トントン329→325（−4）・全ハズレ626→1,089（+463）。
+      // 3連単全落とし案はトントン−67で不採用、3連複全落とし案もカレッタが差し戻し。カレッタ決定「2車単が無し」で採用。
+      // 単勝は従来通り（v3.273と同じく確定済みの単勝には触れない）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && chaosTierOf(res).tier === 0) {
+          const lens304 = (res.lines || []).map(g => (g || []).length).sort((a, b) => b - a);
+          if (lens304.join('-') === '3-2-1-1') { if (Array.isArray(exacta)) exacta.length = 0; if (Array.isArray(selectExacta)) selectExacta.length = 0; }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -9387,7 +9399,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.303';
+    const APP_RELEASE_LABEL = '更新版 v3.304';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
