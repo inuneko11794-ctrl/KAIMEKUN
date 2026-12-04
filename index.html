@@ -3051,18 +3051,21 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       };
     }
 
-    const ADAPTIVE_POINT_KEY = 'kaimekun_reason_points_v2';
+    const ADAPTIVE_POINT_KEY = 'kaimekun_reason_points_v3';
     const ADAPTIVE_POINT_KEY_V1 = 'kaimekun_reason_points_v1';
     const ADAPTIVE_FEATURES = ['mark','lineRole','markRelation','lineOrder'];
     const ADAPTIVE_REASON_LABELS = {mark:'印配置',lineRole:'ライン内位置',markRelation:'番手の印関係',lineOrder:'ライン番号'};
+    // 根拠ポイントの初期値（v3.307）: 全25,477Rの反実仮想アブレーション実測（要素を1つずつ無効化したΔ的中を±1.5スケールへ変換）で直接設定。
+    // 実測Δ（帯67）: exa 印配置+52・ライン内位置+31・ライン番号+27・番手関係+23／tri 印配置+123・ライン内位置+6・他はノイズ〜0。帯89は全要素Δほぼ0。
+    // 旧蓄積値（全要素マイナス寄り）とは符号が逆で、盤面比較でも提案値が優位（トントン+11・全ハズレ−25 vs 旧蓄積値）。以後の±学習はこの値を起点に v3 キーへ蓄積する。
+    const ADAPTIVE_POINT_DEFAULTS = { exa: { mark: 1.5, lineRole: 0.9, markRelation: 0.7, lineOrder: 0.8 }, tri: { mark: 1.5, lineRole: 0.05, markRelation: 0, lineOrder: 0 } };
     function clampAdaptiveSet(src){return Object.fromEntries(ADAPTIVE_FEATURES.map(k=>[k,Math.max(-1.5,Math.min(1.5,Number(src&&src[k])||0))]));}
     function loadAdaptivePoints() {
       try {
         const saved=JSON.parse(localStorage.getItem(ADAPTIVE_POINT_KEY)||'null');
         if (saved && (saved.exa || saved.tri)) return { exa: clampAdaptiveSet(saved.exa), tri: clampAdaptiveSet(saved.tri) };
-        const legacy=clampAdaptiveSet(JSON.parse(localStorage.getItem(ADAPTIVE_POINT_KEY_V1)||'{}'));
-        return { exa: {...legacy}, tri: {...legacy} };
-      } catch(e) { return { exa:{mark:0,lineRole:0,markRelation:0,lineOrder:0}, tri:{mark:0,lineRole:0,markRelation:0,lineOrder:0} }; }
+        return { exa: {...ADAPTIVE_POINT_DEFAULTS.exa}, tri: {...ADAPTIVE_POINT_DEFAULTS.tri} };
+      } catch(e) { return { exa: {...ADAPTIVE_POINT_DEFAULTS.exa}, tri: {...ADAPTIVE_POINT_DEFAULTS.tri} }; }
     }
     let adaptiveReasonPoints=loadAdaptivePoints();
     function saveAdaptivePoints(){if(DEMO_MODE)return;try{localStorage.setItem(ADAPTIVE_POINT_KEY,JSON.stringify(adaptiveReasonPoints));}catch(e){}}
@@ -4966,8 +4969,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     });
     document.getElementById('resetAdaptivePointsBtn').addEventListener('click', () => {
       if (!confirm('蓄積した理由別の学習ポイントを初期化します。レース記録・CSV基準値は削除しません。よろしいですか？')) return;
-      adaptiveReasonPoints = { exa:{mark:0,lineRole:0,markRelation:0,lineOrder:0}, tri:{mark:0,lineRole:0,markRelation:0,lineOrder:0} };
-      try { localStorage.removeItem(ADAPTIVE_POINT_KEY); localStorage.removeItem(ADAPTIVE_POINT_KEY_V1); } catch(e) {}
+      adaptiveReasonPoints = { exa: {...ADAPTIVE_POINT_DEFAULTS.exa}, tri: {...ADAPTIVE_POINT_DEFAULTS.tri} };
+      try { localStorage.removeItem(ADAPTIVE_POINT_KEY); localStorage.removeItem(ADAPTIVE_POINT_KEY_V1); localStorage.removeItem('kaimekun_reason_points_v2'); } catch(e) {}
       saveAdaptivePoints();
       renderCurrentRace();
       renderBetLab();
@@ -9506,7 +9509,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.306';
+    const APP_RELEASE_LABEL = '更新版 v3.307';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
