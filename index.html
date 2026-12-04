@@ -8393,6 +8393,26 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               if (bi296 != null) { const k = hon296 + '-' + bi296; if (!haveE296.has(k)) { haveE296.add(k); exacta.push([hon296, bi296]); } }
             }
           } catch (e) {}
+          // v3.311: ガールズ本線2車単に「単勝軸×α」の不足ペアを追加（カレッタ発案・合体済みガールズ132件で測定 girls_exa_add_1204）。
+          // 単勝集合の各車を頭に、相手α（並び順で最後尾の車ではなく車番5以下）への順序ペアのうち、
+          // 本線・厳選のどちらにも無いものだけを本線2車単へ追加する。現行ペアは一切削らない「追加形」。
+          // 測定（α版・132件）: 追加+7.50点/R（総点数/R 27.02→32.84）・2車単的中106→125・補い71→90/97件・全額53→65・
+          // トントン25→23・全ハズレ2不変。補い失敗の穴（勝ち車∈単勝なのにペア無し24件）のうち19件が新たに補いになり、現行の補い71件は全保持。
+          try {
+            const seqG311 = (res.lines || []).flatMap(g => (g || []).map(Number));
+            const lastG311 = seqG311[seqG311.length - 1];
+            const alphaG311 = new Set(allCarsG.filter(c => c !== lastG311 && c <= 5));
+            const haveE311 = new Set();
+            exacta.forEach(t => haveE311.add(Number(t[0]) + '-' + Number(t[1])));
+            selectExacta.forEach(t => haveE311.add(Number(t[0]) + '-' + Number(t[1])));
+            (win || []).map(Number).forEach(w => {
+              alphaG311.forEach(p => {
+                if (p === w) return;
+                const k = w + '-' + p;
+                if (!haveE311.has(k)) { haveE311.add(k); exacta.push([w, p]); }
+              });
+            });
+          } catch (e) {}
         }
       } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
@@ -9581,7 +9601,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.310';
+    const APP_RELEASE_LABEL = '更新版 v3.311';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
