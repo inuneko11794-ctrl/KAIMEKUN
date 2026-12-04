@@ -8253,6 +8253,31 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T1×3-3-1の単騎軸3連複（v3.313、帯67のみ・ガールズ対象外）: {◎, 単騎, 残り全車} の3連複組を特別枠へ追加（3連単・2車単・単勝には触れない）。
+      // 実測（帯67 T1×3-3-1・119R、t1_331解剖）: 現行3連複カバー50件 → 追加で70件（+20）。お金盤面（2車単+3連単）には影響しないカバーだけの追加。
+      // 同セルの券種手術は v3.308（厳選2車単の置換S1）。カレッタから判断を委任され、薬用石鹸の決定で採用（2026-12-04）。遺伝子#81。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && chaosTierOf(res).tier === 1) {
+          const lens313 = (res.lines || []).map(g => (g || []).length).sort((a, b) => b - a);
+          if (lens313.join('-') === '3-3-1') {
+            const byMark313 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) byMark313[e.mark] = Number(e.car); });
+            const hon313 = byMark313['◎'];
+            const tankiLine313 = (res.lines || []).find(g => (g || []).length === 1) || [];
+            const tanki313 = tankiLine313.length ? Number(tankiLine313[0]) : null;
+            if (hon313 && tanki313 && hon313 !== tanki313) {
+              const have313 = new Set([...(selected || []), ...(selectTrifecta || []), ...trioSpecial282].map(t => [Number(t[0]), Number(t[1]), Number(t[2])].sort((a, b) => a - b).join('-')));
+              (res.entries || []).forEach(e => {
+                const c313 = Number(e.car);
+                if (c313 === hon313 || c313 === tanki313) return;
+                const t313 = [hon313, tanki313, c313].sort((a, b) => a - b);
+                const k313 = t313.join('-');
+                if (!have313.has(k313)) { trioSpecial282.push(t313); have313.add(k313); }
+              });
+            }
+          }
+        }
+      } catch (e) {}
       // T0×3-2-1-1は2車単を買わない（v3.304、帯67のみ・ガールズ対象外。鉄板級は超堅のため対象外）:
       // 効いてる3連単（1点あたり85円）と3連複（v3.303の単騎3連複を含む）はそのまま買い、2車単（本線・厳選とも）を出さない。
       // 実測（帯67 T0×3-2-1-1・1,756R）: 2車単は1点あたり64円と一番弱く、広く浅い網で当たってもトントンにほぼ届かない
@@ -9628,7 +9653,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.312';
+    const APP_RELEASE_LABEL = '更新版 v3.313';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
