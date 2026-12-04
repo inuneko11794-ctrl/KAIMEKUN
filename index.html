@@ -9054,7 +9054,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             const r = allRaces[i]; if (!r) continue;
             if (pendingSheetMode === 'chaos') {
               let face = '';
-              try { const cs = chaosSummaryForRace(r); if (cs) face = cs.girls ? '対象外' : (facesC[String(cs.tier)] || ''); } catch (e) {}
+              try { const cs = chaosSummaryForRace(r); if (cs) { if (cs.girls) face = '対象外'; else { face = facesC[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; } } } catch (e) {}
               parts.push(r.id + (face ? ' ' + face : ''));
             } else {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
@@ -9710,7 +9710,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.315';
+    const APP_RELEASE_LABEL = '更新版 v3.316';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
