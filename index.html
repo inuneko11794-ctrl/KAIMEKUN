@@ -8108,6 +8108,29 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (lens304.join('-') === '3-2-1-1') { if (Array.isArray(exacta)) exacta.length = 0; if (Array.isArray(selectExacta)) selectExacta.length = 0; }
         }
       } catch (e) {}
+      // ◎頭×他ライン先頭の2車単（v3.305、帯67・T0のみ・ガールズ対象外）:
+      // T0のハズレの本体「1-2着が別ライン」への網。◎のライン以外の複数車ラインの先頭へのペアを未保有分だけ本線2車単へ追加（単騎ラインの先頭は除く細分版）。
+      // 実測（帯67 T0・14,852R）: 追加16,675点（1.12点/R）・新規的中は細分版で全ハズレ−554・トントン+41。前期・後期ともプラス（フル版で+17/+26）。
+      // 単純追加は通常トントンを希釈するが、これはハズレの型そのものへの網のため増えた。カレッタ決定で細分版を採用。
+      // ※ v3.304ブロックより後ろで実行する（3-2-1-1では◎→もう一方の複数車ライン先頭の1種だけが戻る形が実測の前提）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && chaosTierOf(res).tier === 0) {
+          const byMark305 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) byMark305[e.mark] = Number(e.car); });
+          const hon305 = byMark305['◎'];
+          if (hon305) {
+            const myLine305 = (res.lines || []).find(g => (g || []).map(Number).includes(hon305)) || [];
+            const held305 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
+            (res.lines || []).forEach(g => {
+              if (!g || g.length < 2) return;
+              const head305 = Number(g[0]);
+              if (myLine305.map(Number).includes(head305)) return;
+              const key305 = hon305 + '-' + head305;
+              if (!held305.has(key305)) { exacta.push([hon305, head305]); held305.add(key305); }
+            });
+          }
+        }
+      } catch (e) {}
       // ガールズの買い目（v3.164）: 全員単騎ではライン前提の本線が機能しないため、本線2車単は厳選2車単に置き換え、
       // 本線3連単は厳選ペアから3着を流す（3着の✕は除く）。実測（2026-11・94R）: 厳選2車単96.1%、流し110.2%、✕の3着層は20.9%。
       // v3.167: 本線3連単の3着を {◎,◯,△, α} に限定（α＝車番5以下・並び最後尾でない単騎T、v3.165の厳選と同じ定義）。
@@ -9399,7 +9422,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.304';
+    const APP_RELEASE_LABEL = '更新版 v3.305';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
