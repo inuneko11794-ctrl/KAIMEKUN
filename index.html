@@ -8930,7 +8930,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             } else {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
               if (!t) { parts.push(r.id); continue; }
-              const lines = [r.id, '3連単 ' + (fmtC(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmtC(t.exacta, 'exa') || '該当なし')];
+              const trioC = [...trioTokens(t.trifecta), ...trioSpecialTokens(t)];
+              const lines = [r.id, '3連単 ' + (fmtC(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmtC(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trioC.join(' ') || '該当なし')];
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単 ' + fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単 ' + fmtC(t.selectExacta, 'exa'));
               parts.push(lines.join('\n'));
@@ -9580,7 +9581,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.309';
+    const APP_RELEASE_LABEL = '更新版 v3.310';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
