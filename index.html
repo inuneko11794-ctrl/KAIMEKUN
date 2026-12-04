@@ -8027,6 +8027,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // ◯✕✖ライン丸ごとの2車単追加（v3.302、カレッタ発見・決定／帯67のみ・ガールズ対象外・鉄板級は対象外）:
+      // ラインの先頭3人が ◯-✕-✖ の並びのレースは帯67で460件。✖は変換ルール上「✕の真後ろの無印」が化けた姿で
+      // 必ず同じラインの3番手にしか生まれないため、この形は「ライン丸ごと」の形と同義になる。
+      // そのライン内の3連単BOXは単独で払戻率149.8%（的中41件・8.9%）だが、現行ブックへの追加では
+      // 既的中16件と重なり、賭け金増でトントンの足を引く（トントン−10）。2車単版（ライン内6ペア）は
+      // ペア的中90件（19.6%）・追加2,166点・トントン−8・全ハズレ−30と盤面のバランスが最良のためこちらを採用。
+      // ルパン一味（★☆）の有無では効果が変わらない（いない時の方が全ハズレ減が大きい）ため一味条件は付けない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          if (!solidLockOf(res, predictUpsetForRace(race.id, res, getDnaFreqMapCached()))) {
+            const markByCar302 = {};
+            (res.entries || []).forEach(e => { markByCar302[Number(e.car)] = e.mark; });
+            const held302 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
+            (res.lines || []).forEach(g => {
+              if (!g || g.length < 3) return;
+              const c302 = [Number(g[0]), Number(g[1]), Number(g[2])];
+              if (markByCar302[c302[0]] !== '◯' || markByCar302[c302[1]] !== '✕' || markByCar302[c302[2]] !== '✖') return;
+              c302.forEach(a302 => c302.forEach(b302 => {
+                if (a302 === b302) return;
+                const k302 = a302 + '-' + b302;
+                if (held302.has(k302)) return;
+                exacta.push([a302, b302]);
+                held302.add(k302);
+              }));
+            });
+          }
+        }
+      } catch (e) {}
       // 3連複の特別枠（v3.282、帯89のみ・ガールズ対象外）: 本線3連単の全頭ペアに「3着＝8番車」を足した集合を
       // 3連複だけの特別枠として別に持つ（3連単・2車単・厳選・単勝には触れない）。カレッタ指示「3連複だけ入れて特別枠で」。
       // 実測（帯89・2,435R）: 8番車の3着内率15.3%（9車）と一番来ない車番だが、現行3連複が8絡みの着順を224件外しており、
@@ -9335,7 +9363,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.301';
+    const APP_RELEASE_LABEL = '更新版 v3.302';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
