@@ -8948,6 +8948,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         return { girls: false, text, disp, tier: ct.tier, solid };
       } catch (e) { return null; }
     }
+    // 荒れ系の追加マーク（v3.320・表示専用）: 分子の熱／🌋荒れ極／⚗️沈殿型を、開催リスト・レース詳細と
+    // 同じ判定（moleculeHeatOf／chaosPoleOf／sedimentOf）・同じ表記で返す。灼熱＝T3×激熱の併記も開催リストと同一。
+    // 戻り値: { heat: '🌡灼熱' 等（なければ ''）, pole: bool, sed: bool }。ガールズ・判定不可は全て空（各ヘルパーの対象外ルールに従う）。
+    function chaosHeatMarksOf(r) {
+      const out = { heat: '', pole: false, sed: false };
+      try {
+        const res = analyzeRace(r);
+        if (!res || res.isGirlsRace) return out;
+        const mh = moleculeHeatOf(res, r);
+        if (mh) {
+          let shk = false;
+          try { shk = chaosTierOf(res).tier === 3 && mh.band === '激熱'; } catch (e) {}
+          out.heat = '🌡' + (shk ? '灼熱' : mh.band);
+        }
+        try { out.pole = !!chaosPoleOf(res, predictUpsetForRace(r.id, res, getDnaFreqMapCached()), r); } catch (e) {}
+        try { out.sed = !!sedimentOf(res, r); } catch (e) {}
+      } catch (e) {}
+      return out;
+    }
+    // 追加マークをフェイス文字列の後ろへ足す断片（並びは開催リストと同じ: 熱→荒れ極→沈殿型）
+    function chaosHeatMarksSuffix(r) {
+      const hm = chaosHeatMarksOf(r);
+      let s = '';
+      if (hm.heat) s += ' ' + hm.heat;
+      if (hm.pole) s += ' 🌋荒れ極';
+      if (hm.sed) s += ' ⚗️沈殿型';
+      return s;
+    }
     const pendingSheetBtn = document.getElementById('pendingSheetBtn');
     if (pendingSheetBtn) pendingSheetBtn.addEventListener('click', () => {
       const panel = document.getElementById('pendingSheetPanel');
@@ -9007,7 +9035,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         if (cs) {
           const rn = numOf(r);
           const rLabel = (rn !== 999 ? rn : gi + 1) + 'R';
-          chaosLines.push(rLabel + ' ' + (cs.girls ? '対象外' : cs.text));
+          let cline = rLabel + ' ' + (cs.girls ? '対象外' : cs.text);
+          if (!cs.girls) { const hm = chaosHeatMarksOf(r); if (hm.heat) cline += '・' + hm.heat; if (hm.pole) cline += '・🌋荒れ極'; if (hm.sed) cline += '・⚗️沈殿型'; }
+          chaosLines.push(cline);
           if (cs.girls) girlsCount++;
           else {
             tierCounts[cs.tier] = (tierCounts[cs.tier] || 0) + 1;
@@ -9136,7 +9166,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             const r = allRaces[i]; if (!r) continue;
             if (pendingSheetMode === 'chaos') {
               let face = '';
-              try { const cs = chaosSummaryForRace(r); if (cs) { if (cs.girls) face = '対象外'; else { face = facesC[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; } } } catch (e) {}
+              try { const cs = chaosSummaryForRace(r); if (cs) { if (cs.girls) face = '対象外'; else { face = facesC[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); } } } catch (e) {}
               parts.push(r.id + (face ? ' ' + face : ''));
             } else {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
@@ -9214,7 +9244,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           let face = '';
           if (cs) {
             if (cs.girls) face = '対象外';
-            else { face = faces[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; }
+            else { face = faces[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); }
           }
           cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span></div>';
           ctexts.push(r.id + ' ' + face);
@@ -9792,7 +9822,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.319';
+    const APP_RELEASE_LABEL = '更新版 v3.320';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
