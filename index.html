@@ -8631,6 +8631,30 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 候補2台の ★→◎ カット（v3.324、帯67のみ・ガールズ対象外・カレッタ決定）: 候補台数（v3.323と同じ定義）が2台のレースでは、本線・厳選2車単から ★→◎ のペアだけを除去する（★→☆は残す）。
+      // 実測（帯67・候補2台10,535件）: ★の勝ちは番手から100%で、2着は ☆ 31.7%（中央値4,460円）が最大。うちの保有は ★→◎ 4,128点・的中27件（0.7%）・払戻203,890円と
+      // ★→☆ 4,127点・的中44件（1.1%）・払戻246,180円の2種のみで、◎側が1点あたりの仕事が小さい。★頭の全切り（省8,255点・全ハズレ+54）より、
+      // ★→◎だけのカットは全ハズレ+20で済み、トントン2,151→2,168・差し引き+208,910円（1R平均 省0.39点・失19円）。☆頭はカレッタ決定で全て残す。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const MB324 = { '◎': 5, '◯': 4, '△': 3, '✕': 2.5, '⑳': 2, '●': 2, '▲': 1.5, '✖': 1.5, '☆': 1, '★': 1, '星': 0.5, 'T': 1.5 };
+          const markByCar324 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar324[Number(e.car)] = e.mark; });
+          let top324 = -Infinity; const sc324 = {};
+          (res.lines || []).forEach(L => { (L || []).forEach((car, i) => { const pos = L.length === 1 ? 1.5 : i === 0 ? 2 : i === 1 ? 1 : 0; const v = (MB324[markByCar324[Number(car)]] || 0) + pos; sc324[Number(car)] = v; if (v > top324) top324 = v; }); });
+          const cand324 = Object.values(sc324).filter(v => v >= top324 - 2).length;
+          if (cand324 === 2) {
+            const byMark324 = {};
+            Object.keys(markByCar324).forEach(c => { byMark324[markByCar324[c]] = Number(c); });
+            const star324 = byMark324['★'], hon324 = byMark324['◎'];
+            if (star324 && hon324) {
+              const cut324 = t => Number(t[0]) === star324 && Number(t[1]) === hon324;
+              for (let i = (exacta || []).length - 1; i >= 0; i--) if (cut324(exacta[i])) exacta.splice(i, 1);
+              for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cut324(selectExacta[i])) selectExacta.splice(i, 1);
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -9937,7 +9961,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.323';
+    const APP_RELEASE_LABEL = '更新版 v3.324';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
