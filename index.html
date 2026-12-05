@@ -10653,7 +10653,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       for(var k in cineLayers){ if(scenes[k].classList.contains('on')) { active=k; break; } }
       if(active){
         var layer=cineLayers[active], cv=layer.canvas, ctx=layer.ctx, rect=scenes[active].getBoundingClientRect();
-        var dpr=Math.min(window.devicePixelRatio||1,1.5), w=Math.max(1,Math.floor(rect.width*dpr)), h=Math.max(1,Math.floor(rect.height*dpr));
+        var dpr=Math.min(window.devicePixelRatio||1,(window.innerWidth<=700?1.15:1.5)), w=Math.max(1,Math.floor(rect.width*dpr)), h=Math.max(1,Math.floor(rect.height*dpr));
         if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;layer.w=w;layer.h=h;}
         ctx.setTransform(dpr,0,0,dpr,0,0); var W=rect.width,H=rect.height,t=now*.001;
         ctx.clearRect(0,0,W,H); ctx.globalCompositeOperation='lighter';
@@ -10941,11 +10941,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         order.forEach(function(k){ if (scenes[k].style.display !== 'none' && k !== key) leaving = scenes[k]; });
         var sc = scenes[key];
         sc.style.display = 'block'; void sc.offsetWidth; sc.classList.add('on');
-        sc.querySelectorAll('video').forEach(function(v){ try { v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} });
-        try { sc.animate([{ opacity:0 }, { opacity:1 }], { duration:2400, easing:'cubic-bezier(.45,.05,.55,.95)', fill:'forwards' }); } catch (e) {}
+        sc.querySelectorAll('video').forEach(function(v){ try { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {} });
+        try { sc.animate([{ opacity:0, filter:'brightness(.82)' }, { opacity:1, filter:'brightness(1)' }], { duration:1900, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' }); } catch (e) {}
         if (leaving) {
           leaving.classList.remove('on');
-          try { leaving.animate([{ opacity:1 }, { opacity:0 }], { duration:2200, easing:'cubic-bezier(.45,.05,.55,.95)', fill:'forwards' }); } catch (e) {}
+          try { leaving.animate([{ opacity:1 }, { opacity:0 }], { duration:1900, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' }); } catch (e) {}
           setTimeout(function(){ if (leaving !== sc) leaving.style.display = 'none'; }, 2250);
         }
         label.textContent = names[key]; curKey = key; cue(key);
@@ -11246,6 +11246,29 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     -webkit-mask: none !important;
     mask: none !important;
   }
+</style>
+<style id="opening-smooth-pass">
+
+/* OPENING SMOOTH PASS — continuous camera motion + lighter mobile compositing */
+#bootShow .bs-scene{isolation:isolate;backface-visibility:hidden}
+#bootShow .bs-bg{backface-visibility:hidden;transform:translateZ(0);filter:saturate(1.22) contrast(1.06)!important}
+#bootShow .bs-scene[data-scene="art"].on .bs-bg{animation:openingArtGlide 2.8s cubic-bezier(.45,0,.55,1) both!important}
+#bootShow .bs-scene[data-scene="music"].on .bs-bg{animation:openingMusicGlide 4.6s cubic-bezier(.45,0,.55,1) both!important}
+#bootShow .bs-scene[data-scene="space"].on .bs-bg{animation:openingSpaceGlide 2.8s cubic-bezier(.45,0,.55,1) both!important}
+#bootShow .bs-scene[data-scene="snipe"].on .bs-bg{animation:openingSnipeGlide 10.2s cubic-bezier(.45,0,.55,1) both!important}
+#bootShow .bs-scene[data-scene="keirin"].on .bs-bg{animation:openingKeirinGlide 7s cubic-bezier(.45,0,.55,1) both!important}
+@keyframes openingArtGlide{0%{transform:translate3d(0,2.2%,0) scale(1.16)}50%{transform:translate3d(-1.1%,-.4%,0) scale(1.12)}100%{transform:translate3d(.4%,-.8%,0) scale(1.09)}}
+@keyframes openingMusicGlide{0%{transform:translate3d(1.6%,.8%,0) scale(1.15) rotate(-.25deg)}50%{transform:translate3d(-.8%,-.4%,0) scale(1.11) rotate(.12deg)}100%{transform:translate3d(.5%,.2%,0) scale(1.08) rotate(0)}}
+@keyframes openingSpaceGlide{0%{transform:translate3d(0,0,0) scale(1.08)}100%{transform:translate3d(0,0,0) scale(1.2)}}
+@keyframes openingSnipeGlide{0%{transform:translate3d(1.2%,.6%,0) scale(1.09)}38%{transform:translate3d(-.6%,-.3%,0) scale(1.13)}72%{transform:translate3d(.35%,-.5%,0) scale(1.16)}100%{transform:translate3d(-.25%,0,0) scale(1.18)}}
+@keyframes openingKeirinGlide{0%{transform:translate3d(0,1.4%,0) scale(1.08)}35%{transform:translate3d(-.8%,.1%,0) scale(1.12)}70%{transform:translate3d(.55%,-.35%,0) scale(1.16)}100%{transform:translate3d(0,-.5%,0) scale(1.18)}}
+#bootShow .bs-scene.on .bs-text{animation:openingTextRiseSmooth 1.65s cubic-bezier(.2,.85,.25,1) both!important}
+@keyframes openingTextRiseSmooth{0%{opacity:0;transform:perspective(900px) rotateX(32deg) translate3d(0,24px,0) scale(.94);filter:blur(7px)}65%{opacity:1;transform:perspective(900px) rotateX(-2deg) translate3d(0,-2px,0) scale(1.015);filter:blur(0)}100%{opacity:1;transform:perspective(900px) rotateX(0) translate3d(0,0,0) scale(1);filter:blur(0)}}
+#bootShow .bs-scene.on .bs-phrase{animation:openingPhraseFade 1.35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes openingPhraseFade{0%{opacity:0;transform:translate3d(0,14px,0);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@media(max-width:700px){#bootShow .opening-cine-layer{opacity:.72!important}#bootShow:after{opacity:.65}}
+@media(prefers-reduced-motion:reduce){#bootShow .bs-scene.on .bs-bg,#bootShow .bs-scene.on .bs-text,#bootShow .bs-scene.on .bs-phrase{animation:none!important}}
+
 </style>
 
 </body>
