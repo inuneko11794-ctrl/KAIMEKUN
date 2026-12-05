@@ -1794,9 +1794,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       blocks.forEach((blk, idx) => {
         const lines = blk.split(/\r?\n/);
         const title = lines[0].trim() || `MD-RACE #${idx + 1}`;
-        let rawFormation = '', parsedLines = [], resultOrder = '', payout = null, exactaPayout = null, eventDate = '', startTime = '';
+        let rawFormation = '', parsedLines = [], resultOrder = '', payout = null, exactaPayout = null, eventDate = '', startTime = '', meetingName = '';
         const entries = [];
         lines.forEach(line => {
+          if (!meetingName) {
+            const mm = line.match(/^\|\s*開催\s*\|\s*([^|]+)\|/);
+            if (mm) meetingName = mm[1].trim();
+          }
           if (!eventDate && line.includes('開催日')) {
             const dm = line.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/) || line.match(/(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/);
             if (dm) eventDate = `${dm[1]}-${String(dm[2]).padStart(2, '0')}-${String(dm[3]).padStart(2, '0')}`;
@@ -1827,7 +1831,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             entries.push({ car: parseInt(tableMatch[1], 10), name: tableMatch[2].trim(), rawMark: tableMatch[7].trim() });
           }
         });
-        if (entries.length >= 5) races.push({ id: normalizeGirlsTitle(title), recordedAt: new Date().toISOString(), eventDate, startTime, rawFormation, lines: parsedLines, resultOrder, payout, exactaPayout, entries });
+        if (entries.length >= 5) races.push({ id: normalizeGirlsTitle(title), recordedAt: new Date().toISOString(), eventDate, startTime, meetingName, rawFormation, lines: parsedLines, resultOrder, payout, exactaPayout, entries });
       });
       return races;
     }
@@ -2546,6 +2550,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const existingByKey = new Map(allRaces.map((r, i) => [keyOf(r), i]));
       const batchKeys = new Set();
       const toAdd = [];
+      const touchedIdx = [];
       let dupCount = 0;
       importedRaces.forEach(race => {
         const key = keyOf(race);
@@ -2554,6 +2559,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const idx = existingByKey.get(key);
         if (idx === undefined) { toAdd.push(race); return; }
         dupCount++;
+        touchedIdx.push(idx);
         const ex = allRaces[idx];
         if (!ex.eventDate && race.eventDate) ex.eventDate = race.eventDate;
         if (!ex.startTime && race.startTime) ex.startTime = race.startTime;
@@ -2581,6 +2587,21 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       lastInstantMdSignature = '';
       renderInstantResultEntryRows();
       showToast(`MDから ${toAdd.length}レースを日付・配当付きで一覧へ登録しました` + (dupCount ? `（重複 ${dupCount}件は統合・スキップ）` : ''));
+      // v3.319: 取り込んだ開催にレース番号の歯抜けがあれば、その場で警告する（表示専用・買い目無関係）
+      try {
+        const gapVenueOf = r => { const m = String(r && r.id || '').match(/^(.+?)\d+R/); return m ? m[1] : String(r && r.id || ''); };
+        const touchedKeys = new Set();
+        touchedIdx.forEach(i => { const r = allRaces[i]; if (r) touchedKeys.add((r.eventDate || r.dataEntryDate || '') + '|' + gapVenueOf(r)); });
+        toAdd.forEach(r => touchedKeys.add((r.eventDate || r.dataEntryDate || '') + '|' + gapVenueOf(r)));
+        const gapWarns = meetingGapInfo(allRaces).filter(g => touchedKeys.has(g.key));
+        if (gapWarns.length) {
+          const warnText = gapWarns.map(meetingGapLabel).join(' ／ ');
+          const statusEl = document.getElementById('instantReadStatus');
+          if (statusEl) statusEl.textContent += ' ／ ' + warnText;
+          showToast(gapWarns.length === 1 ? meetingGapLabel(gapWarns[0]) : '⚠️ ' + gapWarns.length + '開催でレース抜けがあります');
+          if (typeof sfx === 'function') sfx('lose');
+        }
+      } catch (e) {}
     });
 
     document.getElementById('dnaMatchList').addEventListener('click', (ev) => {
@@ -8561,6 +8582,38 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const nums = String(race.resultOrder || '').match(/[1-9]/g);
       return nums ? nums.map(Number).slice(0,3) : [];
     }
+    // ===== レース抜け検知（v3.319、表示・警告専用：買い目には触れない） =====
+    // 開催グルーピングは既存の keyOf と同一: (eventDate || dataEntryDate) + '|' + 会場名（会場はレースIDから抽出）。
+    // 検知対象は「存在するレース番号の最小〜最大の範囲内の歯抜け」のみ。範囲外（末尾の欠け等）は
+    // 開催総数が分からないため対象にしない（誤警報回避）。レース番号が取れないレースは判定から素通し。
+    function meetingGapInfo(races) {
+      const venueOf = r => { const m = String(r && r.id || '').match(/^(.+?)\d+R/); return m ? m[1] : String(r && r.id || ''); };
+      const numOf = r => { const m = String(r && r.id || '').match(/(\d+)R/); return m ? parseInt(m[1], 10) : null; };
+      const groups = new Map();
+      (races || []).forEach(r => {
+        if (!r) return;
+        const n = numOf(r);
+        if (n == null) return;
+        const key = (r.eventDate || r.dataEntryDate || '') + '|' + venueOf(r);
+        if (!groups.has(key)) groups.set(key, { key, venue: venueOf(r), date: r.eventDate || r.dataEntryDate || '', meetingName: '', nums: new Set() });
+        const g = groups.get(key);
+        g.nums.add(n);
+        if (!g.meetingName && r.meetingName) g.meetingName = String(r.meetingName);
+      });
+      const out = [];
+      for (const g of groups.values()) {
+        const sorted = [...g.nums].sort((a, b) => a - b);
+        if (sorted.length < 2) continue;
+        const missing = [];
+        for (let n = sorted[0]; n <= sorted[sorted.length - 1]; n++) if (!g.nums.has(n)) missing.push(n);
+        if (missing.length) out.push({ key: g.key, venue: g.venue, date: g.date, meetingName: g.meetingName, missing });
+      }
+      return out;
+    }
+    function meetingGapLabel(g) {
+      const miss = g.missing.map(n => n + 'R').join('・');
+      return '⚠️ ' + g.venue + (g.meetingName ? '（' + g.meetingName + '）' : '') + '：' + miss + ' が抜けています';
+    }
     function renderMeetingList() {
       const panel = document.getElementById('meetingListPanel');
       if (!panel) return;
@@ -8573,7 +8626,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const numOf = r => { const m = String(r.id || '').match(/(\d+)R/); return m ? parseInt(m[1], 10) : 999; };
       group.sort((a, b) => numOf(a.r) - numOf(b.r));
       const dna = getDnaFreqMapCached();
-      panel.innerHTML = group.map(({ r, i }) => {
+      const gapHere = meetingGapInfo(group.map(x => x.r));
+      const gapNoteHtml = gapHere.length ? '<div class="rounded-xl border border-amber-400/70 bg-amber-500/15 px-3 py-2 text-[12px] font-bold text-amber-200">⚠️ ' + gapHere[0].missing.map(n => n + 'R').join('・') + ' が抜けています（カード未着）</div>' : '';
+      panel.innerHTML = gapNoteHtml + group.map(({ r, i }) => {
         let badges = ''; const selRow = i === currentRaceIdx; const darkPill = 'bg-black/15 border-[#231a03]/60 text-[#231a03]';
         try {
           const res = analyzeRace(r);
@@ -9737,7 +9792,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.318';
+    const APP_RELEASE_LABEL = '更新版 v3.319';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
