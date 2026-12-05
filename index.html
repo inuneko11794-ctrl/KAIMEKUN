@@ -3993,6 +3993,17 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (!sfLine || sfLine === oxLine) return false;
       return groups.some(g => g !== oxLine && g !== sfLine && (g.members || []).length && markOf[Number((g.members || [])[0].car)] === '△');
     }
+    // キャッツ・アイ（v3.322、帯67のみ・表示専用）: 三姉妹ライン = [☆先頭-★番手-星3番手] の3車ライン。
+    // 実測（帯67・25,477R）: [☆★]ラインの3人目は565件全て星（変換順 ☆→★→星 の構造保証）。n=565・高熱率37.2%・万車率31.3%・3連単中央値4,380円。
+    // 参上との重なり443件だが、単独の122件も高熱率37.7%・中央値4,930円と熱い＝姉妹ライン自体が熱の源。
+    // キャスト（カレッタ命名 2026-12-05）: 瞳=☆・泪=★・愛=星／冴羽=◎・海坊主=✕・サングラス=◯。
+    function catsEyeOf(res) {
+      if (!res || res.isGirlsRace) return false;
+      const entries = res.entries || [];
+      if (entries.length < 6 || entries.length > 7) return false;
+      const markOf = {}; entries.forEach(e => { markOf[Number(e.car)] = e.mark; });
+      return (res.lineSummaryList || []).some(g => { const ms = g.members || []; return ms.length >= 3 && markOf[Number(ms[0].car)] === '☆' && markOf[Number(ms[1].car)] === '★' && markOf[Number(ms[2].car)] === '星'; });
+    }
     // ルパン出没（v3.204）: 結果の3着内に★がいて、☆が3着内にいないレース。★＝ルパン、☆を連れない単独犯行は捕獲不能。
     function lupinSightingOf(res, race) {
       if (!res || res.isGirlsRace || !race || !race.resultOrder) return null;
@@ -4063,6 +4074,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const signs = [
         { label: '🎩 ルパン一味参上', test: (res) => lupinGangOf(res) },
         { label: '🗡️ 一味集結', test: (res) => gangAssembleOf(res) },
+        { label: '🃏 キャッツ・アイ', test: (res) => catsEyeOf(res) },
         { label: '🌋 荒れ極', test: (res, race) => { try { return !!chaosPoleOf(res, predictUpsetForRace(race.id, res, dnaMap), race); } catch (e) { return false; } } },
         { label: '⚗️ 沈殿型', test: (res, race) => { try { return !!sedimentOf(res, race); } catch (e) { return false; } } },
         { label: '🌡 灼熱', test: (res, race) => { try { const mh = moleculeHeatOf(res, race); return !!mh && mh.band === '激熱' && chaosTierOf(res).tier === 3; } catch (e) { return false; } } },
@@ -8718,6 +8730,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (!res.isGirlsRace && chaosPoleOf(res, praw, r)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-red-600/45 border-red-400 text-red-50') + ' text-[11px] font-bold">🌋荒れ極</span>';
           if (!res.isGirlsRace && sedimentOf(res, r)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-violet-600/40 border-violet-400 text-violet-50') + ' text-[11px] font-bold">⚗️沈殿型</span>';
           if (!res.isGirlsRace && gangAssembleOf(res)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-rose-600/40 border-rose-400 text-rose-50') + ' text-[11px] font-bold">🗡️一味集結</span>';
+          if (!res.isGirlsRace && catsEyeOf(res)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-yellow-500/25 border-yellow-300/70 text-yellow-100') + ' text-[11px] font-bold">🃏キャッツ・アイ</span>';
           if (r.payout || r.resultOrder) badges += '<span class="text-[11px] ' + (selRow ? 'text-[#231a03] font-bold' : 'text-emerald-300') + '">結果あり</span>';
         } catch (e) {}
         return '<button data-meeting-idx="' + i + '" class="w-full text-left rounded-xl border ' + (i === currentRaceIdx ? 'border-[#f59e0b] bg-[#f59e0b]' : 'border-slate-700 bg-slate-950/60') + ' px-3 py-2 flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-sm font-bold ' + (i === currentRaceIdx ? 'text-[#231a03]' : 'text-white') + '">' + r.id + '</span>' + badges + '</button>';
@@ -9021,6 +9034,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         if (solid) text += '・🧊鉄板級';
         if (lupinGangOf(res)) text += '・🎩一味参上';
         if (gangAssembleOf(res)) text += '・🗡️一味集結';
+        if (catsEyeOf(res)) text += '・🃏キャッツ・アイ';
         return { girls: false, text, disp, tier: ct.tier, solid };
       } catch (e) { return null; }
     }
@@ -9028,7 +9042,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // 同じ判定（moleculeHeatOf／chaosPoleOf／sedimentOf）・同じ表記で返す。灼熱＝T3×激熱の併記も開催リストと同一。
     // 戻り値: { heat: '🌡灼熱' 等（なければ ''）, pole: bool, sed: bool }。ガールズ・判定不可は全て空（各ヘルパーの対象外ルールに従う）。
     function chaosHeatMarksOf(r) {
-      const out = { heat: '', pole: false, sed: false, asm: false };
+      const out = { heat: '', pole: false, sed: false, asm: false, cat: false };
       try {
         const res = analyzeRace(r);
         if (!res || res.isGirlsRace) return out;
@@ -9041,6 +9055,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         try { out.pole = !!chaosPoleOf(res, predictUpsetForRace(r.id, res, getDnaFreqMapCached()), r); } catch (e) {}
         try { out.sed = !!sedimentOf(res, r); } catch (e) {}
         try { out.asm = !!gangAssembleOf(res); } catch (e) {}
+        try { out.cat = !!catsEyeOf(res); } catch (e) {}
       } catch (e) {}
       return out;
     }
@@ -9052,6 +9067,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (hm.pole) s += ' 🌋荒れ極';
       if (hm.sed) s += ' ⚗️沈殿型';
       if (hm.asm) s += ' 🗡️一味集結';
+      if (hm.cat) s += ' 🃏キャッツ・アイ';
       return s;
     }
     const pendingSheetBtn = document.getElementById('pendingSheetBtn');
@@ -9431,7 +9447,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const res = analyzeRace(race);
         const tierInfo=chaosTierOf(res);
         const banner=document.getElementById('chaosTierBanner');
-        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"")+(gangAssembleOf(res)?" <span class='px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400 text-rose-50 text-[11px] font-bold'>🗡️ 一味集結</span>":"");
+        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"")+(gangAssembleOf(res)?" <span class='px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400 text-rose-50 text-[11px] font-bold'>🗡️ 一味集結</span>":"")+(catsEyeOf(res)?" <span class='px-2 py-0.5 rounded-full bg-yellow-500/25 border border-yellow-300/70 text-yellow-100 text-[11px] font-bold'>🃏 キャッツ・アイ</span>":"");
         const recMap={exa:'recExa',tri:'recTri',tro:'recTro',sExa:'recSExa',sTri:'recSTri'};
         Object.entries(recMap).forEach(([k,id])=>{ const el=document.getElementById(id); if(el)el.classList.toggle('hidden',!isGirlsLab&&tierInfo.rec.includes(k)); });
         const ppBanner=document.getElementById('pairPayoutBanner');
@@ -9900,7 +9916,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.321';
+    const APP_RELEASE_LABEL = '更新版 v3.322';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
