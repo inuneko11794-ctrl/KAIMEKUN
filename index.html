@@ -8755,16 +8755,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       (tickets.trioSpecial || []).forEach(t => { const k = t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-'); if (!base.has(k) && !out.includes(k)) out.push(k); });
       return out;
     }
-    function trioTokens(trifecta) {
-      const remaining = new Map(); // 'a-b-c'（昇順） -> { c:[a,b,c], idx }
-      (trifecta || []).forEach((t, i) => {
-        if (!Array.isArray(t) || t.length !== 3) return;
-        const c = t.map(Number).slice(0, 3).sort((x, y) => x - y);
-        if (c[0] === c[1] || c[1] === c[2]) return;
-        const key = c.join('-');
-        if (!remaining.has(key)) remaining.set(key, { c, idx: i });
-      });
-      const tokens = []; // { idx, str }
+    function trioTokenizeCore(entries) {
+      // entries: [{ c:[a,b,c]（昇順）, key:'a-b-c', idx, special }] -> [{ idx, str, special }]
+      // special=true は、そのトークンを構成する組が全て特別枠由来の場合のみ
+      const remaining = new Map(); // 'a-b-c'（昇順） -> entry
+      for (const e of entries) if (!remaining.has(e.key)) remaining.set(e.key, e);
+      const tokens = []; // { idx, str, special }
       // 車番を 0..n-1 のビット位置に対応づけ、グループ・組み合わせをビットマスクで扱う（列挙を高速化するため）
       const carList = [...new Set([...remaining.values()].flatMap(e => e.c))].sort((a, b) => a - b);
       const bitOf = new Map(carList.map((c, i) => [c, i]));
@@ -8776,7 +8772,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }
       const popcnt = m => { let c = 0; while (m) { m &= m - 1; c++; } return c; };
       const remMask = new Map(); // 組み合わせビットマスク -> { key, idx }
-      for (const [key, e] of remaining) remMask.set(e.c.reduce((acc, c) => acc | (1 << bitOf.get(c)), 0), { key, idx: e.idx });
+      for (const [key, e] of remaining) remMask.set(e.c.reduce((acc, c) => acc | (1 << bitOf.get(c)), 0), e);
       const n = carList.length;
       const minBit = m => { for (let i = 0; i < n; i++) if (m & (1 << i)) return i; return 99; };
       while (remMask.size) {
@@ -8833,21 +8829,52 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             }
             if (dupIn || covered.size < 2) continue; // 単品は合体扱いにしない
             let minIdx = Infinity;
-            for (const cm of covered) minIdx = Math.min(minIdx, remMask.get(cm).idx);
+            let allSp = true;
+            for (const cm of covered) { const ce = remMask.get(cm); minIdx = Math.min(minIdx, ce.idx); if (!ce.special) allSp = false; }
             const grpStrs = [maskDigits[m1], maskDigits[m2], maskDigits[cMask]]
               .sort((s, t) => s.length - t.length || (s < t ? -1 : s > t ? 1 : 0));
             const tok = grpStrs.join('=');
-            const cand = { cov: covered.size, minIdx, size: s1 + s2 + popcnt(cMask), tok, covered };
+            const cand = { cov: covered.size, minIdx, size: s1 + s2 + popcnt(cMask), tok, covered, allSp };
             if (!best || cand.cov > best.cov || (cand.cov === best.cov && (cand.minIdx < best.minIdx || (cand.minIdx === best.minIdx && (cand.size < best.size || (cand.size === best.size && cand.tok < best.tok)))))) best = cand;
           }
         }
         if (!best) break;
         for (const cm of best.covered) remMask.delete(cm);
-        tokens.push({ idx: best.minIdx, str: best.tok });
+        tokens.push({ idx: best.minIdx, str: best.tok, special: !!best.allSp });
       }
-      for (const e of remMask.values()) tokens.push({ idx: e.idx, str: e.key.replace(/-/g, '=') });
+      for (const e of remMask.values()) tokens.push({ idx: e.idx, str: e.key.replace(/-/g, '='), special: !!e.special });
       tokens.sort((p, q) => p.idx - q.idx);
-      return tokens.map(t => t.str);
+      return tokens;
+    }
+    function trioTokens(trifecta) {
+      const entries = [];
+      (trifecta || []).forEach((t, i) => {
+        if (!Array.isArray(t) || t.length !== 3) return;
+        const c = t.map(Number).slice(0, 3).sort((x, y) => x - y);
+        if (c[0] === c[1] || c[1] === c[2]) return;
+        entries.push({ c, key: c.join('-'), idx: i, special: false });
+      });
+      return trioTokenizeCore(entries).map(t => t.str);
+    }
+    // 3連複の表示・コピー用：本線3連単の集合と特別枠の組を一緒にトークン化し、書式を＝表記に統一する。
+    // 表示される組の集合自体は従来表示（三連単集合＋特別枠）と同一で、書式だけの変更。
+    // 返り値 [{ idx, str, special }] の special=true は「特別枠の組だけで構成されるトークン」で、レース詳細の枠線区別に使う。
+    function trioUnifiedTokens(tickets) {
+      const entries = [];
+      const seen = new Set();
+      const pushSet = (t, idx, special) => {
+        if (!Array.isArray(t) || t.length !== 3) return;
+        const c = t.map(Number).slice(0, 3).sort((x, y) => x - y);
+        if (c[0] === c[1] || c[1] === c[2]) return;
+        const key = c.join('-');
+        if (seen.has(key)) return;
+        seen.add(key);
+        entries.push({ c, key, idx, special });
+      };
+      (tickets.trifecta || []).forEach((t, i) => pushSet(t, i, false));
+      const off = (tickets.trifecta || []).length;
+      (tickets.trioSpecial || []).forEach((t, j) => pushSet(t, off + j, true));
+      return trioTokenizeCore(entries);
     }
     // ===== 波乱度・荒れ度タイプの買い目表示用サマリ（表示専用：既存バナーと同じ計算値を使う） =====
     // 返り値: { girls:false, text:'波乱度62・T2', disp:62, tier:2, solid:false } / ガールズは { girls:true } / 取得できない場合は null
@@ -8933,7 +8960,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             dispSum += cs.disp; dispCount++;
           }
         }
-        const trio = [...trioTokens(t.trifecta), ...trioSpecialTokens(t)];
+        const trio = trioUnifiedTokens(t).map(x => x.str);
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
@@ -9059,7 +9086,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             } else {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
               if (!t) { parts.push(r.id); continue; }
-              const trioC = [...trioTokens(t.trifecta), ...trioSpecialTokens(t)];
+              const trioC = trioUnifiedTokens(t).map(x => x.str);
               const lines = [r.id, '3連単 ' + (fmtC(t.trifecta, 'tri') || '該当なし'), '2車単 ' + (fmtC(t.exacta, 'exa') || '該当なし'), '3連複 ' + (trioC.join(' ') || '該当なし')];
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単 ' + fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単 ' + fmtC(t.selectExacta, 'exa'));
@@ -9154,7 +9181,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         let t = null;
         try { t = ensureRaceTickets(r); } catch (e) {}
         if (!t) continue;
-        const trio = [...trioTokens(t.trifecta), ...trioSpecialTokens(t)];
+        const trio = trioUnifiedTokens(t).map(x => x.str);
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
@@ -9210,7 +9237,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const selTriEl=document.getElementById('autoSelectTrifectaPicks');
       if(selTriEl)selTriEl.innerHTML=(tickets.selectTrifecta&&tickets.selectTrifecta.length)?showC(tickets.selectTrifecta,'tri'):'該当なし';
       const trioEl=document.getElementById('autoTrioPicks');
-      if(trioEl){ const sets=trioTokens(tickets.trifecta); const spSets=trioSpecialTokens(tickets); trioEl.innerHTML=(sets.length||spSets.length)?sets.map(s=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80">'+s+'</span>').join('')+spSets.map(s=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80 border border-amber-400/70">'+s+'</span>').join(''):'該当なし'; }
+      if(trioEl){ const toks=trioUnifiedTokens(tickets); trioEl.innerHTML=toks.length?toks.map(x=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80'+(x.special?' border border-amber-400/70':'')+'">'+x.str+'</span>').join(''):'該当なし'; }
       const verifyEl=document.getElementById('raceVerifyBar');
       if(verifyEl){
         const fin=parseFinish(race);
@@ -9710,7 +9737,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.316';
+    const APP_RELEASE_LABEL = '更新版 v3.317';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
