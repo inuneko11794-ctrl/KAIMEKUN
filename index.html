@@ -1153,6 +1153,15 @@
           <p class="text-xs text-slate-500">原子は選手、結合は隣り合い、鎖はライン。DNAが中身の性質なら、こちらは形そのものの安定さ。</p>
         </div>
 
+        <div class="mt-4 rounded-xl border border-cyan-400/30 bg-slate-950/80 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-cyan-200">🌤️ 予報士 // WEATHER FORECAST</div>
+            <span id="forecastMeta" class="text-xs font-mono-code text-slate-400">予報待機中</span>
+          </div>
+          <div id="forecastBody"><div class="text-xs text-slate-500 p-1">出走表を読み込むと予報を表示</div></div>
+          <p class="text-xs text-slate-500">ラインの天気は崩壊マップの実測（先頭×番手×車数）から。予報％は本命ラインが表彰台に残る確率の較正済み予報で、気温は配当の体温予報。</p>
+        </div>
+
         <div class="mt-4 rounded-xl border border-sky-400/30 bg-slate-950/80 p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-sky-200">📈 チャート // RACE CHART</div>
@@ -3418,6 +3427,111 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (meta) meta.textContent = '分析完了';
     }
 
+    // 予報士（表示専用・v3.333）: ラインの印と並びを俯瞰し、天気予報の言葉で読みを出す。ラインの天気＝崩壊マップ
+    // （印×座席の光円錐と同日の実測、帯67 23,042件＋帯89 2,435件、先頭×番手のグループ×車数でラインが表彰台ゼロに
+    // なる率）。的中予報%＝最も崩壊率が低いライン（本命ライン）の残存確率（100−崩壊率）。較正: 予報85%以上→実際91.9%／
+    // 75-85%→80.5%／65-75%→70.2%と実測に合う。全体の天気は荒れ度タイプ、台風は荒れ極（風速＝p×90m/s、気象庁階級に較正）、
+    // 気温は荒れ度別の3連単中央値（超堅1,400/T0 3,310/T1 4,210/T2 5,070/T3 5,800円）の体温予報。買い目・確率・学習には触れない。
+    const COLLAPSE_TABLE_333 = {
+      '67': {"2|◯|◎":13,"2|☆★星|☆★星":67,"2|✕|変換":53,"3|◯|◎":7,"3|変換|✕":43,"2|✕|△":31,"2|△|◯":26,"3|☆★星|☆★星":48,"2|◎|✕":21,"3|◎|◯":5,"2|変換|✕":53,"2|◯|✕":29,"2|◎|△":18,"2|△|◎":20,"3|変換|◯":23,"2|△|変換":44,"3|◯|△":15,"2|◎|変換":26,"2|◎|◯":13,"3|変換|△":31,"2|変換|△":41,"2|△|✕":33,"3|✕|変換":50,"3|✕|△":23,"3|✕|◎":12,"2|◯|変換":34,"2|✕|◎":21,"3|△|◎":9,"3|◎|変換":18,"3|△|◯":19,"3|✕|◯":17,"3|△|変換":29,"3|△|✕":24,"2|変換|◎":27,"3|◎|✕":13,"2|◯|△":23,"2|変換|◯":31,"3|◯|変換":27,"3|◯|✕":21,"3|変換|◎":15,"2|✕|◯":25,"3|◎|△":12,"3|☆★星|変換":44},
+      '89': {"2|✕|◎":36,"2|☆★星|☆★星":71,"2|△|変換":52,"3|◎|◯":11,"2|T|T":77,"3|◯|△":30,"2|◎|◯":14,"2|変換|△":51,"3|◯|◎":10,"2|△|✕":44,"2|✕|変換":62,"3|✕|◯":34,"3|△|◎":22,"3|変換|◎":24,"2|✕|◯":42,"2|☆★星|T":72,"3|✕|変換":55,"3|変換|△":41,"3|△|✕":22,"3|☆★星|☆★星":64,"2|◯|◎":21,"2|△|◯":32,"3|変換|✕":48,"3|変換|◯":28,"3|◎|△":14,"3|△|変換":46,"3|☆★星|T":71,"2|◎|✕":27,"3|△|◯":27,"2|変換|✕":57,"2|◯|変換":46,"2|◎|変換":29,"2|変換|◯":37,"3|◎|✕":12,"3|✕|△":38,"2|◯|✕":40,"3|✕|◎":28,"2|◯|△":31,"3|◯|✕":37,"2|◎|△":23,"2|変換|◎":30,"2|△|◎":29}
+    };
+    function forecasterOf(res, p) {
+      try {
+        if (!res || res.isGirlsRace) return null;
+        const groups = res.lineSummaryList || [];
+        const nCars = (res.entries || []).length;
+        const band = nCars >= 8 ? '89' : '67';
+        const table = COLLAPSE_TABLE_333[band];
+        const grp = m => ['◎', '◯', '△', '✕'].includes(m) ? m : ['⑳', '●', '▲', '✖'].includes(m) ? '変換' : ['☆', '★', '星'].includes(m) ? '☆★星' : 'T';
+        const colOf = (head, bante, len) => {
+          const k = (len === 2 ? '2' : '3') + '|' + grp(head) + '|' + grp(bante);
+          if (typeof table[k] === 'number') return table[k];
+          let sum = 0, cnt = 0;
+          for (const kk of Object.keys(table)) { const parts = kk.split('|'); if (parts[1] === grp(head)) { sum += table[kk]; cnt++; } }
+          return cnt ? Math.round(sum / cnt) : 35;
+        };
+        const weatherOf = c => c <= 15 ? ['☀️', '晴れ'] : c <= 25 ? ['⛅', '曇り'] : c <= 40 ? ['🌧️', '雨模様'] : c <= 55 ? ['🌧️', '雨'] : ['🌀', '嵐'];
+        const lines = [];
+        for (const g of groups) {
+          if (g.isTanki) continue;
+          const ms = (g.members || []).map(m => m.convertedMark);
+          if (ms.length < 2) continue;
+          const col = colOf(ms[0], ms[1], ms.length);
+          lines.push({ marks: ms, col, weather: weatherOf(col) });
+        }
+        if (!lines.length) return null;
+        lines.sort((a, b) => a.col - b.col);
+        const honmei = lines[0];
+        const pct = 100 - honmei.col;
+        // 候補台数（候補の定義は買い目側と同一: 印×座席スコアで1位から差2.0以内）
+        const SCORE333 = { '◎': 5, '◯': 4, '△': 3, '✕': 2.5, '⑳': 2, '●': 2, '▲': 1.5, '✖': 1.5, '☆': 1, '★': 1, '星': 0.5, 'T': 1.5 };
+        const seat333 = {};
+        groups.forEach(g => (g.members || []).forEach((m, i) => { seat333[m.car] = g.isTanki ? 1.5 : i === 0 ? 2 : i === 1 ? 1 : 0; }));
+        const scored333 = (res.entries || []).map(e => (SCORE333[e.mark] || 0) + (seat333[e.car] || 0)).sort((a, b) => b - a);
+        const cand = scored333.length ? scored333.filter(v => scored333[0] - v <= 2.0).length : 0;
+        const tier = chaosTierOf(res).tier;
+        const isPole = (typeof p === 'number') ? chaosPoleOf(res, p, null) : false;
+        let headline, wind = null;
+        if (isPole) { headline = '🌀 台風'; if (typeof p === 'number') { const ws = Math.round(p * 90); wind = { speed: ws, cls: ws >= 54 ? '猛烈な' : ws >= 44 ? '非常に強い' : ws >= 33 ? '強い' : '' }; } }
+        else if (tier === -1) headline = '☀️ 快晴';
+        else if (tier === 0) headline = cand >= 5 ? '🌤️⛈️ 晴れ時々雨' : cand >= 4 ? '⛅ 晴れのち曇り' : '🌤️ 晴れ';
+        else if (tier === 1) headline = '⛈️ 曇り、ところにより雷雨';
+        else if (tier === 2) headline = '🌧️ 雨';
+        else headline = '🌧️ 大雨';
+        const temp = isPole ? '高熱・台風級（中央値の目安7,180円）' : tier === -1 ? '平熱の見込み（目安1,400円）' : tier === 0 ? '微熱の見込み（目安3,310円）' : tier === 1 ? '微熱から高熱（目安4,210円）' : tier === 2 ? '高熱寄り（目安5,070円）' : '高熱の見込み（目安5,800円）';
+        // コメント生成
+        const parts = [];
+        for (const L of lines) {
+          const nm = L.marks.slice(0, 2).join('') + 'のライン';
+          if (L.col >= 55) parts.push(nm + 'は崩壊' + L.col + '%の嵐で、来ないでしょう');
+          else if (L.col >= 40) parts.push(nm + 'は崩壊' + L.col + '%の雨で、苦しいでしょう');
+          else if (L.col <= 15) parts.push(nm + 'は崩壊' + L.col + '%で' + L.weather[1] + 'です');
+          else parts.push(nm + 'は崩壊' + L.col + '%の' + L.weather[1] + 'です');
+        }
+        const solos = groups.filter(g => g.isTanki).map(g => ((g.members || [])[0] || {}).convertedMark || 'T');
+        const honSolo = solos.find(m => m === '◎' || m === '◯');
+        if (honSolo) parts.push('単騎の' + honSolo + 'は熱を帯びた低気圧です');
+        const tCount = solos.filter(m => m === 'T').length;
+        if (tCount >= 2) parts.push('単騎が' + tCount + '台、低気圧の配置です');
+        const multi = groups.filter(g => !g.isTanki);
+        if (multi.length === 2) {
+          const starLine = lines.find(L => L.marks[0] === '☆');
+          if (starLine) parts.push('二分戦で☆のラインは死に、相手ラインか単騎が取る配置です');
+        }
+        const concl = '予報は' + honmei.marks.slice(0, 2).join('') + 'のラインが残る見込み ' + pct + '%、決着は' + honmei.marks[0] + '-' + honmei.marks[1] + 'の' + honmei.weather[1] + '模様。気温は' + temp + 'でしょう';
+        return { headline, wind, pct, honmei, lines, cand, tier, temp, comment: parts.join('。') + '。' + concl };
+      } catch (e) { return null; }
+    }
+    function renderForecaster(res) {
+      const body = document.getElementById('forecastBody');
+      if (!body) return;
+      const meta = document.getElementById('forecastMeta');
+      if (res && res.isGirlsRace) {
+        body.innerHTML = '<div class="text-xs text-slate-500 p-1">予報の対象外（ガールズ）</div>';
+        if (meta) meta.textContent = '対象外';
+        return;
+      }
+      let p = null;
+      try { p = predictUpsetForRace((typeof allRaces !== 'undefined' && allRaces[currentRaceIdx] || {}).id, res, (typeof dnaFreqMap !== 'undefined' ? dnaFreqMap : undefined)); } catch (e) {}
+      const f = forecasterOf(res, p);
+      if (!f) {
+        body.innerHTML = '<div class="text-xs text-slate-500 p-1">予報を出せませんでした</div>';
+        if (meta) meta.textContent = '予報なし';
+        return;
+      }
+      const chips = f.lines.map(L => '<span class="px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900/70 text-[11px] text-cyan-100">' + L.weather[0] + ' ' + L.marks.join('-') + ' 崩壊' + L.col + '%</span>').join(' ');
+      body.innerHTML = '<div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2 space-y-2">'
+        + '<div class="flex flex-wrap items-center gap-2"><span class="text-base font-bold text-cyan-100">' + f.headline + '</span>'
+        + (f.wind ? '<span class="text-xs font-bold text-rose-300">' + (f.wind.cls ? f.wind.cls + '台風・' : '') + '風速' + f.wind.speed + 'm/s</span>' : '')
+        + '<span class="text-[10px] text-slate-400">的中予報</span><span class="text-lg font-bold text-cyan-200">' + f.pct + '%</span>'
+        + '<span class="text-[10px] text-slate-400">本命ライン ' + f.honmei.marks.slice(0, 2).join('') + ' の残存</span></div>'
+        + '<div class="flex flex-wrap gap-1">' + chips + '</div>'
+        + '<div class="text-xs text-cyan-50/90 leading-relaxed">' + f.comment + '</div>'
+        + '</div>';
+      if (meta) meta.textContent = '予報発表';
+    }
+
     // チャート（表示専用・v3.182）: 並び順の印点数を価格に見立て、移動平均（3車窓）±1σのボリンジャーバンドを描く。買い目・学習には触れない。
     function renderRaceChart(res, race) {
       // チャート（表示専用・v3.309で合意設計へ刷新）: 並び順×理論スコアの折れ線（落差メロディの可視化）。
@@ -4858,6 +4972,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       try { renderEchoScan(res); } catch (error) { console.error('[KAIMEKUN] ECHO描画エラー', error); }
       try { renderVitalSigns(res); } catch (error) { console.error('[KAIMEKUN] バイタル描画エラー', error); }
       try { renderStructure(res); } catch (error) { console.error('[KAIMEKUN] 構造式描画エラー', error); }
+      try { renderForecaster(res); } catch (error) { console.error('[KAIMEKUN] 予報士描画エラー', error); }
       try { renderRaceChart(res, race); } catch (error) { console.error('[KAIMEKUN] チャート描画エラー', error); }
       try { renderPaintings(res, race); } catch (error) { console.error('[KAIMEKUN] 個展描画エラー', error); }
 
@@ -10135,7 +10250,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.332';
+    const APP_RELEASE_LABEL = '更新版 v3.333';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
