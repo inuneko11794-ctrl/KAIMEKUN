@@ -8763,6 +8763,27 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 候補3台の死に頭カット（v3.330、帯67のみ・ガールズ対象外・カレッタ決定）: 候補台数3台のレースで、本線・厳選2車単から
+      // ✖・●・T頭を除去する（☆頭はカレッタ指定で残置、★頭は相手で割れず別枠。3連単・単勝は不変）。
+      // 実測（候補3台8,266件・現行ブック）: 頭チケット的中率は✖0.7%（768点）・●1.6%（2,050点）・T1.3%（2,359点）。
+      // 3頭まとめの効果: トントン+25・全ハズレ+53・省5,177点・失う金額411,910円・差し引き+105,790円（1R平均 省0.63点・失50円）。単独でも全てトントン増（✖+9/●+4/T+12）。
+      // なお候補2台では✖頭は切ると損だった——同じ印でも候補台数で顔が違う（帯×候補の二重の切り分け）。★は3台では★→◎が働く（2台と逆）ため今回は触らない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const SCORE330 = { '◎': 5, '◯': 4, '△': 3, '✕': 2.5, '⑳': 2, '●': 2, '▲': 1.5, '✖': 1.5, '☆': 1, '★': 1, '星': 0.5, 'T': 1.5 };
+          const seat330 = {};
+          (res.lines || []).forEach(L => (L || []).forEach((c, i) => { seat330[Number(c)] = L.length === 1 ? 1.5 : i === 0 ? 2 : i === 1 ? 1 : 0; }));
+          const scored330 = (res.entries || []).map(e => ({ car: Number(e.car), v: (SCORE330[e.mark] || 0) + (seat330[Number(e.car)] || 0) })).sort((a, b) => b.v - a.v);
+          const cand330 = scored330.length ? scored330.filter(x => scored330[0].v - x.v <= 2.0).length : 0;
+          if (cand330 === 3) {
+            const markByCar330 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar330[Number(e.car)] = e.mark; });
+            const cut330 = t => ['✖', '●', 'T'].includes(markByCar330[Number(t[0])]);
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (cut330(exacta[i])) exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cut330(selectExacta[i])) selectExacta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10069,7 +10090,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.329';
+    const APP_RELEASE_LABEL = '更新版 v3.330';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
