@@ -9032,6 +9032,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cut334(selectExacta[i])) selectExacta.splice(i, 1);
         }
       } catch (e) {}
+      // ◎3着専用フォーメーション T0版・別ライン限定（v3.337、帯67のみ・ガールズ対象外・カレッタ決定）: 荒れ度T0のレースで、本線3連単に
+      // 「top3ペア（◯→△／◯→✕／△→◯）×◎3着」のうち、ペアの2台とも◎のラインに属さない組だけを追加する（既存の本線・厳選3連単と重複する目は足さない）。
+      // 経緯: ◎3着の世界（T0・1,753件）は1-2着とも別ラインが47.9%・どちらか別ラインが39.3%で、◎はラインの仲間に置いていかれて3着に残る形が支配的。
+      // 一律版（+39,074点・捕捉18.3→45.5%・収支差-1,285,940円）に対し、カレッタ発案の別ライン限定版は盤面の傷が最小になる形として採用。
+      // 実測（T0・14,852件・現行ブック）: 追加1,737点（+0.12点/R）・新規的中47件・◎3着捕捉18.3→21.0%・トントン-1・全ハズレ-37・収支差-80,400円。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier337 = null;
+          try { tier337 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier337 === 0) {
+            const carByMark337 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark && carByMark337[e.mark] === undefined) carByMark337[e.mark] = Number(e.car); });
+            const hon337 = carByMark337['◎'];
+            if (hon337 !== undefined) {
+              const honLine337 = (res.lines || []).find(L => (L || []).map(Number).includes(hon337)) || [];
+              const honSet337 = new Set(honLine337.map(Number));
+              const held337 = new Set([...(selected || []), ...(selectTrifecta || [])].map(t => (t || []).join('-')));
+              for (const [m337a, m337b] of [['◯', '△'], ['◯', '✕'], ['△', '◯']]) {
+                const a337 = carByMark337[m337a], b337 = carByMark337[m337b];
+                if (a337 === undefined || b337 === undefined) continue;
+                if (honSet337.has(a337) || honSet337.has(b337)) continue;
+                const t337 = [a337, b337, hon337]; const k337 = t337.join('-');
+                if (!held337.has(k337)) { held337.add(k337); selected.push(t337); }
+              }
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
