@@ -3458,7 +3458,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           const ms = (g.members || []).map(m => m.convertedMark);
           if (ms.length < 2) continue;
           const col = colOf(ms[0], ms[1], ms.length);
-          lines.push({ marks: ms, col, weather: weatherOf(col) });
+          lines.push({ marks: ms, cars: (g.members || []).map(m => Number(m.car)), col, weather: weatherOf(col) });
         }
         if (!lines.length) return null;
         lines.sort((a, b) => a.col - b.col);
@@ -3500,10 +3500,59 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (starLine) parts.push('二分戦で☆のラインは死に、相手ラインか単騎が取る配置です');
         }
         const concl = '予報は' + honmei.marks.slice(0, 2).join('') + 'のラインが残る見込み ' + pct + '%、決着は' + honmei.marks[0] + '-' + honmei.marks[1] + 'の' + honmei.weather[1] + '模様。気温は' + temp + 'でしょう';
-        return { headline, wind, pct, honmei, lines, cand, tier, temp, comment: parts.join('。') + '。' + concl };
+        return { headline, wind, pct, honmei, honmeiCars: honmei.cars, lines, cand, tier, temp, comment: parts.join('。') + '。' + concl };
       } catch (e) { return null; }
     }
-    function renderForecaster(res) {
+    // 天気実況（表示専用・v3.335、予報士の対）: 結果があるレースで、実際に起きた天気と予報の答え合わせを出す。
+    // 実況の物差し: 勝ち車がどのライン（または単騎）から来たか＋配当の体温（平熱〜1,845円／微熱〜7,380円／高熱それ以上）。
+    // 予報の的中＝本命ライン（崩壊率最小のライン）が表彰台に残ったかどうか。予報士の通算成績は保存レース全体で集計する。
+    function actualWeatherOf(res, race, f) {
+      try {
+        if (!race || !f) return null;
+        const fin = parseFinish(race);
+        if (fin.length < 3) return null;
+        const survived = f.honmeiCars.some(c => fin.includes(c));
+        const groups = res.lineSummaryList || [];
+        const winGroup = groups.find(g => (g.members || []).some(m => Number(m.car) === fin[0]));
+        let sky;
+        if (winGroup && !winGroup.isTanki) {
+          const wm = (winGroup.members || []).map(m => m.convertedMark);
+          const wl = f.lines.find(L => L.cars.includes(fin[0]));
+          if (wl && wl.cars === f.honmeiCars) sky = '本命ライン（' + wm.slice(0, 2).join('') + '）が勝ち、予報の空がそのまま出ました';
+          else if (wl && wl.col >= 55) sky = '嵐のライン（' + wm.slice(0, 2).join('') + '）が勝つ大荒れでした';
+          else sky = (wl ? wl.weather[1] : '曇り') + 'のライン（' + wm.slice(0, 2).join('') + '）が勝ちました';
+        } else if (winGroup && winGroup.isTanki) {
+          const wm = ((winGroup.members || [])[0] || {}).convertedMark || 'T';
+          sky = wm === 'T' ? '単騎（T）が勝ち、台風の目に入りました' : '単騎の' + wm + '（低気圧）が勝ちました';
+        } else sky = '勝ち車の出所が判定できませんでした';
+        const pay = Number(race.payout);
+        const tempA = Number.isFinite(pay) && pay > 0 ? (pay < 1845 ? '平熱' : pay < 7380 ? '微熱' : '高熱') + '（' + pay.toLocaleString() + '円）' : '不明';
+        return { survived, sky, tempA };
+      } catch (e) { return null; }
+    }
+    function forecasterRecord() {
+      // 保存レース全体での予報士の通算成績（本命ライン残存の的中率を予報%帯別に集計＝較正の継続検証）
+      try {
+        const buckets = {};
+        let n = 0, hit = 0;
+        for (const r of (typeof allRaces !== 'undefined' ? allRaces : [])) {
+          if (!r || isGirlsSavedRace(r)) continue;
+          const fin = parseFinish(r);
+          if (fin.length < 3) continue;
+          const res2 = analyzeRace(r);
+          if (!res2 || res2.isGirlsRace) continue;
+          const f2 = forecasterOf(res2, null);
+          if (!f2) continue;
+          const bk = f2.pct >= 85 ? '85%以上' : f2.pct >= 75 ? '75-85%' : f2.pct >= 65 ? '65-75%' : '65%未満';
+          const B = buckets[bk] = buckets[bk] || { n: 0, hit: 0 };
+          B.n++; n++;
+          if (f2.honmeiCars.some(c => fin.includes(c))) { B.hit++; hit++; }
+        }
+        if (!n) return null;
+        return { n, hit, buckets };
+      } catch (e) { return null; }
+    }
+    function renderForecaster(res, race) {
       const body = document.getElementById('forecastBody');
       if (!body) return;
       const meta = document.getElementById('forecastMeta');
@@ -3521,6 +3570,22 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         return;
       }
       const chips = f.lines.map(L => '<span class="px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900/70 text-[11px] text-cyan-100">' + L.weather[0] + ' ' + L.marks.join('-') + ' 崩壊' + L.col + '%</span>').join(' ');
+      let actualHtml = '';
+      const act = race ? actualWeatherOf(res, race, f) : null;
+      if (act) {
+        let recHtml = '';
+        const rec = forecasterRecord();
+        if (rec) {
+          const bk = Object.entries(rec.buckets).sort((a, b) => b[0].localeCompare(a[0])).map(([k, B]) => k + ' ' + (100 * B.hit / B.n).toFixed(0) + '%（' + B.n + '件）').join(' ／ ');
+          recHtml = '<div class="text-[10px] text-slate-400">予報士の通算成績: 本命ライン残存の的中 ' + rec.hit + '/' + rec.n + '（' + (100 * rec.hit / rec.n).toFixed(1) + '%）｜ 予報帯別 ' + bk + '</div>';
+        }
+        actualHtml = '<div class="rounded-lg bg-cyan-950/50 border border-cyan-800/50 p-2 space-y-1">'
+          + '<div class="flex flex-wrap items-center gap-2"><span class="text-[10px] text-cyan-300 font-bold">実況</span>'
+          + '<span class="text-xs font-bold ' + (act.survived ? 'text-emerald-300' : 'text-rose-300') + '">' + (act.survived ? '予報的中 🎯' : '予報は外れ') + '</span>'
+          + '<span class="text-[10px] text-slate-400">気温実況 ' + act.tempA + '</span></div>'
+          + '<div class="text-xs text-cyan-50/90">' + act.sky + '。気温は' + act.tempA + 'でした</div>'
+          + recHtml + '</div>';
+      }
       body.innerHTML = '<div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2 space-y-2">'
         + '<div class="flex flex-wrap items-center gap-2"><span class="text-base font-bold text-cyan-100">' + f.headline + '</span>'
         + (f.wind ? '<span class="text-xs font-bold text-rose-300">' + (f.wind.cls ? f.wind.cls + '台風・' : '') + '風速' + f.wind.speed + 'm/s</span>' : '')
@@ -3528,8 +3593,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         + '<span class="text-[10px] text-slate-400">本命ライン ' + f.honmei.marks.slice(0, 2).join('') + ' の残存</span></div>'
         + '<div class="flex flex-wrap gap-1">' + chips + '</div>'
         + '<div class="text-xs text-cyan-50/90 leading-relaxed">' + f.comment + '</div>'
+        + actualHtml
         + '</div>';
-      if (meta) meta.textContent = '予報発表';
+      if (meta) meta.textContent = act ? '予報＋実況' : '予報発表';
     }
 
     // チャート（表示専用・v3.182）: 並び順の印点数を価格に見立て、移動平均（3車窓）±1σのボリンジャーバンドを描く。買い目・学習には触れない。
@@ -4972,7 +5038,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       try { renderEchoScan(res); } catch (error) { console.error('[KAIMEKUN] ECHO描画エラー', error); }
       try { renderVitalSigns(res); } catch (error) { console.error('[KAIMEKUN] バイタル描画エラー', error); }
       try { renderStructure(res); } catch (error) { console.error('[KAIMEKUN] 構造式描画エラー', error); }
-      try { renderForecaster(res); } catch (error) { console.error('[KAIMEKUN] 予報士描画エラー', error); }
+      try { renderForecaster(res, race); } catch (error) { console.error('[KAIMEKUN] 予報士描画エラー', error); }
       try { renderRaceChart(res, race); } catch (error) { console.error('[KAIMEKUN] チャート描画エラー', error); }
       try { renderPaintings(res, race); } catch (error) { console.error('[KAIMEKUN] 個展描画エラー', error); }
 
@@ -10267,7 +10333,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.334';
+    const APP_RELEASE_LABEL = '更新版 v3.335';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
