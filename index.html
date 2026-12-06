@@ -9084,6 +9084,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 安いペアの二重保険カット（v3.339、帯67・T0〜T3・ガールズ対象外・カレッタ決行）: ペアが本線・厳選2車単にもある3連単のうち、
+      // そのペアの3連単中央値が平熱（1,845円）未満の「安いペア」のものだけを本線・厳選3連単から除去する（高いペアの二重保険は残す——カレッタ指定「高い印の組み合わせはオッケ」）。
+      // 安いペア（帯ごと・v3.337ブックのペア表で判定、3連単100点以上のペア）: T0=◎→◯/◯→◎/◎→△/◎→✕/◎→⑳、T1=◎→◯、T2=なし、T3=◎→◯。超堅は完成形のため対象外。
+      // v3.338で T1〜T3 の ◎→◯ 2車単が消えたため、その3連単は二重保険でなくなり残る（実効は T0 のみ）。
+      // 実測（v3.337ブック・T0）: 省82,074点・失う的中4,111件/6,289,380円（うち高熱80件）・差し引き+1,918,020円（一律版+1,283,750円・本印3着版+1,327,860円より良い）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier339 = null;
+          try { tier339 = chaosTierOf(res).tier; } catch (e) {}
+          const CHEAP339 = {
+            0: ['◎→◯', '◯→◎', '◎→△', '◎→✕', '◎→⑳'],
+            1: ['◎→◯'],
+            3: ['◎→◯']
+          };
+          if (CHEAP339[tier339]) {
+            const markByCar339 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar339[Number(e.car)] = e.mark; });
+            const exaSet339 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => (t || []).join('-')));
+            const cheap339 = new Set(CHEAP339[tier339]);
+            const cut339 = t => {
+              const pat = (markByCar339[Number(t[0])] || '') + '→' + (markByCar339[Number(t[1])] || '');
+              return cheap339.has(pat) && exaSet339.has(Number(t[0]) + '-' + Number(t[1]));
+            };
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (cut339(selected[i])) selected.splice(i, 1);
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cut339(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
