@@ -8743,6 +8743,26 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // ◎3着専用フォーメーション T1版（v3.329、帯67のみ・ガールズ対象外・カレッタ決定）: 荒れ度T1のレースで、本線3連単に
+      // 「◯△✕の全順列×◎3着」を追加する（既存の本線・厳選3連単と重複する目は足さない）。
+      // 実測（T1・1,195件・現行ブック）: ◎3着世界の捕捉 3.0%→44.0%（4帯で最も無防備だった世界）・追加+6.0点/R・トントン-5・全ハズレ-43。
+      // 変換印ペアまで広げる core+conv 版は捕捉82.1%に達するが +10.7点/R・トントン-13 と重いため、まず full 版で実装（拡張は別途判断）。T2版（v3.328）とは帯ごとに最適形が違う。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier329 = null;
+          try { tier329 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier329 === 1) {
+            const carByMark329 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark && carByMark329[e.mark] === undefined) carByMark329[e.mark] = Number(e.car); });
+            const hon329 = carByMark329['◎'];
+            if (hon329 !== undefined) {
+              const held329 = new Set([...(selected || []), ...(selectTrifecta || [])].map(t => (t || []).join('-')));
+              const core329 = ['◯', '△', '✕'].map(m => carByMark329[m]).filter(c => c !== undefined);
+              for (const a of core329) for (const b of core329) { if (a === b) continue; const t329 = [a, b, hon329]; const k329 = t329.join('-'); if (!held329.has(k329)) { held329.add(k329); selected.push(t329); } }
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10049,7 +10069,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.328';
+    const APP_RELEASE_LABEL = '更新版 v3.329';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
