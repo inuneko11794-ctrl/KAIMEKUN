@@ -8676,6 +8676,28 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 潰し合いレースの2車単T単騎頭カット（v3.326、帯67のみ・ガールズ対象外・カレッタ決定）: 二分戦で片方のラインの先頭印が☆（＝潰し合いレース）のとき、
+      // 印のない単騎（T）を頭にした本線・厳選2車単を除去する（本印単騎の頭・3連単は不変）。
+      // 実測（対象1,346件）: 潰し合いでもT単騎の着順は通常と不変（3着内17.4% vs 17.1%）で、漁夫の利を取るのは印付き単騎。
+      // 2車単のT頭は保有122点・的中1件（940円）と死んでおり、切ると差し引き+11,260円・トントン+2・全ハズレ+1（1R平均 省0.09点・失1円）。
+      // 3連単のT頭は的中5件に万車3件（合計99,270円）を含むため残す——「2車単を減らして3連単を残す」方向のカット。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const multi326 = (res.lines || []).filter(L => (L || []).length >= 2);
+          if (multi326.length === 2) {
+            const markByCar326 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar326[Number(e.car)] = e.mark; });
+            if (multi326.some(L => markByCar326[Number(L[0])] === '☆')) {
+              const tHeads326 = new Set((res.lines || []).filter(L => (L || []).length === 1 && markByCar326[Number(L[0])] === 'T').map(L => Number(L[0])));
+              if (tHeads326.size) {
+                const cut326 = t => tHeads326.has(Number(t[0]));
+                for (let i = (exacta || []).length - 1; i >= 0; i--) if (cut326(exacta[i])) exacta.splice(i, 1);
+                for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cut326(selectExacta[i])) selectExacta.splice(i, 1);
+              }
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -9982,7 +10004,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.325';
+    const APP_RELEASE_LABEL = '更新版 v3.326';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
