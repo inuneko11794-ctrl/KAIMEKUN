@@ -8944,6 +8944,23 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cutTri332(selectTrifecta[i])) selectTrifecta.splice(i, 1);
         }
       } catch (e) {}
+      // 質量7位（最軽量）の2車単頭カット（v3.334、帯67のみ・ガールズ対象外・カレッタ決定）: 印の質量（サイト重量）で
+      // 最下位（7位）の車を頭にした本線・厳選2車単を除去する（3連単・単勝は不変）。
+      // 経緯: 当初は差し引き+329,230円の候補だったが、v3.332（光円錐カット）が点数の78%を先に除去した後の再測定で
+      // +37,280円まで縮んだ。それでも新物差し（差し引き＋全ハズレ2%歯止め、カレッタ委任の判定）を通過し、カレッタが実施を決定。
+      // 実測（現行ブック・帯67 23,042件）: 除去3,211点・失う金額283,820円・トントン±0・全ハズレ+45（0.20%）。
+      // 残存分の89%は T×単騎＝実質「最軽量のT単騎頭」のカット。質量6位は現行ブックで差し引き−20,550円に反転したため切らない。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const W334 = { '◎': 5.0, '◯': 3.75, '△': 2.46, '✕': 1.83, '⑳': 1.22, '●': 1.11, '▲': 1.03, '✖': 0.99, '☆': 0.87, '★': 0.84, 'T': 0.81, '星': 0.45 };
+          const ranked334 = (res.entries || []).map(e => ({ car: Number(e.car), w: W334[e.mark] ?? 0.39 })).sort((a, b) => b.w - a.w);
+          const rank334 = {};
+          ranked334.forEach((x, i) => { rank334[x.car] = i + 1; });
+          const cut334 = t => rank334[Number(t[0])] === 7;
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (cut334(exacta[i])) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cut334(selectExacta[i])) selectExacta.splice(i, 1);
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10250,7 +10267,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.333';
+    const APP_RELEASE_LABEL = '更新版 v3.334';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
