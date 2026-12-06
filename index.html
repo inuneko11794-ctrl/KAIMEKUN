@@ -8805,6 +8805,30 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 光円錐カット（v3.332、帯67のみ・ガールズ対象外・カレッタ決定「今日は物理で切ろう」）: 印×座席の光円錐マップで
+      // 「1着が地平線の外」（勝率2%前後以下）だった席の頭を、2車単・3連単から除去する。物差しはカレッタ委任の新基準
+      // （差し引き＋全ハズレの歯止め）で、印×座席×券種の全面走査で歯止め（全ハズレ増が対象の2%以内）を通過した7セルのみ。
+      // 実測（帯67・23,042件・現行ブック、セル単独の効果）: 2車単 ☆×3番手以降 差し引き+285,310円（省4,798点・全ハズレ+11・トントン+15）／
+      // ★×番手 +249,000円（省10,495点・全ハズレ+92）／△×3番手以降 +156,600円（省4,561点・全ハズレ+70）／✕×3番手以降 +152,420円（省2,709点・全ハズレ+33）／
+      // 3連単 ✖×3番手以降 +148,200円（省1,482点・失う金額0円＝的中ゼロの死に目）／▲×3番手以降 +85,340円（省2,014点・全ハズレ+2）／●×3番手以降 +71,990円（省1,674点・全ハズレ+7）。
+      // 地平線の内側の頭（◎◯の先頭・番手、△×3番手以降の3連単頭、☆×先頭頭など）は差し引きマイナスで切らない。単勝・3連複は不変。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const markByCar332 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar332[Number(e.car)] = e.mark; });
+          const seatIdx332 = {};
+          (res.lines || []).forEach(L => (L || []).forEach((c, i) => { seatIdx332[Number(c)] = L.length === 1 ? -1 : i; }));
+          const seatName332 = c => { const i = seatIdx332[c]; return i === undefined || i === -1 ? '単騎' : i === 0 ? '先頭' : i === 1 ? '番手' : '3番手以降'; };
+          const CUT_EXA332 = { '☆|3番手以降': 1, '★|番手': 1, '△|3番手以降': 1, '✕|3番手以降': 1 };
+          const CUT_TRI332 = { '✖|3番手以降': 1, '▲|3番手以降': 1, '●|3番手以降': 1 };
+          const cutExa332 = t => CUT_EXA332[(markByCar332[Number(t[0])] || '') + '|' + seatName332(Number(t[0]))];
+          const cutTri332 = t => CUT_TRI332[(markByCar332[Number(t[0])] || '') + '|' + seatName332(Number(t[0]))];
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (cutExa332(exacta[i])) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cutExa332(selectExacta[i])) selectExacta.splice(i, 1);
+          for (let i = (selected || []).length - 1; i >= 0; i--) if (cutTri332(selected[i])) selected.splice(i, 1);
+          for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cutTri332(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10111,7 +10135,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.331';
+    const APP_RELEASE_LABEL = '更新版 v3.332';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
