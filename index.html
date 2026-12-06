@@ -3500,7 +3500,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (starLine) parts.push('二分戦で☆のラインは死に、相手ラインか単騎が取る配置です');
         }
         const concl = '予報は' + honmei.marks.slice(0, 2).join('') + 'のラインが残る見込み ' + pct + '%、決着は' + honmei.marks[0] + '-' + honmei.marks[1] + 'の' + honmei.weather[1] + '模様。気温は' + temp + 'でしょう';
-        return { headline, wind, pct, honmei, honmeiCars: honmei.cars, lines, cand, tier, temp, comment: parts.join('。') + '。' + concl };
+        // 臨界点（v3.336・表示専用）: p≈0.21は◎勝率が50%を割る線（全体・前期・後期で不動、会場コード修正後も再確認済み）。
+        // ここから上は「本命が場に負ける領域」。しきい値そのものは変えず、予報に線の位置だけを描く。
+        const crit = pp === null ? null : pp >= 0.21;
+        return { headline, wind, pct, honmei, honmeiCars: honmei.cars, lines, cand, tier, temp, pVal: pp, crit, comment: parts.join('。') + '。' + concl };
       } catch (e) { return null; }
     }
     // 天気実況（表示専用・v3.335、予報士の対）: 結果があるレースで、実際に起きた天気と予報の答え合わせを出す。
@@ -3590,7 +3593,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         + '<div class="flex flex-wrap items-center gap-2"><span class="text-base font-bold text-cyan-100">' + f.headline + '</span>'
         + (f.wind ? '<span class="text-xs font-bold text-rose-300">' + (f.wind.cls ? f.wind.cls + '台風・' : '') + '風速' + f.wind.speed + 'm/s</span>' : '')
         + '<span class="text-[10px] text-slate-400">的中予報</span><span class="text-lg font-bold text-cyan-200">' + f.pct + '%</span>'
-        + '<span class="text-[10px] text-slate-400">本命ライン ' + f.honmei.marks.slice(0, 2).join('') + ' の残存</span></div>'
+        + '<span class="text-[10px] text-slate-400">本命ライン ' + f.honmei.marks.slice(0, 2).join('') + ' の残存</span>'
+        + (f.pVal !== null && f.pVal !== undefined ? '<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ' + (f.crit ? 'border-rose-500/60 bg-rose-950/60 text-rose-200' : 'border-slate-700 bg-slate-900/70 text-slate-300') + '">' + (f.crit ? '🌋 臨界超え p' + f.pVal.toFixed(2) + '（本命が過半数を失う領域）' : '臨界の内側 p' + f.pVal.toFixed(2)) + '</span>' : '')
+        + '</div>'
         + '<div class="flex flex-wrap gap-1">' + chips + '</div>'
         + '<div class="text-xs text-cyan-50/90 leading-relaxed">' + f.comment + '</div>'
         + actualHtml
@@ -10333,7 +10338,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.335';
+    const APP_RELEASE_LABEL = '更新版 v3.336';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
