@@ -9060,6 +9060,30 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 保険級2車単（v3.338、帯67のT1/T2/T3のみ・ガールズ対象外・カレッタ決行）: 高い帯では安い印ペアの2車単は当たっても賭金の1〜2割しか返らず保険にならない
+      // （実測: ◎→◯は T1 的中247件で平均カバー10.5%・その配当だけでトントン以上にしたのは4件、T2 11.3%・15件、T3 17.4%・20件）。
+      // 超堅の水準（◎→◯カバー28.3%・◯→◎35.8%）に寄せ、その帯の平均賭金の30%をペアの2車単中央値（的中20件以上で判定）で超えるペアだけを本線・厳選2車単に残す。
+      // ライン: T1 949円（平均賭金3,163円）・T2 1,163円（3,876円）・T3 869円（2,896円）。3連単・単勝・超堅・T0・帯89は不変。
+      // 実測（v3.337ブック・帯67）: 省 T1 5,676点・T2 12,013点・T3 13,006点、失う払戻は小さい目のみで差し引き T1 +116,770円・T2 +315,390円・T3 +241,580円（合計+673,740円）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier338 = null;
+          try { tier338 = chaosTierOf(res).tier; } catch (e) {}
+          const KEEP338 = {
+            1: ['◯→●', '✕→✖', '△→▲', '✕→◎', '△→◎'],
+            2: ['△→◎', '▲→△', '◯→✕', '△→▲', '✕→◯', '◯→△'],
+            3: ['◯→△', '△→◎', '△→◯', '◎→☆', '☆→◎', '✕→◯', '✕→◎', '◯→●', '◯→✕', '◎→✕', '✕→△', '◎→✖', '◎→▲', '△→▲']
+          };
+          if (KEEP338[tier338]) {
+            const markByCar338 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar338[Number(e.car)] = e.mark; });
+            const keep338 = new Set(KEEP338[tier338]);
+            const ok338 = t => keep338.has((markByCar338[Number(t[0])] || '') + '→' + (markByCar338[Number(t[1])] || ''));
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (!ok338(exacta[i])) exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!ok338(selectExacta[i])) selectExacta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
