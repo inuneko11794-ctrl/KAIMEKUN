@@ -9112,6 +9112,24 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 安い並びパターンカット T0版（v3.340、帯67・T0のみ・ガールズ対象外・カレッタ決行）: 3連単の並び順パターン（1着→2着→3着の印）ごとに中央値配当を見て、
+      // 平熱（1,845円）未満の安いパターンを帯ごとに切るカレッタ設計の第1弾（T0）。対象は差し引きプラスの9種: ◯△◎/△◯◎/◯◎△/◯◎✕/◎◯✕/◎◯△/◎△◯/◯△●/◯✕✖。
+      // ◯●☆（659点・中央値1,390円）は的中9件に大きい配当が混ざり差し引き-43,510円のため対象外。
+      // 実測（v3.339ブック・T0）: 省12,959点・失う払戻861,310円・差し引き+434,590円。2車単・単勝・他帯は不変。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier340 = null;
+          try { tier340 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier340 === 0) {
+            const markByCar340 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar340[Number(e.car)] = e.mark; });
+            const CUT340 = new Set(['◯△◎', '△◯◎', '◯◎△', '◯◎✕', '◎◯✕', '◎◯△', '◎△◯', '◯△●', '◯✕✖']);
+            const cut340 = t => CUT340.has((markByCar340[Number(t[0])] || '') + (markByCar340[Number(t[1])] || '') + (markByCar340[Number(t[2])] || ''));
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (cut340(selected[i])) selected.splice(i, 1);
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cut340(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
