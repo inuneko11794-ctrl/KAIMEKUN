@@ -8655,6 +8655,27 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 二分戦×☆先頭ラインの2車単頭カット（v3.325、帯67のみ・ガールズ対象外・カレッタ決定）: 複数車ラインがちょうど2本のレースで、片方のラインの先頭印が☆のとき、
+      // そのラインの全車を頭にした本線・厳選2車単を除去する（3連単・単勝は不変。三分戦の☆先頭はありふれた形で対象外）。
+      // 実測（帯67・二分戦10,360件）: ☆先頭ラインあり（1,346件）では単騎勝率18.0%（基準7.8%、前期18.8%/後期17.8%で再現）、☆ライン自身の勝ちは9.4%・☆先頭は78%が表彰台外＝「☆が先頭のラインは死ぬ」。
+      // カット効果（対象1,346件）: 保有2,542点（1.9点/R）を除去し、トントン251→264・全ハズレ+23・失う金額130,550円・差し引き+123,650円（1R平均 省1.89点・失97円）。
+      // 3連単の頭まで切る版は失う金額370,010円と悪化したため2車単のみ（カレッタ指定）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const multi325 = (res.lines || []).filter(L => (L || []).length >= 2);
+          if (multi325.length === 2) {
+            const markByCar325 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar325[Number(e.car)] = e.mark; });
+            const deadLine325 = multi325.find(L => markByCar325[Number(L[0])] === '☆');
+            if (deadLine325) {
+              const deadCars325 = new Set(deadLine325.map(Number));
+              const cut325 = t => deadCars325.has(Number(t[0]));
+              for (let i = (exacta || []).length - 1; i >= 0; i--) if (cut325(exacta[i])) exacta.splice(i, 1);
+              for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cut325(selectExacta[i])) selectExacta.splice(i, 1);
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -9961,7 +9982,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
     const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.324';
+    const APP_RELEASE_LABEL = '更新版 v3.325';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
