@@ -9237,6 +9237,23 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T3の2車単ワースト3ペアカット（v3.345、帯67・T3のみ・ガールズ対象外・カレッタ決行）: T3の3連単は +1,273,000円（11.4点/R・頭は全印プラス）と全帯最強の稼ぎ手で触らない。
+      // 出血は2車単（-504,310円）に集中し、保険級リスト（v3.338）内でも △→◎（-94,220円）・✕→◎（-79,410円）・△→◯（-75,810円）が溶けていたため、この3ペアを本線・厳選2車単から除去する。
+      // 実測（v3.344ブック・帯67・盤面）: 収支 +249,440円・トントン 554→533・全ハズレ 1,623→1,872・25.5→22.7点/R。3連単・単勝・他帯・帯89は不変。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier345 = null;
+          try { tier345 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier345 === 3) {
+            const markByCar345 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar345[Number(e.car)] = e.mark; });
+            const cut345 = new Set(['△→◎', '✕→◎', '△→◯']);
+            const bad345 = t => cut345.has((markByCar345[Number(t[0])] || '') + '→' + (markByCar345[Number(t[1])] || ''));
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad345(exacta[i])) exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad345(selectExacta[i])) selectExacta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
