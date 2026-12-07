@@ -6966,6 +6966,31 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         return (honG === maruG ? 'T2・同鎖・' : 'T2・別鎖・') + (honIdx === 0 ? '先頭2車' : '番手');
       } catch (e) { return null; }
     }
+    // 超堅のサブ帯（v3.348・まず表示専用）: 鉄板級かどうか→◎と◯の鎖→◎の位置→候補台数で6群に分ける。軸は構造のみ（t0SubOfと同じ作法）。鉄板級の判定には p が要る（渡さない場合は非鉄板側の構造群に落ちる）。
+    // 実測の顔（帯67・1,661件）: 鉄板級が超堅の芯（実物中央値980円・◎勝率65.1%）。非鉄板・別鎖は◎勝率38.7%・中央値3,540円と超堅の顔をしていない。
+    function chokenSubOf(res, p) {
+      try {
+        if (!res || res.isGirlsRace) return null;
+        if (chaosTierOf(res).tier !== -1) return null;
+        if (solidLockOf(res, p)) return '超堅・鉄板級';
+        const groups = res.lineSummaryList || [];
+        const markOf = {}; (res.entries || []).forEach(e => { markOf[Number(e.car)] = e.mark; });
+        const hon = Number(((res.entries || []).find(e => e.mark === '◎') || {}).car);
+        const maru = Number(((res.entries || []).find(e => e.mark === '◯') || {}).car);
+        if (!Number.isFinite(hon) || !Number.isFinite(maru)) return null;
+        let honG = null, honIdx = -1, maruG = null;
+        groups.forEach((g, gi) => { (g.members || []).forEach((m, i) => { if (Number(m.car) === hon) { honG = gi; honIdx = i; } if (Number(m.car) === maru) maruG = gi; }); });
+        if (honG === null || maruG === null) return null;
+        if (honG !== maruG) return '超堅・非鉄板・別鎖';
+        const CS = { '◎': 5, '◯': 4, '△': 3, '✕': 2.5, '⑳': 2, '●': 2, '▲': 1.5, '✖': 1.5, '☆': 1, '★': 1, '星': 0.5, 'T': 1.5 };
+        const scores = [];
+        groups.forEach(g => { const ms = g.members || []; ms.forEach((m, i) => { const seat = ms.length === 1 ? 1.5 : i === 0 ? 2 : i === 1 ? 1 : 0; scores.push((CS[markOf[Number(m.car)]] || 0) + seat); }); });
+        scores.sort((a, b) => b - a);
+        const cand = scores.length ? scores.filter(v => scores[0] - v <= 2.0).length : 0;
+        if (honIdx === 0) return cand <= 2 ? '超堅・非鉄板・同鎖・先頭・候補2' : '超堅・非鉄板・同鎖・先頭・候補3〜';
+        return cand <= 2 ? '超堅・非鉄板・同鎖・番手・候補2' : '超堅・非鉄板・同鎖・番手・候補3〜';
+      } catch (e) { return null; }
+    }
     // 鉄板級：超堅の中でも特に堅い形（7車立てのみ・2026年検証で非万車率84.0%・◎勝率71.9%）
     // 波乱度しきい値は v3.274 で 0.20→0.23 に拡張（v3.273の2車単だけの形で再測定: 0.21帯は盤面改善・
     // 0.22帯は五分・0.23帯は薄いがプラス、0.24帯で回収18.8%に折れる。トントン率は全帯で上昇）。対象712→779件。
@@ -9401,7 +9426,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           const disp = toDisplayProb(praw);
           const sel = Array.isArray(r.autoTickets && r.autoTickets.selectExacta) ? r.autoTickets.selectExacta : buildSelectExacta(res);
           const selT = Array.isArray(r.autoTickets && r.autoTickets.selectTrifecta) ? r.autoTickets.selectTrifecta : buildSelectTrifecta(res);
-          if (!res.isGirlsRace) { const ct = chaosTierOf(res); const sub341 = ct.tier === 0 ? t0SubOf(res) : null; const cc = ct.tier === -1 ? 'bg-sky-500/15 border-sky-400/60 text-sky-200' : ct.tier === 0 ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200' : ct.tier === 1 ? 'bg-amber-500/15 border-amber-400/60 text-amber-200' : ct.tier === 2 ? 'bg-orange-500/15 border-orange-400/60 text-orange-200' : 'bg-rose-500/20 border-rose-400/60 text-rose-200'; badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : cc) + ' text-[11px] font-bold">' + ct.label + '</span>' + (sub341 ? '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-emerald-500/10 border-emerald-300/50 text-emerald-100') + ' text-[11px]">' + sub341 + '</span>' : ''); if (solidLockOf(res, praw)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-sky-500/25 border-sky-300/70 text-sky-100') + ' text-[11px] font-bold">🧊鉄板級</span>'; if (lupinGangOf(res)) badges += "<span class='px-2 py-0.5 rounded-full border " + (selRow ? darkPill : 'bg-red-500/25 border-red-300/70 text-red-100') + " text-[11px] font-bold'>🎩ルパン一味</span>"; }
+          if (!res.isGirlsRace) { const ct = chaosTierOf(res); const sub341 = ct.tier === 0 ? t0SubOf(res) : null; const sub348 = ct.tier === -1 ? chokenSubOf(res, praw) : null; const cc = ct.tier === -1 ? 'bg-sky-500/15 border-sky-400/60 text-sky-200' : ct.tier === 0 ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200' : ct.tier === 1 ? 'bg-amber-500/15 border-amber-400/60 text-amber-200' : ct.tier === 2 ? 'bg-orange-500/15 border-orange-400/60 text-orange-200' : 'bg-rose-500/20 border-rose-400/60 text-rose-200'; badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : cc) + ' text-[11px] font-bold">' + ct.label + '</span>' + (sub341 ? '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-emerald-500/10 border-emerald-300/50 text-emerald-100') + ' text-[11px]">' + sub341 + '</span>' : '') + (sub348 ? '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-sky-500/10 border-sky-300/50 text-sky-100') + ' text-[11px]">' + sub348 + '</span>' : ''); if (solidLockOf(res, praw)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-sky-500/25 border-sky-300/70 text-sky-100') + ' text-[11px] font-bold">🧊鉄板級</span>'; if (lupinGangOf(res)) badges += "<span class='px-2 py-0.5 rounded-full border " + (selRow ? darkPill : 'bg-red-500/25 border-red-300/70 text-red-100') + " text-[11px] font-bold'>🎩ルパン一味</span>"; }
           if (selT.length) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-cyan-500/15 border-cyan-500/60 text-cyan-200') + ' text-[11px] font-bold">厳選3連単あります！（' + selT.length + '点）</span>';
           if (sel.length) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-cyan-500/15 border-cyan-500/60 text-cyan-200') + ' text-[11px] font-bold">厳選2車単あります！（' + sel.length + '点）</span>';
           if (!res.isGirlsRace) badges += '<span class="text-[11px] ' + (selRow ? 'text-[#231a03] font-bold' : 'text-slate-400') + '">波乱度' + Math.round(disp) + '%</span>';
