@@ -12245,6 +12245,51 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 </style>
 
+
+<style id="opening-future-keirin-camera">
+/* FUTURE KEIRIN OPENING — 4-shot cinematic camera choreography.
+   Keeps the existing scene copy, title reveal, timing and sound cues intact. */
+#bootShow .bs-scene[data-scene="keirin"]{isolation:isolate;background:#020713!important}
+#bootShow .bs-scene[data-scene="keirin"].on .bs-bg{
+  animation:futureKeirinCamera 7s linear both!important;
+  transform-origin:50% 52%;
+  backface-visibility:hidden;
+  will-change:transform,filter;
+}
+@keyframes futureKeirinCamera{
+  0%{transform:perspective(1200px) translate3d(0,1.8%,0) scale(1.10) rotateX(0) rotateY(0) rotateZ(0);filter:saturate(1.28) contrast(1.08) brightness(.72)}
+  17%{transform:perspective(1200px) translate3d(-.8%,.4%,0) scale(1.16) rotateX(1deg) rotateY(-1deg) rotateZ(0);filter:saturate(1.42) contrast(1.12) brightness(.95)}
+  43%{transform:perspective(1200px) translate3d(1.6%,.2%,0) scale(1.31) rotateX(2deg) rotateY(1.2deg) rotateZ(-1.25deg);filter:saturate(1.58) contrast(1.16) brightness(1.08)}
+  68%{transform:perspective(1200px) translate3d(-1.1%,-.35%,0) scale(1.39) rotateX(0) rotateY(-1.5deg) rotateZ(1.35deg);filter:saturate(1.65) contrast(1.18) brightness(1.12)}
+  84%{transform:perspective(1200px) translate3d(0,-.45%,0) scale(1.51) rotateX(0) rotateY(0) rotateZ(0);filter:saturate(1.55) contrast(1.2) brightness(1.16)}
+  100%{transform:perspective(1200px) translate3d(0,-.8%,0) scale(1.62) rotateX(0) rotateY(0) rotateZ(0);filter:saturate(1.42) contrast(1.16) brightness(1.04)}
+}
+#bootShow .bs-scene[data-scene="keirin"]::after{
+  content:"";position:absolute;inset:-12%;z-index:1;pointer-events:none;opacity:0;
+  background:
+    linear-gradient(108deg,transparent 0 36%,rgba(73,205,255,.0) 43%,rgba(73,205,255,.22) 49%,rgba(255,255,255,.5) 50%,rgba(172,104,255,.2) 52%,transparent 60%),
+    repeating-linear-gradient(0deg,transparent 0 11%,rgba(86,190,255,.045) 11.2% 11.35%,transparent 11.6% 22%);
+  mix-blend-mode:screen;
+}
+#bootShow .bs-scene[data-scene="keirin"].on::after{animation:futureKeirinLightSweep 7s ease-in-out both}
+@keyframes futureKeirinLightSweep{
+  0%{opacity:.08;transform:translate3d(-18%,0,0) skewX(-8deg)}
+  18%{opacity:.32;transform:translate3d(-5%,0,0) skewX(-8deg)}
+  44%{opacity:.68;transform:translate3d(8%,0,0) skewX(-12deg)}
+  70%{opacity:.42;transform:translate3d(-3%,0,0) skewX(8deg)}
+  100%{opacity:.72;transform:translate3d(16%,0,0) skewX(-5deg)}
+}
+#bootShow .bs-scene[data-scene="keirin"].on .opening-hud{filter:drop-shadow(0 0 8px rgba(63,190,255,.45))}
+@media(max-width:700px){
+  #bootShow .bs-scene[data-scene="keirin"].on .bs-bg{animation-name:futureKeirinCamera!important}
+  #bootShow .bs-scene[data-scene="keirin"]::after{opacity:.72}
+}
+@media(prefers-reduced-motion:reduce){
+  #bootShow .bs-scene[data-scene="keirin"].on .bs-bg,
+  #bootShow .bs-scene[data-scene="keirin"].on::after{animation:none!important}
+}
+</style>
+
 </body>
 </html>
 
