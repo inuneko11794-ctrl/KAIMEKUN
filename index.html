@@ -9350,6 +9350,25 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (!(exacta || []).length && !(selectExacta || []).length && (bak350e.length || bak350s.length)) { bak350e.forEach(t => exacta.push(t)); bak350s.forEach(t => selectExacta.push(t)); }
         }
       } catch (e) {}
+      // T0の◯◎△カット（v3.351、カレッタ決行）: T0・帯67の3連単（本線・厳選）から並び順 ◯→◎→△ の目だけを除去する。
+      // 元の測定（v3.338ブック）は差し引き+356,400円だったが、v3.339の二重保険カットが大半を先に食べ、現行v3.349での再測定は
+      // 2,256点・的中173件・失う払戻157,940円（高熱0件）・差し引き+67,660円。残り的中の155件はそのレース唯一の的中（sole依存）で
+      // 全ハズレ+155を承知のうえの決行。2車単・単勝・3連複には触らない。ゼロ化ガード付き。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier351 = null;
+          try { tier351 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier351 === 0) {
+            const markByCar351 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar351[Number(e.car)] = e.mark; });
+            const bad351 = t => markByCar351[Number(t[0])] === '◯' && markByCar351[Number(t[1])] === '◎' && markByCar351[Number(t[2])] === '△';
+            const bak351t = (selected || []).slice(), bak351s = (selectTrifecta || []).slice();
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (bad351(selected[i])) selected.splice(i, 1);
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (bad351(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+            if (!(selected || []).length && !(selectTrifecta || []).length && (bak351t.length || bak351s.length)) { bak351t.forEach(t => selected.push(t)); bak351s.forEach(t => selectTrifecta.push(t)); }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
