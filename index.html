@@ -9148,6 +9148,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T0サブ帯2車単カット（v3.342、帯67・T0のみ・ガールズ対象外・カレッタ決行）: T0（14,852件）は中身が混ざりすぎて当たらない、という読みから
+      // v3.341で10サブ帯に割り、各帯を診断して「3連単は触らず、出血している2車単ペアだけを帯ごとに切る」処方をカレッタが1帯ずつ承認したもの。
+      // 3連単は全帯で黒字〜トントン（先頭2車+294,670円・別鎖無印あり+264,070円・候補2+140,240円など）で、出血は2車単側に集中していた。
+      // 現状維持3帯（同鎖・頭長・二分／同鎖・番手・候補2／同鎖・先頭2車＝目標形）はキーを持たない。単勝・3連単・3連複・他帯・帯89は不変。
+      // 実測（v3.341ブック・帯67・盤面）: 合計+1,028,150円＝頭長三分+216,180／頭長無印なし+151,520／番手候補3二分+59,380（カレッタ指示で今後注目）／
+      // 別鎖無印なし+158,090／番手候補3三分+119,840／番手候補4〜+70,280／別鎖無印あり+252,860。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const sub342 = t0SubOf(res);
+          const CUT342 = {
+            'T0・同鎖・頭長・三分': ['◯→◎', '◎→△', '✕→◎'],
+            'T0・同鎖・頭長・無印なし': ['◎→△', '◯→◎', '△→◎'],
+            'T0・同鎖・番手・候補3二分': ['◎→△', '◯→◎'],
+            'T0・別鎖・無印なし': ['◎→◯', '◎→✕', '△→◎'],
+            'T0・同鎖・番手・候補3三分': ['☆→★', '☆→◎', '✕→△'],
+            'T0・同鎖・番手・候補4〜': ['△→◎', '◎→△', '✕→◯'],
+            'T0・別鎖・無印あり': ['◎→✕', '◎→△', '◎→◯', '☆→★']
+          };
+          if (sub342 && CUT342[sub342]) {
+            const markByCar342 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar342[Number(e.car)] = e.mark; });
+            const cut342 = new Set(CUT342[sub342]);
+            const bad342 = t => cut342.has((markByCar342[Number(t[0])] || '') + '→' + (markByCar342[Number(t[1])] || ''));
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad342(exacta[i])) exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad342(selectExacta[i])) selectExacta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
