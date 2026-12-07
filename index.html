@@ -9302,6 +9302,30 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (tier347 === -1 && Array.isArray(win) && win.length > 3) win = win.slice(0, 3);
         }
       } catch (e) {}
+      // 超堅サブ帯の2車単カット（v3.349、超堅・非鉄板の4群のみ・ガールズ対象外・カレッタ決行「鉄板級以外はGO」）: 非鉄板は全群で3連単がプラスのため触らず、出血している2車単だけを群ごとに削る。鉄板級と同鎖・番手・候補2（両券種プラス）は現状維持。
+      // 実測（v3.347ブック・帯67・盤面、鉄板級はダンプ近似）: 先頭・候補2 +34,030円（トントン48→50）／番手・候補3〜 +10,380円／別鎖 +21,390円（トントン29→30）／先頭・候補3〜 +25,440円（トントン21→23）。3連単・単勝・他帯は不変。ゼロ化ガード付き。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let sub349 = null;
+          try { sub349 = chokenSubOf(res, predictUpsetForRace(race.id, res, getDnaFreqMapCached())); } catch (e) {}
+          const CUT349 = {
+            '超堅・非鉄板・同鎖・先頭・候補2': ['◎→△', '◯→△', '✖→✕', '△→◎', '◯→●'],
+            '超堅・非鉄板・同鎖・番手・候補3〜': ['✕→✖'],
+            '超堅・非鉄板・別鎖': ['✕→✖', '✖→✕', '◎→◯', '△→▲'],
+            '超堅・非鉄板・同鎖・先頭・候補3〜': ['◯→◎', '◯→△', '△→◎', '◯→●', '△→▲']
+          };
+          if (sub349 && CUT349[sub349]) {
+            const markByCar349 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar349[Number(e.car)] = e.mark; });
+            const cut349 = new Set(CUT349[sub349]);
+            const bad349 = t => cut349.has((markByCar349[Number(t[0])] || '') + '→' + (markByCar349[Number(t[1])] || ''));
+            const bak349e = (exacta || []).slice(), bak349s = (selectExacta || []).slice();
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad349(exacta[i])) exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad349(selectExacta[i])) selectExacta.splice(i, 1);
+            if (!(exacta || []).length && !(selectExacta || []).length && (bak349e.length || bak349s.length)) { bak349e.forEach(t => exacta.push(t)); bak349s.forEach(t => selectExacta.push(t)); }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
