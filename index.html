@@ -10123,6 +10123,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               const lines = [r.id, '3連単', fmtC(t.trifecta, 'tri') || '該当なし', '2車単', fmtC(t.exacta, 'exa') || '該当なし', '3連複', trioC.join(' ') || '該当なし'];
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtC(t.selectExacta, 'exa'));
+              let starC2 = null; try { starC2 = starForRace(analyzeRace(r), t); } catch (e) {}
+              if (starC2) lines.push('星' + starC2);
               parts.push(lines.join('\n'));
             }
           }
@@ -10221,11 +10223,15 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         h += row('3連複', trio.join('　'));
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
+        let starP = null;
+        try { starP = starForRace(analyzeRace(r), t); } catch (e) {}
+        if (starP) h += row('期待度', '星' + starP);
         h += '</div>';
         htmlOut += h;
         const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '該当なし', '2車単', fmt(t.exacta, 'exa') || '該当なし', '3連複', trio.join(' ') || '該当なし'];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
+        if (starP) lines.push('星' + starP);
         texts.push(lines.join('\n'));
       }
       panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🕐 未入力 ' + list.length + '件（発走時刻順）</div>' + pendingModeBtnsHtml() + htmlOut;
@@ -10793,8 +10799,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.102-20261129';
-    const APP_RELEASE_LABEL = '更新版 v3.336';
+    const APP_RELEASE_VERSION = '3.356-20261208';
+    const APP_RELEASE_LABEL = '更新版 v3.356';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
