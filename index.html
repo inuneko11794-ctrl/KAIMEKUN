@@ -9221,6 +9221,22 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T1の3着◎カット（v3.344、帯67・T1のみ・ガールズ対象外・カレッタ決行）: T1の3連単の赤字（-352,530円）の9割は3着◎（7,384点・的中59件・-313,260円）。
+      // v3.329（DNA #88）の◎3着フォーメーションは捕捉の物差しでは正解だったが、差し引きの物差しでは同鎖/別鎖×二分/三分の全サブ群でマイナスだったため、T1では3着◎を全て除去する（#88は実効として引退）。
+      // 実測（v3.343ブック・帯67・盤面）: 収支 -1,076,090→-762,830円（+313,260円）・トントン 231→217・全ハズレ 603→660・27.6→21.4点/R。2車単・単勝・他帯・帯89は不変。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier344 = null;
+          try { tier344 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier344 === 1) {
+            const markByCar344 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar344[Number(e.car)] = e.mark; });
+            const bad344 = t => (markByCar344[Number(t[2])] || '') === '◎';
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (bad344(selected[i])) selected.splice(i, 1);
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (bad344(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
