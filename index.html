@@ -9131,8 +9131,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             (res.entries || []).forEach(e => { if (e && e.mark) markByCar338[Number(e.car)] = e.mark; });
             const keep338 = new Set(KEEP338[tier338]);
             const ok338 = t => keep338.has((markByCar338[Number(t[0])] || '') + '→' + (markByCar338[Number(t[1])] || ''));
+            const bak338e = (exacta || []).slice(), bak338s = (selectExacta || []).slice();
             for (let i = (exacta || []).length - 1; i >= 0; i--) if (!ok338(exacta[i])) exacta.splice(i, 1);
             for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!ok338(selectExacta[i])) selectExacta.splice(i, 1);
+            // ゼロ化ガード（v3.346で全カット系パッチに統一）: ペア単位のカットの副作用で券種が丸ごとゼロになるレースではカットを適用しない（ゼロ化は設計ではなく事故）
+            if (!(exacta || []).length && !(selectExacta || []).length && (bak338e.length || bak338s.length)) { bak338e.forEach(t => exacta.push(t)); bak338s.forEach(t => selectExacta.push(t)); }
           }
         }
       } catch (e) {}
@@ -9159,8 +9162,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               const pat = (markByCar339[Number(t[0])] || '') + '→' + (markByCar339[Number(t[1])] || '');
               return cheap339.has(pat) && exaSet339.has(Number(t[0]) + '-' + Number(t[1]));
             };
+            const bak339t = (selected || []).slice(), bak339s = (selectTrifecta || []).slice();
             for (let i = (selected || []).length - 1; i >= 0; i--) if (cut339(selected[i])) selected.splice(i, 1);
             for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cut339(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+            if (!(selected || []).length && !(selectTrifecta || []).length && (bak339t.length || bak339s.length)) { bak339t.forEach(t => selected.push(t)); bak339s.forEach(t => selectTrifecta.push(t)); }
           }
         }
       } catch (e) {}
@@ -9187,8 +9192,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             (res.entries || []).forEach(e => { if (e && e.mark) markByCar342[Number(e.car)] = e.mark; });
             const cut342 = new Set(CUT342[sub342]);
             const bad342 = t => cut342.has((markByCar342[Number(t[0])] || '') + '→' + (markByCar342[Number(t[1])] || ''));
+            const bak342e = (exacta || []).slice(), bak342s = (selectExacta || []).slice();
             for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad342(exacta[i])) exacta.splice(i, 1);
             for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad342(selectExacta[i])) selectExacta.splice(i, 1);
+            if (!(exacta || []).length && !(selectExacta || []).length && (bak342e.length || bak342s.length)) { bak342e.forEach(t => exacta.push(t)); bak342s.forEach(t => selectExacta.push(t)); }
           }
         }
       } catch (e) {}
@@ -9216,8 +9223,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               const ps = PAIRS343[grp343];
               return ps ? ps.includes(m0 + '→' + m1) : false;
             };
+            const bak343t = (selected || []).slice(), bak343s = (selectTrifecta || []).slice();
             for (let i = (selected || []).length - 1; i >= 0; i--) if (bad343(selected[i])) selected.splice(i, 1);
             for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (bad343(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+            if (!(selected || []).length && !(selectTrifecta || []).length && (bak343t.length || bak343s.length)) { bak343t.forEach(t => selected.push(t)); bak343s.forEach(t => selectTrifecta.push(t)); }
           }
         }
       } catch (e) {}
@@ -9232,8 +9241,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             const markByCar344 = {};
             (res.entries || []).forEach(e => { if (e && e.mark) markByCar344[Number(e.car)] = e.mark; });
             const bad344 = t => (markByCar344[Number(t[2])] || '') === '◎';
+            const bak344t = (selected || []).slice(), bak344s = (selectTrifecta || []).slice();
             for (let i = (selected || []).length - 1; i >= 0; i--) if (bad344(selected[i])) selected.splice(i, 1);
             for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (bad344(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+            if (!(selected || []).length && !(selectTrifecta || []).length && (bak344t.length || bak344s.length)) { bak344t.forEach(t => selected.push(t)); bak344s.forEach(t => selectTrifecta.push(t)); }
           }
         }
       } catch (e) {}
@@ -9249,8 +9260,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             (res.entries || []).forEach(e => { if (e && e.mark) markByCar345[Number(e.car)] = e.mark; });
             const cut345 = new Set(['△→◎', '✕→◎', '△→◯']);
             const bad345 = t => cut345.has((markByCar345[Number(t[0])] || '') + '→' + (markByCar345[Number(t[1])] || ''));
+            const bak345e = (exacta || []).slice(), bak345s = (selectExacta || []).slice();
             for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad345(exacta[i])) exacta.splice(i, 1);
             for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad345(selectExacta[i])) selectExacta.splice(i, 1);
+            if (!(exacta || []).length && !(selectExacta || []).length && (bak345e.length || bak345s.length)) { bak345e.forEach(t => exacta.push(t)); bak345s.forEach(t => selectExacta.push(t)); }
           }
         }
       } catch (e) {}
