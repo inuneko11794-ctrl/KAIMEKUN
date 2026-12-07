@@ -6950,6 +6950,22 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         return 'T0・同鎖・番手・候補4〜';
       } catch (e) { return null; }
     }
+    // T2サブ群（v3.343、買い目専用）: T2（2,450件）を ◯鎖（同鎖/別鎖）×◎位置（先頭/番手）で4群に分ける分類。
+    // 実測（2026-12-07、rows342基準）: 同鎖2群は3連単が黒字（番手+183,730円・先頭2車+203,150円）、別鎖2群は 27〜28点/R 使って赤字（番手-57,330円・先頭2車-447,000円）。
+    function t2GroupOf(res) {
+      try {
+        if (!res || res.isGirlsRace) return null;
+        if (chaosTierOf(res).tier !== 2) return null;
+        const groups = res.lineSummaryList || [];
+        const hon = Number(((res.entries || []).find(e => e.mark === '◎') || {}).car);
+        const maru = Number(((res.entries || []).find(e => e.mark === '◯') || {}).car);
+        if (!Number.isFinite(hon) || !Number.isFinite(maru)) return null;
+        let honG = null, honIdx = -1, maruG = null;
+        groups.forEach((g, gi) => { (g.members || []).forEach((m, i) => { if (Number(m.car) === hon) { honG = gi; honIdx = i; } if (Number(m.car) === maru) maruG = gi; }); });
+        if (honG === null || maruG === null) return null;
+        return (honG === maruG ? 'T2・同鎖・' : 'T2・別鎖・') + (honIdx === 0 ? '先頭2車' : '番手');
+      } catch (e) { return null; }
+    }
     // 鉄板級：超堅の中でも特に堅い形（7車立てのみ・2026年検証で非万車率84.0%・◎勝率71.9%）
     // 波乱度しきい値は v3.274 で 0.20→0.23 に拡張（v3.273の2車単だけの形で再測定: 0.21帯は盤面改善・
     // 0.22帯は五分・0.23帯は薄いがプラス、0.24帯で回収18.8%に折れる。トントン率は全帯で上昇）。対象712→779件。
@@ -9173,6 +9189,35 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             const bad342 = t => cut342.has((markByCar342[Number(t[0])] || '') + '→' + (markByCar342[Number(t[1])] || ''));
             for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad342(exacta[i])) exacta.splice(i, 1);
             for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad342(selectExacta[i])) selectExacta.splice(i, 1);
+          }
+        }
+      } catch (e) {}
+      // T2サブ群3連単カット（v3.343、帯67・T2のみ・ガールズ対象外・カレッタ決行）: T2は頭が漏れない（頭なし3.3%）代わりに3連単 24.9点/R の溶け方が病巣。
+      // ◯鎖×◎位置の4群で診断し、群ごとに実測で決めた溶ける部分だけを本線・厳選3連単から除去する（2車単・単勝は不変）。設計ログ: t2_design_log.md。
+      // 同鎖・番手（545件）: △→▲ペアと3着◎を除去（◎3着はT2全体では v3.328 の柱だが、この群では 5,540点・-82,360円と溶けていた）。盤面 -116,830→+11,800円（黒字転換）。
+      // 同鎖・先頭2車（492件）: ◯頭を全除去（2,390点・的中9件で -174,920円）。盤面 -115,910→+59,010円（黒字転換）。
+      // 別鎖・番手（631件）: ◎→◯ペアと3着⑳・3着✖を除去。盤面 +185,100円（3連単 27.3→19.5点/R）。
+      // 別鎖・先頭2車（782件）: ワースト6ペア（△→✕/✕→✖/△→◯/✕→◯/△→▲/◯→●）を除去。盤面 +349,400円（3連単 28.5→18.7点/R）。3着◎はこの群では切ると損のため残す。
+      // 実測合計（v3.342ブック・帯67・盤面）: +838,050円。他帯・帯89は不変。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const grp343 = t2GroupOf(res);
+          if (grp343) {
+            const markByCar343 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar343[Number(e.car)] = e.mark; });
+            const PAIRS343 = {
+              'T2・別鎖・先頭2車': ['△→✕', '✕→✖', '△→◯', '✕→◯', '△→▲', '◯→●']
+            };
+            const bad343 = t => {
+              const m0 = markByCar343[Number(t[0])] || '', m1 = markByCar343[Number(t[1])] || '', m2 = markByCar343[Number(t[2])] || '';
+              if (grp343 === 'T2・同鎖・番手') return (m0 === '△' && m1 === '▲') || m2 === '◎';
+              if (grp343 === 'T2・同鎖・先頭2車') return m0 === '◯';
+              if (grp343 === 'T2・別鎖・番手') return (m0 === '◎' && m1 === '◯') || m2 === '⑳' || m2 === '✖';
+              const ps = PAIRS343[grp343];
+              return ps ? ps.includes(m0 + '→' + m1) : false;
+            };
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (bad343(selected[i])) selected.splice(i, 1);
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (bad343(selectTrifecta[i])) selectTrifecta.splice(i, 1);
           }
         }
       } catch (e) {}
