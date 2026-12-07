@@ -9267,6 +9267,16 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 超堅の単勝は3台まで（v3.347、カレッタ決行）: 超堅なのに単勝4台以上は看板として堅く見えない（実物中央値が3台組の約2倍・◎勝率も低い）ため、理論順の上位3台に絞る。
+      // もう1つの決定事項「単勝4台以上は超堅に分類しない」は、単勝台数が買い目生成の結果でしか決まらず、構造側の代理物差し（候補台数・スコア差・印つき台数）がどれも台数を再現できない（最良でも捕捉47%・巻き込み4%）ため実施せず、台数の側で看板を守る。
+      // 実測（v3.346ブック）: 対象875件・単勝4〜7台→3台で1,844点の削減。他券種・他帯は不変。
+      try {
+        if (!res.isGirlsRace) {
+          let tier347 = null;
+          try { tier347 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier347 === -1 && Array.isArray(win) && win.length > 3) win = win.slice(0, 3);
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -9279,6 +9289,18 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // 出荷する2車単（exaBuild側）の頭が単勝に欠けていれば補う（券種別スナップショットの差で頭集合がずれた場合も、2車単の頭は必ず単勝に入る）
       const win=[...(triBuild.win||[])],winReasons=[...(triBuild.winReasons||[])],haveWin=new Set(win.map(Number));
       (exaBuild.exacta||[]).forEach(t=>{const h=Number(t[0]);if(!haveWin.has(h)){haveWin.add(h);win.push(h);const r=(exaBuild.winReasons||[]).find(x=>String(x.ticket)===String(h));if(r)winReasons.push(r);}});
+      // 超堅の単勝3台キャップ（v3.347）: 券種別生成の頭補充で3台を超えた場合も、理論順の上位3台に絞る（buildAutoTickets側のキャップと対）
+      try {
+        let tierCap347 = null;
+        try { tierCap347 = chaosTierOf(analyzeRace(race)).tier; } catch (e) {}
+        if (tierCap347 === -1 && win.length > 3) {
+          const rank347 = new Map((triBuild.ranked || []).map((c, i) => [Number(c), i]));
+          win.sort((a, b) => (rank347.get(Number(a)) ?? 99) - (rank347.get(Number(b)) ?? 99));
+          const keep347 = new Set(win.slice(0, 3).map(Number));
+          for (let i = win.length - 1; i >= 0; i--) if (!keep347.has(Number(win[i]))) win.splice(i, 1);
+          for (let i = winReasons.length - 1; i >= 0; i--) if (!keep347.has(Number(winReasons[i].ticket))) winReasons.splice(i, 1);
+        }
+      } catch (e) {}
       return {...triBuild,exacta:exaBuild.exacta,exactaReasons:exaBuild.exactaReasons,win,winReasons,
         adaptivePointSnapshot:{exa:{...adaptiveReasonPoints.exa},tri:{...adaptiveReasonPoints.tri}}};
     }
