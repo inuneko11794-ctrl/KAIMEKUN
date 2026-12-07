@@ -9326,6 +9326,30 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // ガールズ2車単の的中ゼロ型カット（v3.350、カレッタ決行）: 仮想変換印のペア型で12種が合体済みガールズ148件で的中ゼロ・合計668点。
+      // 実測（v3.349ブック再生）: 2車単22.8点/R→18.3点/R、的中138件・補い102件（倍率中央値1.08・全額カバー54件）は不変、失う金額0。
+      // 変換印頭の高配当は◯相手に集中（✖>◯ 51,390円・▲>◯ 39,870円）しており、その層は残す。ゼロ化ガード付き。
+      try {
+        if (res.isGirlsRace) {
+          const DEAD350 = new Set(['✖→△', '▲→△', '⑳→△', '△→✖', '✕→✖', '△→●', '✕→●', '△→▲', '✕→▲', '✕→⑳', '△→無', '✕→無']);
+          const markByCar350 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar350[Number(e.car)] = e.mark; });
+          const queue350 = (res.lineSummaryList || []).flatMap(g => (g.members || []).map(m => Number(m.car)));
+          const CONV350 = { '◎': '⑳', '◯': '●', '△': '▲', '✕': '✖' };
+          const conv350 = {};
+          queue350.forEach(c => { conv350[c] = markByCar350[c] === 'T' ? '無' : markByCar350[c]; });
+          const claimed350 = new Set();
+          queue350.forEach((car, idx) => { const base = conv350[car]; if (!CONV350[base]) return;
+            const L = queue350[idx - 1], R = queue350[idx + 1];
+            if (L !== undefined && conv350[L] === '無' && !claimed350.has(L)) { conv350[L] = CONV350[base]; claimed350.add(L); }
+            else if (R !== undefined && conv350[R] === '無' && !claimed350.has(R)) { conv350[R] = CONV350[base]; claimed350.add(R); } });
+          const bad350 = t => DEAD350.has((conv350[Number(t[0])] || '?') + '→' + (conv350[Number(t[1])] || '?'));
+          const bak350e = (exacta || []).slice(), bak350s = (selectExacta || []).slice();
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad350(exacta[i])) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (bad350(selectExacta[i])) selectExacta.splice(i, 1);
+          if (!(exacta || []).length && !(selectExacta || []).length && (bak350e.length || bak350s.length)) { bak350e.forEach(t => exacta.push(t)); bak350s.forEach(t => selectExacta.push(t)); }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
