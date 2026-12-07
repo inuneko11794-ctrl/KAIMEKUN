@@ -6914,6 +6914,42 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }
       return { tier: 2, label: '🌊 T2 荒れ 🐒サル', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・単騎なし' };
     }
+    // T0サブ帯（v3.341、表示・集計専用、買い目差分なし）: T0（帯67の64.5%）を理由ごとに2,000件規模へ分散する分類。
+    // 軸は構造のみ: ◯鎖（同鎖/別鎖）→◎位置（頭長/先頭2車/番手以降）→無印ライン・形・候補台数。
+    // 実測マップ: T0内10群・実物中央値2,120→4,630円の階段（2026-12-07、rows339基準）
+    function t0SubOf(res) {
+      try {
+        if (!res || res.isGirlsRace) return null;
+        if (chaosTierOf(res).tier !== 0) return null;
+        const groups = res.lineSummaryList || [];
+        const markOf = {}; (res.entries || []).forEach(e => { markOf[Number(e.car)] = e.mark; });
+        const hon = Number(((res.entries || []).find(e => e.mark === '◎') || {}).car);
+        const maru = Number(((res.entries || []).find(e => e.mark === '◯') || {}).car);
+        if (!Number.isFinite(hon) || !Number.isFinite(maru)) return null;
+        let honG = null, honIdx = -1, maruG = null;
+        groups.forEach((g, gi) => { (g.members || []).forEach((m, i) => { if (Number(m.car) === hon) { honG = gi; honIdx = i; } if (Number(m.car) === maru) maruG = gi; }); });
+        if (honG === null || maruG === null) return null;
+        const honLen = (groups[honG].members || []).length;
+        const sameChain = honG === maruG;
+        const noMarkLine = groups.some(g => !g.isTanki && (g.members || []).length >= 2 && (g.members || []).every(m => ['☆', '★', '星', 'T'].includes(markOf[Number(m.car)])));
+        const multi = groups.filter(g => !g.isTanki && (g.members || []).length >= 2).length;
+        const shape3 = multi === 3;
+        const CS = { '◎': 5, '◯': 4, '△': 3, '✕': 2.5, '⑳': 2, '●': 2, '▲': 1.5, '✖': 1.5, '☆': 1, '★': 1, '星': 0.5, 'T': 1.5 };
+        const scores = [];
+        groups.forEach(g => { const ms = g.members || []; ms.forEach((m, i) => { const seat = ms.length === 1 ? 1.5 : i === 0 ? 2 : i === 1 ? 1 : 0; scores.push((CS[markOf[Number(m.car)]] || 0) + seat); }); });
+        scores.sort((a, b) => b - a);
+        const cand = scores.length ? scores.filter(v => scores[0] - v <= 2.0).length : 0;
+        if (!sameChain) return noMarkLine ? 'T0・別鎖・無印あり' : 'T0・別鎖・無印なし';
+        if (honIdx === 0 && honLen >= 3) {
+          if (!noMarkLine) return 'T0・同鎖・頭長・無印なし';
+          return shape3 ? 'T0・同鎖・頭長・三分' : 'T0・同鎖・頭長・二分';
+        }
+        if (honIdx === 0 && honLen === 2) return 'T0・同鎖・先頭2車';
+        if (cand <= 2) return 'T0・同鎖・番手・候補2';
+        if (cand === 3) return shape3 ? 'T0・同鎖・番手・候補3三分' : 'T0・同鎖・番手・候補3二分';
+        return 'T0・同鎖・番手・候補4〜';
+      } catch (e) { return null; }
+    }
     // 鉄板級：超堅の中でも特に堅い形（7車立てのみ・2026年検証で非万車率84.0%・◎勝率71.9%）
     // 波乱度しきい値は v3.274 で 0.20→0.23 に拡張（v3.273の2車単だけの形で再測定: 0.21帯は盤面改善・
     // 0.22帯は五分・0.23帯は薄いがプラス、0.24帯で回収18.8%に折れる。トントン率は全帯で上昇）。対象712→779件。
@@ -9224,7 +9260,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           const disp = toDisplayProb(praw);
           const sel = Array.isArray(r.autoTickets && r.autoTickets.selectExacta) ? r.autoTickets.selectExacta : buildSelectExacta(res);
           const selT = Array.isArray(r.autoTickets && r.autoTickets.selectTrifecta) ? r.autoTickets.selectTrifecta : buildSelectTrifecta(res);
-          if (!res.isGirlsRace) { const ct = chaosTierOf(res); const cc = ct.tier === -1 ? 'bg-sky-500/15 border-sky-400/60 text-sky-200' : ct.tier === 0 ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200' : ct.tier === 1 ? 'bg-amber-500/15 border-amber-400/60 text-amber-200' : ct.tier === 2 ? 'bg-orange-500/15 border-orange-400/60 text-orange-200' : 'bg-rose-500/20 border-rose-400/60 text-rose-200'; badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : cc) + ' text-[11px] font-bold">' + ct.label + '</span>'; if (solidLockOf(res, praw)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-sky-500/25 border-sky-300/70 text-sky-100') + ' text-[11px] font-bold">🧊鉄板級</span>'; if (lupinGangOf(res)) badges += "<span class='px-2 py-0.5 rounded-full border " + (selRow ? darkPill : 'bg-red-500/25 border-red-300/70 text-red-100') + " text-[11px] font-bold'>🎩ルパン一味</span>"; }
+          if (!res.isGirlsRace) { const ct = chaosTierOf(res); const sub341 = ct.tier === 0 ? t0SubOf(res) : null; const cc = ct.tier === -1 ? 'bg-sky-500/15 border-sky-400/60 text-sky-200' : ct.tier === 0 ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200' : ct.tier === 1 ? 'bg-amber-500/15 border-amber-400/60 text-amber-200' : ct.tier === 2 ? 'bg-orange-500/15 border-orange-400/60 text-orange-200' : 'bg-rose-500/20 border-rose-400/60 text-rose-200'; badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : cc) + ' text-[11px] font-bold">' + ct.label + '</span>' + (sub341 ? '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-emerald-500/10 border-emerald-300/50 text-emerald-100') + ' text-[11px]">' + sub341 + '</span>' : ''); if (solidLockOf(res, praw)) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-sky-500/25 border-sky-300/70 text-sky-100') + ' text-[11px] font-bold">🧊鉄板級</span>'; if (lupinGangOf(res)) badges += "<span class='px-2 py-0.5 rounded-full border " + (selRow ? darkPill : 'bg-red-500/25 border-red-300/70 text-red-100') + " text-[11px] font-bold'>🎩ルパン一味</span>"; }
           if (selT.length) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-cyan-500/15 border-cyan-500/60 text-cyan-200') + ' text-[11px] font-bold">厳選3連単あります！（' + selT.length + '点）</span>';
           if (sel.length) badges += '<span class="px-2 py-0.5 rounded-full border ' + (selRow ? darkPill : 'bg-cyan-500/15 border-cyan-500/60 text-cyan-200') + ' text-[11px] font-bold">厳選2車単あります！（' + sel.length + '点）</span>';
           if (!res.isGirlsRace) badges += '<span class="text-[11px] ' + (selRow ? 'text-[#231a03] font-bold' : 'text-slate-400') + '">波乱度' + Math.round(disp) + '%</span>';
@@ -9949,7 +9985,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const res = analyzeRace(race);
         const tierInfo=chaosTierOf(res);
         const banner=document.getElementById('chaosTierBanner');
-        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"")+(gangAssembleOf(res)?" <span class='px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400 text-rose-50 text-[11px] font-bold'>🗡️ 一味集結</span>":"")+(catsEyeOf(res)?" <span class='px-2 py-0.5 rounded-full bg-yellow-500/25 border border-yellow-300/70 text-yellow-100 text-[11px] font-bold'>🃏 キャッツ・アイ</span>":"");
+        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(tierInfo.tier===0&&t0SubOf(res)?'<span class="ml-1 text-xs font-bold text-emerald-200">'+t0SubOf(res)+'</span>':'')+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"")+(gangAssembleOf(res)?" <span class='px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400 text-rose-50 text-[11px] font-bold'>🗡️ 一味集結</span>":"")+(catsEyeOf(res)?" <span class='px-2 py-0.5 rounded-full bg-yellow-500/25 border border-yellow-300/70 text-yellow-100 text-[11px] font-bold'>🃏 キャッツ・アイ</span>":"");
         const recMap={exa:'recExa',tri:'recTri',tro:'recTro',sExa:'recSExa',sTri:'recSTri'};
         Object.entries(recMap).forEach(([k,id])=>{ const el=document.getElementById(id); if(el)el.classList.toggle('hidden',!isGirlsLab&&tierInfo.rec.includes(k)); });
         const ppBanner=document.getElementById('pairPayoutBanner');
