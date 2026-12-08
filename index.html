@@ -11791,6 +11791,153 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
 
 
 
+
+<!-- 3D RACE GEOMETRY: lineup-only spatial analysis -->
+<style id="race-geometry-style">
+#rg-launch{position:fixed;right:14px;bottom:16px;z-index:90;padding:12px 16px;border:1px solid #f5c75e;border-radius:999px;background:linear-gradient(135deg,#48202a,#170d18);color:#ffe8a6;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 28px #0009}
+#rg-panel{position:fixed;inset:3vh 3vw;z-index:100;display:none;overflow:auto;padding:clamp(14px,2.5vw,28px);border:1px solid #d7a94f;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#3d2454,#100b1b 68%);color:#f8f1ff;box-shadow:0 20px 80px #000d}
+#rg-panel.open{display:block}
+#rg-panel *{box-sizing:border-box}
+#rg-panel .rg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#rg-panel h2{font-size:clamp(1.25rem,3vw,2rem);color:#ffe2a0;margin:0}
+#rg-panel .rg-muted{color:#c9bbdc;font-size:.85rem}
+#rg-panel input{width:100%;background:#1d1730;color:#fff;border:1px solid #8068a6;border-radius:9px;padding:12px;font:600 1rem monospace}
+#rg-panel button{border:1px solid #b99b5d;border-radius:9px;padding:10px 13px;background:#392548;color:#fff2c9;font-weight:700}
+#rg-panel button.rg-primary{background:linear-gradient(135deg,#a66c24,#674022);border-color:#f6d17a}
+#rg-panel .rg-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:14px;margin-top:16px}
+#rg-panel .rg-card{background:#171225c9;border:1px solid #66517f;border-radius:13px;padding:14px;min-width:0}
+#rg-canvas{display:block;width:100%;height:360px;background:radial-gradient(ellipse at center,#24203d,#090914);border-radius:10px;touch-action:pan-y}
+#rg-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rg-metrics .rg-metric{padding:10px;background:#241a37;border:1px solid #51406a;border-radius:9px}
+#rg-metrics b{display:block;color:#ffe2a0;font:700 1.1rem monospace;margin-top:4px}
+#rg-lines{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#rg-lines span{padding:6px 9px;border-radius:7px;background:#2b2040;border:1px solid #766092;font-family:monospace}
+#rg-panel .rg-note{line-height:1.65;color:#d8cce8;font-size:.85rem;margin-top:12px}
+@media(max-width:760px){#rg-panel{inset:1vh 1.5vw;padding:12px}#rg-panel .rg-grid{grid-template-columns:1fr}#rg-canvas{height:300px}#rg-launch{right:10px;bottom:10px;font-size:.8rem}}
+</style>
+<button id="rg-launch" type="button">3D RACE GEOMETRY</button>
+<section id="rg-panel" aria-label="3D Race Geometry">
+  <div class="rg-head"><div><h2>3D RACE GEOMETRY</h2><div class="rg-muted">車番とライン構成だけで空間特徴を計算</div></div><button id="rg-close" type="button">閉じる ×</button></div>
+  <div class="rg-card" style="margin-top:14px">
+    <label for="rg-input" style="display:block;font-weight:700;color:#ffe2a0;margin-bottom:8px">ライン構成（例：12-345-67）</label>
+    <input id="rg-input" value="12-345-67" autocomplete="off" spellcheck="false">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="rg-primary" id="rg-calc" type="button">3D解析</button><button id="rg-example" type="button">例を切替</button><button id="rg-reset" type="button">初期化</button></div>
+    <div id="rg-error" role="status" style="color:#ffb4b4;margin-top:8px"></div>
+    <div id="rg-lines"></div>
+  </div>
+  <div class="rg-grid">
+    <div class="rg-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#ffe2a0">空間配置 / ドラッグで回転</b><span class="rg-muted">X：ライン左右　Y：先頭→後位　Z：ライン人数</span></div><canvas id="rg-canvas" width="900" height="540"></canvas><div class="rg-muted">表示上の座標単位は仮想単位。実際の競走上の物理距離ではありません。</div></div>
+    <div class="rg-card"><b style="color:#ffe2a0">幾何学特徴量</b><div id="rg-metrics" style="margin-top:10px"></div><p class="rg-note" id="rg-summary"></p></div>
+  </div>
+  <p class="rg-note">解析条件：選手能力・印・オッズ・着順を使用しません。ライン間の左右間隔と、ライン内の先頭からの位置を固定ルールで座標化します。特徴量と配当・結果の関係は、別途レースデータで検証する必要があります。</p>
+</section>
+<script id="race-geometry-script">
+(function(){
+  'use strict';
+  const panel=document.getElementById('rg-panel'), launch=document.getElementById('rg-launch');
+  if(!panel||!launch)return;
+  const $=id=>document.getElementById(id), canvas=$('rg-canvas'),ctx=canvas.getContext('2d');
+  let points=[],yaw=-.62,pitch=.42,drag=null,example=0;
+  const examples=['12-345-67','123-45-67','1234-56-7','1-23-4567','12-3-456-7'];
+  function parse(raw){
+    const groups=raw.trim().split(/[-ー－–—\s]+/).filter(Boolean);
+    if(groups.length<1||groups.some(g=>!/^[1-9]+$/.test(g)))throw Error('1〜9の車番を使い、ラインをハイフンで区切ってください。');
+    const nums=groups.join('').split('');
+    if(nums.length<5||nums.length>9)throw Error('車数は5〜9車にしてください。');
+    if(new Set(nums).size!==nums.length)throw Error('車番の重複があります。');
+    if(nums.length!==groups.reduce((s,g)=>s+g.length,0))throw Error('並びを確認してください。');
+    return groups;
+  }
+  function build(groups){
+    const n=groups.length, maxLen=Math.max(...groups.map(g=>g.length)), out=[];
+    groups.forEach((g,gi)=>{
+      const x=(gi-(n-1)/2)*2.15;
+      g.split('').forEach((car,pos)=>{
+        out.push({car:+car,line:gi,pos,len:g.length,x,y:(maxLen-1)/2-pos,z:(g.length-(groups.reduce((m,v)=>Math.max(m,v.length),0)+1)/2)*.8});
+      });
+    });
+    return out;
+  }
+  function eig3(m){
+    let a=m.map(r=>r.slice());
+    for(let k=0;k<24;k++){
+      let p=0,q=1;
+      for(const [i,j] of [[0,1],[0,2],[1,2]])if(Math.abs(a[i][j])>Math.abs(a[p][q])){p=i;q=j;}
+      if(Math.abs(a[p][q])<1e-10)break;
+      const phi=.5*Math.atan2(2*a[p][q],a[q][q]-a[p][p]),c=Math.cos(phi),s=Math.sin(phi);
+      const app=c*c*a[p][p]-2*s*c*a[p][q]+s*s*a[q][q], aqq=s*s*a[p][p]+2*s*c*a[p][q]+c*c*a[q][q];
+      for(let r=0;r<3;r++)if(r!==p&&r!==q){const arp=c*a[r][p]-s*a[r][q],arq=s*a[r][p]+c*a[r][q];a[r][p]=a[p][r]=arp;a[r][q]=a[q][r]=arq;}
+      a[p][p]=app;a[q][q]=aqq;a[p][q]=a[q][p]=0;
+    }
+    return [a[0][0],a[1][1],a[2][2]].sort((x,y)=>y-x);
+  }
+  function calc(P,groups){
+    const N=P.length,mean=[0,0,0];
+    P.forEach(p=>{mean[0]+=p.x/N;mean[1]+=p.y/N;mean[2]+=p.z/N;});
+    const cov=[[0,0,0],[0,0,0],[0,0,0]],radii=[],dist=[];
+    P.forEach(p=>{const v=[p.x-mean[0],p.y-mean[1],p.z-mean[2]];radii.push(Math.hypot(...v));for(let i=0;i<3;i++)for(let j=0;j<3;j++)cov[i][j]+=v[i]*v[j]/N;});
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)dist.push(Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y,P[i].z-P[j].z));
+    const eig=eig3(cov),sum=eig.reduce((a,b)=>a+b,0),sorted=dist.slice().sort((a,b)=>a-b);
+    const rms=Math.sqrt(radii.reduce((s,v)=>s+v*v,0)/N),meanD=dist.reduce((a,b)=>a+b,0)/dist.length;
+    const mirror=P.map(p=>({x:2*mean[0]-p.x,y:p.y,z:p.z}));
+    const symmetry=mirror.reduce((s,m)=>s+Math.min(...P.map(p=>Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z))),0)/N;
+    return {mean,rms,meanD,maxD:Math.max(...dist),medianD:sorted[Math.floor(sorted.length/2)],eig,anis:sum?1-eig[2]/sum:0,symmetry,lineSizes:groups.map(g=>g.length),spread:[Math.max(...P.map(p=>p.x))-Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.y))-Math.min(...P.map(p=>p.y)),Math.max(...P.map(p=>p.z))-Math.min(...P.map(p=>p.z))]};
+  }
+  function project(p){
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const x=p.x*cy-p.y*sy,y=p.x*sy+p.y*cy,z=p.z;
+    const yy=y*cp-z*sp,zz=y*sp+z*cp,scale=250/(zz+13);
+    return {x:canvas.width/2+x*scale,y:canvas.height/2-yy*scale,depth:zz};
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const axes=[{x:-6,y:0,z:0},{x:6,y:0,z:0},{x:0,y:-5,z:0},{x:0,y:5,z:0},{x:0,y:0,z:-3},{x:0,y:0,z:3}];
+    ctx.lineWidth=1;ctx.strokeStyle='#5c5073';ctx.fillStyle='#c8b8dc';
+    [[0,1],[2,3],[4,5]].forEach(pair=>{const a=project(axes[pair[0]]),b=project(axes[pair[1]]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});
+    const pp=points.map(p=>({...p,...project(p)}));
+    for(let i=0;i<pp.length;i++)for(let j=i+1;j<pp.length;j++)if(pp[i].line===pp[j].line){ctx.strokeStyle='rgba(245,205,120,.65)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pp[i].x,pp[i].y);ctx.lineTo(pp[j].x,pp[j].y);ctx.stroke();}
+    pp.sort((a,b)=>a.depth-b.depth).forEach(p=>{
+      const r=18;const colors=['#5eead4','#f9a8d4','#fcd34d','#93c5fd','#c4b5fd'];
+      ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=colors[p.line%colors.length];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle='#fff4d0';ctx.stroke();
+      ctx.fillStyle='#171126';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(p.car),p.x,p.y);
+    });
+  }
+  function metric(label,value,unit=''){
+    return '<div class="rg-metric"><span class="rg-muted">'+label+'</span><b>'+value+unit+'</b></div>';
+  }
+  function run(){
+    try{
+      const groups=parse($('rg-input').value);points=build(groups);const m=calc(points,groups);
+      $('rg-error').textContent='';
+      $('rg-lines').innerHTML=groups.map((g,i)=>'<span>ライン'+(i+1)+'：'+g.split('').join(' → ')+'</span>').join('');
+      const f=v=>Number(v).toFixed(3);
+      $('rg-metrics').innerHTML=
+        metric('重心 X / Y / Z',m.mean.map(f).join(' / '))+
+        metric('重心からの平均二乗距離',f(m.rms))+
+        metric('全車ペア平均距離',f(m.meanD))+
+        metric('最大車間距離',f(m.maxD))+
+        metric('車間距離中央値',f(m.medianD))+
+        metric('鏡映対称の誤差',f(m.symmetry))+
+        metric('空間異方性',f(m.anis))+
+        metric('主慣性分散（大→小）',m.eig.map(f).join(' / '))+
+        metric('X / Y / Z 幅',m.spread.map(f).join(' / '))+
+        metric('ライン人数',m.lineSizes.join(' / '),'');
+      $('rg-summary').textContent='この配置は '+groups.length+' ライン、'+points.length+' 車。対称誤差は小さいほど左右鏡映に近く、空間異方性は1に近いほど特定方向へ偏った形です。これらは形状の記述値であり、荒れやすさ・的中率を直接示す値ではありません。';
+      draw();
+    }catch(e){$('rg-error').textContent=e.message;}
+  }
+  launch.addEventListener('click',()=>{panel.classList.add('open');run();});
+  $('rg-close').addEventListener('click',()=>panel.classList.remove('open'));
+  $('rg-calc').addEventListener('click',run);
+  $('rg-example').addEventListener('click',()=>{example=(example+1)%examples.length;$('rg-input').value=examples[example];run();});
+  $('rg-reset').addEventListener('click',()=>{$('rg-input').value='12-345-67';yaw=-.62;pitch=.42;run();});
+  canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};yaw+=dx*.008;pitch=Math.max(-1.2,Math.min(1.2,pitch+dy*.008));draw();});
+  canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+  run();
+})();
+</script>
+
 </body>
 </html>
 
