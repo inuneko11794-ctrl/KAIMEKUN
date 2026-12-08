@@ -341,9 +341,7 @@
     /* v3.360: 縦画面で左右が見切れないよう contain 表示に。余白にはポスターをぼかして敷く */
     #bootBackdrop{position:absolute;inset:0;background:url('assets/opening_poster.webp') center/cover no-repeat #02040a;filter:blur(26px) brightness(.5) saturate(1.15);transform:scale(1.18);z-index:0}
     #bootVideo{z-index:1}
-    /* v3.366: 動画終了後にタイトル画面で待機し、「サイトへ」が押されるまで入場しない */
-    #bootEnter{box-shadow:0 0 18px rgba(64,224,200,.35),inset 0 0 12px rgba(64,224,200,.15);animation:hkEnterPulse 1.6s ease-in-out infinite}
-    @keyframes hkEnterPulse{0%,100%{box-shadow:0 0 10px rgba(64,224,200,.22),inset 0 0 8px rgba(64,224,200,.10)}50%{box-shadow:0 0 28px rgba(64,224,200,.60),inset 0 0 16px rgba(64,224,200,.25)}}
+    /* v3.366: 動画終了後にタイトル画面で待機し、タップされるまで入場しない（v3.367: オーバーレイの「サイトへ」ボタンは廃止。動画内の ENTER SITE があるため、待機は画面タップで入場する形に一本化） */
     @media(prefers-reduced-motion:reduce){#bootShow video{animation:none!important}}
   </style>
   <style>[data-pending-idx]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}</style>
@@ -354,7 +352,6 @@
   <div id="bootBackdrop" aria-hidden="true"></div>
   <video id="bootVideo" src="assets/opening.mp4" poster="assets/opening_poster.webp" preload="auto" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent"></video>
   <div id="bootSndHint" style="position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:12px;letter-spacing:.24em;color:rgba(220,238,255,.85);text-shadow:0 0 10px rgba(111,183,255,.6);z-index:7;pointer-events:none;display:none">🔊 タップで音も流れます</div>
-  <div id="bootEnter" role="button" style="position:absolute;left:50%;bottom:5.5%;transform:translateX(-50%);z-index:8;display:none;padding:14px 36px;border:1.5px solid rgba(120,240,220,.85);border-radius:10px;background:rgba(6,24,32,.55);color:#c9fff4;font-size:15px;letter-spacing:.3em;font-family:ui-monospace,monospace;white-space:nowrap;cursor:pointer">▶ サイトへ</div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:ui-monospace,monospace;z-index:7">OPENING ― KAIMEKUN</div>
 </div>
 <div id="bootCover" aria-hidden="true" style="position:fixed;inset:0;z-index:200;background:#070308"></div>
@@ -10680,8 +10677,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.366-20261208';
-    const APP_RELEASE_LABEL = '更新版 v3.366';
+    const APP_RELEASE_VERSION = '3.367-20261208';
+    const APP_RELEASE_LABEL = '更新版 v3.367';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11321,7 +11318,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       try { video.load(); } catch (e) {}
     }
     var hint = document.getElementById('bootSndHint');
-    var enterBtn = document.getElementById('bootEnter');
     var done = false, soundOn = false, started = false, waiting = false;
     var safetyTimer = null;
     function finish() {
@@ -11357,12 +11353,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       safetyTimer = setTimeout(finish, 26000);
     }
     setTimeout(startShow, 2300);
-    // v3.366: 動画が終わっても自動では入場しない。最後のタイトル画面のまま静止して待ち、「サイトへ」が押されたら入る。
+    // v3.366: 動画が終わっても自動では入場しない。最後のタイトル画面のまま静止して待ち、画面がタップされたら入る。
+    // v3.367: オーバーレイの「▶ サイトへ」ボタンは廃止（動画内に ENTER SITE があるため）。入場は画面タップのみ。
     function onEnded() {
       if (done || waiting) return; waiting = true;
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       if (hint) hint.style.display = 'none';
-      if (enterBtn) enterBtn.style.display = 'block';
     }
     if (video) {
       video.addEventListener('ended', onEnded);
