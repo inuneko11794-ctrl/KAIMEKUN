@@ -10678,8 +10678,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.375-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.375';
+    const APP_RELEASE_VERSION = '3.376-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.376';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11322,7 +11322,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var bgm = document.getElementById('bootBgm');
     var done = false, soundOn = false, started = false, waiting = false;
     var safetyTimer = null;
-    // v3.375: 音は単一の音声要素（#bootBgm = assets/opening_full_audio.mp3）に一本化。楽曲全長（179.6秒）に承認済みの声（3.3秒位置）を重ねた1本もので、
+    // v3.375: 音は単一の音声要素（#bootBgm = assets/opening_full_audio.mp3）に一本化。楽曲に承認済みの声（3.3秒位置）を重ねた1本もので、
+    // v3.376: 楽曲に atempo=1.1（テンポ1.1倍）を適用し全長は約163.3秒に。自転車の音は入れない（カレッタ決定）。声のバランス（曲1.0に対して約1.78倍）・構造は v3.375 のまま。
     // 扉が上がる瞬間に再生を始め、動画が終わっても受け渡しなくそのまま流れ続け、末尾まで行ったら最初からループする（ボタンが押されるまで途切れない）。
     // 動画要素は常時ミュート（動画ファイルに焼かれた音声は使わない）。音量は従来と同条件の 0.355。
     // 音が出せる状態（soundOn）のときだけ鳴らし、入場タップで止まる。
@@ -11339,7 +11340,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }
       if (bootT0) {
         var d = 0; try { d = bgm.duration || 0; } catch (e) {}
-        if (!d || !isFinite(d)) d = 179.57;
+        if (!d || !isFinite(d)) d = 163.25;
         return ((performance.now() - bootT0) / 1000) % d;
       }
       return 0;
