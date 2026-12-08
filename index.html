@@ -11822,11 +11822,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     <label for="rg-input" style="display:block;font-weight:700;color:#ffe2a0;margin-bottom:8px">ライン構成（例：12-345-67）</label>
     <input id="rg-input" value="12-345-67" autocomplete="off" spellcheck="false">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="rg-primary" id="rg-calc" type="button">3D解析</button><button id="rg-example" type="button">例を切替</button><button id="rg-reset" type="button">初期化</button></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><label for="rg-mode" style="color:#ffe2a0;font-weight:700">空間モデル</label><select id="rg-mode" style="background:#1d1730;color:#fff;border:1px solid #8068a6;border-radius:9px;padding:10px"><option value="shape">ライン形状空間</option><option value="number">車番×位置空間</option></select><span id="rg-mode-note" class="rg-muted">ラインの左右・先頭後位・人数を配置</span></div>
     <div id="rg-error" role="status" style="color:#ffb4b4;margin-top:8px"></div>
     <div id="rg-lines"></div>
   </div>
   <div class="rg-grid">
-    <div class="rg-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#ffe2a0">空間配置 / ドラッグで回転</b><span class="rg-muted">X：ライン左右　Y：先頭→後位　Z：ライン人数</span></div><canvas id="rg-canvas" width="900" height="540"></canvas><div class="rg-muted">表示上の座標単位は仮想単位。実際の競走上の物理距離ではありません。</div></div>
+    <div class="rg-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#ffe2a0">空間配置 / ドラッグで回転</b><span class="rg-muted" id="rg-axis-note">X：ライン左右　Y：先頭→後位　Z：ライン人数</span></div><canvas id="rg-canvas" width="900" height="540"></canvas><div class="rg-muted">表示上の座標単位は仮想単位。実際の競走上の物理距離ではありません。</div></div>
     <div class="rg-card"><b style="color:#ffe2a0">幾何学特徴量</b><div id="rg-metrics" style="margin-top:10px"></div><p class="rg-note" id="rg-summary"></p></div>
   </div>
   <p class="rg-note">解析条件：選手能力・印・オッズ・着順を使用しません。ライン間の左右間隔と、ライン内の先頭からの位置を固定ルールで座標化します。特徴量と配当・結果の関係は、別途レースデータで検証する必要があります。</p>
@@ -11851,12 +11852,23 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
   function build(groups){
     const n=groups.length, maxLen=Math.max(...groups.map(g=>g.length)), out=[];
     groups.forEach((g,gi)=>{
-      const x=(gi-(n-1)/2)*2.15;
+      const sx=(gi-(n-1)/2)*2.15;
       g.split('').forEach((car,pos)=>{
-        out.push({car:+car,line:gi,pos,len:g.length,x,y:(maxLen-1)/2-pos,z:(g.length-(groups.reduce((m,v)=>Math.max(m,v.length),0)+1)/2)*.8});
+        const shape={x:sx,y:(maxLen-1)/2-pos,z:(g.length-(maxLen+1)/2)*.8};
+        // 車番空間：X=車番、Y=ライン内位置、Z=ラインの左右順。いずれも標準化可能な仮想座標。
+        const number={x:(+car-5)*.85,y:(g.length-1)/2-pos,z:(gi-(n-1)/2)*1.15};
+        out.push({car:+car,line:gi,pos,len:g.length,shape,number,...shape});
       });
     });
     return out;
+  }
+  let mode='shape';
+  function setMode(){
+    mode=$('rg-mode').value;
+    points.forEach(p=>Object.assign(p,mode==='number'?p.number:p.shape));
+    $('rg-mode-note').textContent=mode==='number'?'車番の大小・ライン内位置・ラインの左右順を配置':'ラインの左右・先頭後位・人数を配置';
+    $('rg-axis-note').textContent=mode==='number'?'X：車番　Y：先頭→後位　Z：ライン左右順':'X：ライン左右　Y：先頭→後位　Z：ライン人数';
+    if(points.length)renderMetrics();
   }
   function eig3(m){
     let a=m.map(r=>r.slice());
@@ -11905,30 +11917,35 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
   function metric(label,value,unit=''){
     return '<div class="rg-metric"><span class="rg-muted">'+label+'</span><b>'+value+unit+'</b></div>';
   }
+  function renderMetrics(){
+    const m=calc(points,points._groups||[]);
+    const f=v=>Number(v).toFixed(3);
+    $('rg-metrics').innerHTML=
+      metric('重心 X / Y / Z',m.mean.map(f).join(' / '))+
+      metric('重心からの平均二乗距離',f(m.rms))+
+      metric('全車ペア平均距離',f(m.meanD))+
+      metric('最大車間距離',f(m.maxD))+
+      metric('車間距離中央値',f(m.medianD))+
+      metric('鏡映対称の誤差',f(m.symmetry))+
+      metric('空間異方性',f(m.anis))+
+      metric('主慣性分散（大→小）',m.eig.map(f).join(' / '))+
+      metric('X / Y / Z 幅',m.spread.map(f).join(' / '))+
+      metric('ライン人数',m.lineSizes.join(' / '),'');
+    $('rg-summary').textContent=(mode==='number'?'車番×位置空間：':'ライン形状空間：')+points._groups.length+'ライン、'+points.length+'車。対称誤差は小さいほど左右鏡映に近く、空間異方性は1に近いほど特定方向へ偏った形です。車番空間は車番の入れ替えで値が変わります。どちらも形状の記述値であり、荒れやすさ・的中率を直接示す値ではありません。';
+    draw();
+  }
   function run(){
     try{
-      const groups=parse($('rg-input').value);points=build(groups);const m=calc(points,groups);
+      const groups=parse($('rg-input').value);points=build(groups);points._groups=groups;setMode();
       $('rg-error').textContent='';
       $('rg-lines').innerHTML=groups.map((g,i)=>'<span>ライン'+(i+1)+'：'+g.split('').join(' → ')+'</span>').join('');
-      const f=v=>Number(v).toFixed(3);
-      $('rg-metrics').innerHTML=
-        metric('重心 X / Y / Z',m.mean.map(f).join(' / '))+
-        metric('重心からの平均二乗距離',f(m.rms))+
-        metric('全車ペア平均距離',f(m.meanD))+
-        metric('最大車間距離',f(m.maxD))+
-        metric('車間距離中央値',f(m.medianD))+
-        metric('鏡映対称の誤差',f(m.symmetry))+
-        metric('空間異方性',f(m.anis))+
-        metric('主慣性分散（大→小）',m.eig.map(f).join(' / '))+
-        metric('X / Y / Z 幅',m.spread.map(f).join(' / '))+
-        metric('ライン人数',m.lineSizes.join(' / '),'');
-      $('rg-summary').textContent='この配置は '+groups.length+' ライン、'+points.length+' 車。対称誤差は小さいほど左右鏡映に近く、空間異方性は1に近いほど特定方向へ偏った形です。これらは形状の記述値であり、荒れやすさ・的中率を直接示す値ではありません。';
-      draw();
+      renderMetrics();
     }catch(e){$('rg-error').textContent=e.message;}
   }
   launch.addEventListener('click',()=>{panel.classList.add('open');run();});
   $('rg-close').addEventListener('click',()=>panel.classList.remove('open'));
   $('rg-calc').addEventListener('click',run);
+  $('rg-mode').addEventListener('change',()=>{if(points.length){setMode();}else{mode=$('rg-mode').value;}});
   $('rg-example').addEventListener('click',()=>{example=(example+1)%examples.length;$('rg-input').value=examples[example];run();});
   $('rg-reset').addEventListener('click',()=>{$('rg-input').value='12-345-67';yaw=-.62;pitch=.42;run();});
   canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
