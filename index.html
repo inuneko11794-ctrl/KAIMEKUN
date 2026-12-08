@@ -11345,8 +11345,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (bgmFade) { clearInterval(bgmFade); bgmFade = null; }
       if (bgm) { try { bgm.pause(); } catch (e) {} }
     }
-    // v3.368: 入場タップの瞬間に競輪の打鐘（ラスト1周の鐘）を鳴らす。WebAudio合成のみ（外部音源なし）。
-    // 金属の鐘＝非整数倍の部分音＋高次ほど速い減衰。連打は少し加速し、最後の1打だけ余韻を長くする。
+    // v3.369: 入場タップの瞬間に競輪の打鐘（ラスト1周の鐘）を鳴らす。WebAudio合成のみ（外部音源なし）。
+    // 厚みのある鐘：主鐘（基音1568Hz）は部分音12本（hum/prime/tierce/quint/nominal＋高次の金属成分）、低次8本には僅かにデチューンした相方も重ね、
+    // さらに五度下の副鐘（基音1045Hz・部分音5本）を薄く重ねる＝部分音17種・1打あたり発振25本。生成インパルスの簡易リバーブで残響も足す。
+    // 部分音は高次ほど弱く速く消え、低次は長く残る。連打は少し加速し、最後の1打だけ余韻を長くする。
     var actx = null;
     function playBell() {
       try {
@@ -11358,30 +11360,57 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         var comp = actx.createDynamicsCompressor();
         comp.threshold.value = -18; comp.ratio.value = 6;
         comp.connect(actx.destination);
-        var master = actx.createGain(); master.gain.value = 0.5;
+        var master = actx.createGain(); master.gain.value = 0.28;
         master.connect(comp);
+        // 簡易リバーブ：指数減衰ノイズのインパルス応答を生成して畳み込む
+        var conv = actx.createConvolver();
+        var irLen = Math.floor(actx.sampleRate * 1.5);
+        var ir = actx.createBuffer(2, irLen, actx.sampleRate);
+        for (var c = 0; c < 2; c++) {
+          var chd = ir.getChannelData(c);
+          for (var n = 0; n < irLen; n++) chd[n] = (Math.random() * 2 - 1) * Math.pow(1 - n / irLen, 2.8);
+        }
+        conv.buffer = ir;
+        var wet = actx.createGain(); wet.gain.value = 0.25;
+        master.connect(conv); conv.connect(wet); wet.connect(comp);
+        // 部分音テーブル：[基音比, ゲイン, 減衰秒]
+        var PARTS_A = [ [0.5,0.50,3.2],[1,0.90,3.6],[1.19,0.42,2.2],[1.5,0.38,2.4],[2,0.85,2.8],[2.74,0.50,1.6],[3.36,0.34,1.2],[4.07,0.26,0.9],[4.5,0.22,0.8],[5.43,0.18,0.55],[6.79,0.12,0.35],[8.21,0.09,0.25] ];
+        var PARTS_B = [ [0.5,0.50,3.0],[1,0.90,3.4],[1.19,0.40,2.0],[2,0.80,2.6],[2.74,0.45,1.5] ];
+        function tone(t, freq, peak, dec) {
+          var o = actx.createOscillator(); o.type = 'sine';
+          o.frequency.value = freq;
+          var g = actx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(peak, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + dec);
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + dec + 0.05);
+        }
         function strike(t, vol, tail) {
-          var f0 = 1568;
-          var parts = [ [0.5, 0.22, 0.38], [1, 1.0, 0.30], [2.74, 0.55, 0.17], [5.43, 0.30, 0.09], [8.21, 0.14, 0.05] ];
-          for (var i = 0; i < parts.length; i++) {
-            var o = actx.createOscillator(); o.type = 'sine';
-            o.frequency.value = f0 * parts[i][0];
-            var g = actx.createGain();
-            var d = parts[i][2] * tail;
-            g.gain.setValueAtTime(0, t);
-            g.gain.linearRampToValueAtTime(vol * parts[i][1], t + 0.004);
-            g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-            o.connect(g); g.connect(master);
-            o.start(t); o.stop(t + d + 0.05);
+          var i, p;
+          for (i = 0; i < PARTS_A.length; i++) {
+            p = PARTS_A[i];
+            tone(t, 1568 * p[0], vol * p[1] * 0.5, p[2] * tail);
+            if (i < 8) tone(t, 1568 * p[0] * (i % 2 ? 0.9978 : 1.0022), vol * p[1] * 0.3, p[2] * tail);
           }
-          var nb = actx.createBuffer(1, Math.max(1, Math.floor(actx.sampleRate * 0.03)), actx.sampleRate);
-          var ch = nb.getChannelData(0);
-          for (var j = 0; j < ch.length; j++) ch[j] = (Math.random() * 2 - 1) * (1 - j / ch.length);
-          var ns = actx.createBufferSource(); ns.buffer = nb;
-          var nf = actx.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 3000;
-          var ng = actx.createGain(); ng.gain.value = vol * 0.5;
-          ns.connect(nf); nf.connect(ng); ng.connect(master);
-          ns.start(t);
+          for (i = 0; i < PARTS_B.length; i++) {
+            p = PARTS_B[i];
+            tone(t, 1045 * p[0], vol * p[1] * 0.18, p[2] * tail);
+          }
+          // 槌アタック：高域のクリック＋胴鳴りの金属ノイズ
+          var sr = actx.sampleRate;
+          function noiseBurst(dur, type, freq, q, peak) {
+            var nb = actx.createBuffer(1, Math.max(1, Math.floor(sr * dur)), sr);
+            var ch = nb.getChannelData(0);
+            for (var j = 0; j < ch.length; j++) ch[j] = (Math.random() * 2 - 1) * (1 - j / ch.length);
+            var ns = actx.createBufferSource(); ns.buffer = nb;
+            var f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+            var ng = actx.createGain(); ng.gain.value = peak;
+            ns.connect(f); f.connect(ng); ng.connect(master);
+            ns.start(t);
+          }
+          noiseBurst(0.025, 'highpass', 3800, 0, vol * 0.7);
+          noiseBurst(0.08, 'bandpass', 2600, 0.9, vol * 0.4);
         }
         var gaps = [0.24, 0.22, 0.20, 0.18, 0.16];
         var t = t0;
