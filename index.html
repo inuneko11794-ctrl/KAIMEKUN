@@ -10678,8 +10678,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.369-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.369';
+    const APP_RELEASE_VERSION = '3.370-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.370';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11322,23 +11322,24 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var bgm = document.getElementById('bootBgm');
     var done = false, soundOn = false, started = false, waiting = false;
     var safetyTimer = null;
-    // v3.369: 待機中BGMは元の楽曲そのまま（無加工・ループなし）。Opening の流れとつながるようサビの頭（64秒）から再生し、曲が終わったら無音に戻る。
-    // 音が出せる状態（soundOn）のときだけ鳴らし、短くフェードインする。音量は動画内BGMと同条件（0.355）で、入場タップで止まる。
+    // v3.370: 音は楽曲1本に単純化（継ぎ接ぎのミックスを廃止）。動画の音声＝曲の0〜19.55秒、待機中はその続き（19.55秒〜）を同じ音量（0.355）でそのまま流す（無加工・ループなし）。
+    // 音が出せる状態（soundOn）のときだけ鳴らし、入場タップで止まる。
     var bgmFade = null;
     function startWaitBgm() {
       if (!bgm) return;
       try {
+        // v3.370: 動画側の曲の続きとして19.55秒からそのまま再生する。切り替わりで段にならないよう、立ち上がりはクリック防止の約30msだけ（聞こえるフェードインはしない）。
+        try { bgm.currentTime = 19.55; } catch (e) {}
         bgm.volume = 0;
-        try { bgm.currentTime = 64; } catch (e) {}
         var pr = bgm.play();
         if (pr && pr.catch) pr.catch(function(){});
         if (bgmFade) clearInterval(bgmFade);
         var v = 0;
         bgmFade = setInterval(function(){
-          v += 0.05;
+          v += 0.12;
           if (v >= 0.355) { v = 0.355; clearInterval(bgmFade); bgmFade = null; }
           try { bgm.volume = v; } catch (e) {}
-        }, 40);
+        }, 10);
       } catch (e) {}
     }
     function stopWaitBgm() {
@@ -11436,7 +11437,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (!video) return;
       try {
         video.muted = !withSound;
-        if (withSound) video.volume = 1;
+        // v3.370: 動画の音声は楽曲そのもの（0秒〜・無加工）になったため、従来の動画内BGMと同程度の音量感に再生側で揃える（0.355）。待機BGMと同条件で、切り替わりで段にならない。
+        if (withSound) video.volume = 0.355;
         var pr = video.play();
         if (pr && pr.then) {
           pr.then(function(){
@@ -11452,6 +11454,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (cover) cover.classList.add('lift');
       if (started || done) return; started = true;
       if (video) { tryPlay(true); } else { finish(); return; }
+      // v3.370: 待機BGMの開始位置（曲の19.55秒＝動画の続き）を先に合わせておき、動画終了時の切り替わりを途切れさせない。
+      if (bgm) { try { bgm.currentTime = 19.55; } catch (e) {} }
       // 安全タイマーは再生開始から計る（停止・読み込み不良など異常時のフォールバック）。終了したら onEnded が解除し、待機に入る。
       safetyTimer = setTimeout(finish, 26000);
     }
@@ -11462,7 +11466,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (done || waiting) return; waiting = true;
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       if (hint) hint.style.display = 'none';
-      // v3.369: 待機に入ったら元の楽曲をサビの頭（64秒）からそのまま流す（ループしない）。ただし音が出せた状態（soundOn）のときだけ。
+      // v3.370: 待機に入ったら楽曲の続き（19.55秒〜）をそのまま流し続ける（ループしない）。ただし音が出せた状態（soundOn）のときだけ。
       // 無音再生のままだった場合は無理に鳴らさず、待機中の最初のタップ＝入場の現行挙動を維持する。
       if (soundOn) startWaitBgm();
     }
