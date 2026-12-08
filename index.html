@@ -22,8 +22,10 @@
       content: "GENOME LAB";
       font-family: "Cinzel", serif;
       font-weight: 800;
-      font-size: clamp(2.8rem, 12vw, 8rem);
+      font-size: clamp(2.2rem, 10.5vw, 8rem); /* 携帯幅でも "GENOME LAB" が1行に収まる大きさへ（従来の12vwでは画面幅を超えて折り返し、左寄せに見えた） */
       letter-spacing: .16em;
+      white-space: nowrap;
+      text-align: center; /* 折り返した場合も中央に来るよう保険 */
       padding-left: .16em; /* letter-spacing は末尾にも空白が付くため、左に同量を足して字面の中心を画面中央へ */
       color: transparent;
       background: linear-gradient(100deg, #fff8dc, #ffd35a 35%, #fff 50%, #ff5d4a);
@@ -10674,8 +10676,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.362-20261208';
-    const APP_RELEASE_LABEL = '更新版 v3.362';
+    const APP_RELEASE_VERSION = '3.363-20261208';
+    const APP_RELEASE_LABEL = '更新版 v3.363';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11307,6 +11309,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       return;
     }
     var video = document.getElementById('bootVideo');
+    // 縦長画面（携帯）では縦版Opening（1080×1920・中央クロップ＋タイトル部ポスター式）を出し分ける。横長は従来の横版（contain）のまま。
+    if (video && window.innerHeight > window.innerWidth) {
+      video.src = 'assets/opening_portrait.mp4';
+      video.poster = 'assets/opening_poster_portrait.webp';
+      video.style.objectFit = 'cover';
+      try { video.load(); } catch (e) {}
+    }
     var hint = document.getElementById('bootSndHint');
     var done = false, soundOn = false;
     function finish() {
