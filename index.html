@@ -24,6 +24,7 @@
       font-weight: 800;
       font-size: clamp(2.8rem, 12vw, 8rem);
       letter-spacing: .16em;
+      padding-left: .16em; /* letter-spacing は末尾にも空白が付くため、左に同量を足して字面の中心を画面中央へ */
       color: transparent;
       background: linear-gradient(100deg, #fff8dc, #ffd35a 35%, #fff 50%, #ff5d4a);
       -webkit-background-clip: text;
@@ -37,6 +38,7 @@
       left: 0; right: 0; bottom: 16%;
       text-align: center;
       letter-spacing: .38em;
+      padding-left: .38em; /* ::before と同じく末尾の letter-spacing 分を補正して中央寄せ */
       color: #ffe7a8;
       font-size: clamp(12px, 2.5vw, 18px);
       text-shadow: 0 0 16px rgba(255,180,60,.7);
@@ -10672,8 +10674,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.360-20261208';
-    const APP_RELEASE_LABEL = '更新版 v3.360';
+    const APP_RELEASE_VERSION = '3.361-20261208';
+    const APP_RELEASE_LABEL = '更新版 v3.361';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
