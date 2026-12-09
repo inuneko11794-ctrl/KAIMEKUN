@@ -290,10 +290,10 @@
   .dept-plate{box-shadow:0 2px 0 rgba(10,22,40,.9),0 5px 0 rgba(8,17,32,.5),0 12px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,210,255,.25);transform:perspective(500px) rotateX(4deg)}
   .workspace-tab{box-shadow:0 2px 0 rgba(6,14,26,.8),0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 
-    /* OPENING v8 (v3.381): footage FIRST, fullscreen cover in both orientations (embedded music) -> short GENOME boot accent (canvas DNA helix + velodrome bank + HUD + glitch title + armored shutters + boot log) over the frozen title card -> gate synth on entry. Taps during playback are unmute-only (never pause/advance); entry tap is armed only after TAP TO ENTER shows. All local CSS/JS, no new external deps. */
+    /* OPENING v8 (v3.382): footage FIRST, fullscreen cover in both orientations (embedded music) -> short GENOME boot accent (canvas DNA helix + velodrome bank + HUD + glitch title + armored shutters + boot log) over the frozen title card -> gate synth on entry. Taps during playback are unmute-only (never pause/advance); entry tap is armed only after TAP TO ENTER shows. v3.382: 実機WebViewで動画が固まる不具合の対策——動画を互換性優先で再エンコード（キーフレーム2秒ごと・3Mbps・faststart）し、スキャンオーバーレイは動画の下に下げて再生中の合成を無くし、再生停止を検知したらブート演出へ進むウォッチドッグを追加。 All local CSS/JS, no new external deps. */
     #bootShow{isolation:isolate;background:#05080b;font-family:'Inter',system-ui,-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;color:#f0fdf4}
     #bootCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
-    .boot-scan{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at center,transparent 45%,rgba(0,0,0,.78) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0,rgba(255,255,255,.015) 1px,transparent 1px,transparent 3px)}
+    .boot-scan{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at center,transparent 45%,rgba(0,0,0,.78) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0,rgba(255,255,255,.015) 1px,transparent 1px,transparent 3px)}
     .boot-bracket{position:absolute;width:24px;height:24px;z-index:15;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(.16,1,.3,1)}
     .boot-bracket.active{opacity:.85}
     .boot-bracket.b-tl{top:14px;left:14px;border-top:2px solid #00ff9d;border-left:2px solid #00ff9d}
@@ -365,7 +365,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.381</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.382</span></div>
   <div id="bootSndHint" style="position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:12px;letter-spacing:.24em;color:rgba(220,238,255,.85);text-shadow:0 0 10px rgba(0,255,157,.6);z-index:40;pointer-events:none;display:none">🔊 タップで音も流れます</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40">OPENING ― KAIMEKUN</div>
@@ -10690,8 +10690,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.381-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.381';
+    const APP_RELEASE_VERSION = '3.382-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.382';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11328,6 +11328,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var tapHint = document.getElementById('bootTapHint');
     var done = false, started = false, videoShown = false, waiting = false, enterReady = false, soundOn = false;
     var safetyTimer = null;
+    // v3.382 ウォッチドッグ: 再生位置が実質進まない状態（デコーダ詰まり・stalled）が続いたら 'ended' を待たずブート演出へ進める。
+    var wdTimer = null, wdPrevCT = -1, wdLastProgress = 0, wdPhaseStart = 0, wdRetried = false, wdEverPlayed = false;
+    function stopWatchdog() { if (wdTimer) { clearInterval(wdTimer); wdTimer = null; } }
     var bootTimers = [];
     function later(fn, ms) { bootTimers.push(setTimeout(fn, ms)); }
 
@@ -11498,6 +11501,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // v3.379: 音は動画内蔵の音楽に一本化（旧音声ファイル＋動画ミュート運用と打鐘は廃止し、旧資産も破棄）。
     // v3.380: カレッタ指示「先に女の人で大画面で」——動画を先頭・全画面cover（縦型もcover、ぼかし背景は廃止）にし、ブート演出は動画終了後のタイトルカードに短く添える。
     // v3.381: カレッタ実機報告「タップすると動画止まっちゃう」の修正。原因は pointerdown ハンドラで、音つき再生中（muted=false）のタップが末尾の finish(true) に落ちて video.pause()＋入場していたこと。再生中タップはアンミュート専用にし、入場は TAP TO ENTER 表示後（enterReady）にだけ有効化する。
+    // v3.382: カレッタ実機報告「動画が約2秒で二重にブレた静止画になって固まる」の対策。元動画は10秒でキーフレームが1個しかなく（GOP240フレーム・6.2Mbps）、スマホWebViewのHWデコーダが途中で詰まると復帰できず 'ended' も発火しないため、保険の30秒タイマーまで全停止していた。再エンコード（キーフレーム2秒ごと・約3Mbps・faststart・High@L4.0）に加え、再生中の動画への視覚オーバーレイ（.boot-scan）を動画の下へ下げ、ポスターは再生開始で外し、ウォッチドッグで再生停止を検知したらブート演出へ進める。
     show.style.opacity = '1'; show.classList.add('go');
     window.addEventListener('resize', resize);
     startVideoFirst();
@@ -11510,9 +11514,49 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // シャッターは動画の再生開始とほぼ同時に開き、女の人を大画面で見せる（動画前に演出は置かない）。
       later(function(){ show.classList.add('shutter-open'); }, 120);
       safetyTimer = setTimeout(function(){ finish(false); }, 30000);
+      // ウォッチドッグ起動（500msごとに再生位置の進行を見る）。
+      wdPhaseStart = Date.now(); wdLastProgress = wdPhaseStart; wdPrevCT = -1; wdRetried = false; wdEverPlayed = false;
+      stopWatchdog();
+      wdTimer = setInterval(wdTick, 500);
+    }
+    function wdTick() {
+      if (done || waiting || !video) return;
+      var now = Date.now();
+      var ct = -1; try { ct = video.currentTime; } catch (e) {}
+      // 「進んだ」とみなすのは 500ms 間に 0.15 秒以上の前進だけ（正常再生は約0.5秒進む）。
+      // デコーダが数フレームずつ漏らすような実質停止を、進行と誤認しないため。
+      var progressed = false;
+      if (ct >= 0) {
+        if (wdPrevCT >= 0 && ct - wdPrevCT >= 0.15) progressed = true;
+        if (wdPrevCT < 0 && ct > 0.05) progressed = true;
+        wdPrevCT = ct;
+      }
+      if (progressed) { wdLastProgress = now; wdRetried = false; if (ct > 0.05) wdEverPlayed = true; }
+      if (video.ended) return;
+      var dur = (video.duration && isFinite(video.duration)) ? video.duration : 10;
+      if (now - wdPhaseStart > (dur + 5) * 1000) { bailVideo(); return; }
+      var stalledFor = now - wdLastProgress;
+      // 再生実績がある場合は 3.5 秒、まだ一度も進んでいない（低速回線の初回バッファ等）場合は 7 秒を上限にする。
+      var limit = wdRetried ? 2500 : (wdEverPlayed ? 3500 : 7000);
+      if (stalledFor > limit) {
+        if (!wdRetried) {
+          // 一度だけ再生リトライ（デコーダ/ネットワークの一過性詰まり対策）。リトライ後は 2.5 秒で見切る。
+          wdRetried = true; wdLastProgress = now;
+          try { var pr = video.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {}
+        } else {
+          bailVideo();
+        }
+      }
+    }
+    function bailVideo() {
+      // 動画が詰まったままなら待たずに手放し、ブート演出→TAP TO ENTERへ進める（フローは止めない）。
+      stopWatchdog();
+      try { if (video) video.pause(); } catch (e) {}
+      startBootPhase();
     }
     function startBootPhase() {
       if (done || waiting) return; waiting = true;
+      stopWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       if (hint) hint.style.display = 'none';
       // 終端のタイトルカードの上にシャッターを閉じ、短いブート演出を添えてから開く。
@@ -11578,6 +11622,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) {}
     }
     if (video) {
+      video.addEventListener('playing', function(){
+        // 再生が始まったらポスターを外す（ポスターと実フレームの二重映りを防ぐ）。
+        try { video.removeAttribute('poster'); } catch (e) {}
+      });
       video.addEventListener('ended', function(){
         // 終端のタイトルカードで静止 → その上に短いブート演出を添えて待機し、タップで入場する（自動入場しない）。
         startBootPhase();
@@ -11587,6 +11635,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     function finish(withGate) {
       if (done) return; done = true;
       for (var i = 0; i < bootTimers.length; i++) clearTimeout(bootTimers[i]);
+      stopWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       stopCanvas();
       if (!show.classList.contains('go')) { if (show.parentNode) show.parentNode.removeChild(show); return; }
