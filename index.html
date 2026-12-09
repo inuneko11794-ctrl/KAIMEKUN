@@ -402,7 +402,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.389</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.390</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -506,36 +506,40 @@
         <div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3"><div class="mb-2"><div class="text-xs text-amber-200 font-bold">本線3連複（3連単と同組合せ・順不同）</div><span id="recTro" class="hidden mt-1 px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[10px]">このタイプのおすすめ</span></div><div id="autoTrioPicks" class="font-mono-code text-sm max-h-52 overflow-y-auto">--</div></div>
       </div>
       <div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3 space-y-3">
-        <div class="space-y-2"><div class="text-sm font-bold">期間指定成績</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="betStatsDateBasis" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm"><option value="event">開催日で検索</option><option value="entry" selected>データ入力日で検索</option></select><label class="text-xs text-slate-300">開始日<input id="betStatsFrom" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label><label class="text-xs text-slate-300">終了日<input id="betStatsTo" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label></div><div class="flex justify-end"><button id="clearBetStatsRangeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs">期間をクリア</button></div></div>
+        <div class="space-y-2"><div class="flex items-center justify-between gap-2"><div class="text-sm font-bold">期間指定成績</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="betStatsRows" data-copy-summary="betStatsSummary" data-copy-title="期間指定成績（券種別）">📋 コピー</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="betStatsDateBasis" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm"><option value="event">開催日で検索</option><option value="entry" selected>データ入力日で検索</option></select><label class="text-xs text-slate-300">開始日<input id="betStatsFrom" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label><label class="text-xs text-slate-300">終了日<input id="betStatsTo" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label></div><div class="flex justify-end"><button id="clearBetStatsRangeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs">期間をクリア</button></div></div>
         <div id="betStatsSummary" class="text-xs text-slate-200"></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="betStatsRows"></tbody></table></div>
-        <div class="mt-3 text-xs font-bold text-amber-200">帯別（車立て）</div>
+        <div class="mt-3 flex items-center justify-between gap-2"><div class="text-xs font-bold text-amber-200">帯別（車立て）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="bandStatsRows" data-copy-title="帯別（車立て）">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="bandStatsRows"></tbody></table></div>
-        <div class="mt-3 text-xs font-bold text-amber-200">星別（買い目期待度・2車単+3連単）</div>
+        <div class="mt-3 flex items-center justify-between gap-2"><div class="text-xs font-bold text-amber-200">星別（買い目期待度・2車単+3連単）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="starStatsRows" data-copy-extra="starTypeStatsRows" data-copy-summary="starStatsSummary" data-copy-title="星別（買い目期待度）＋券種内訳">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">星</th><th>対象R</th><th>何か当たるR</th><th>当たる率</th><th>投資額</th><th>回収率</th><th>収支/R</th></tr></thead><tbody id="starStatsRows"></tbody></table></div>
         <div id="starStatsSummary" class="text-xs text-slate-400 mt-2"></div>
-        <div class="pt-3"><div class="text-sm font-bold text-amber-200 mb-2">将棋盤 // 四分割トントン率</div>
+        <div class="mt-3 text-xs font-bold text-amber-200">星別・券種内訳</div>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">星</th><th>券種</th><th>的中</th><th>点数</th><th>投資額</th><th>払戻</th><th>収支</th><th>回収率</th></tr></thead><tbody id="starTypeStatsRows"></tbody></table></div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-amber-200">将棋盤 // 四分割トントン率</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-kind="cards" data-copy-target="shogiBoardGrid" data-copy-summary="shogiBoardSummary" data-copy-title="将棋盤 // 四分割トントン率">📋 コピー</button></div>
         <div id="shogiBoardSummary" class="text-xs text-slate-200 mb-2"></div>
         <div id="shogiBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
         <details class="pt-3"><summary class="text-sm font-bold text-amber-200 mb-2 cursor-pointer select-none">洛書フィルター別成績（各条件1点・100円）</summary>
+        <div class="flex justify-end mb-2"><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="rakushoStatsRows" data-copy-summary="rakushoStatsSummary" data-copy-title="洛書フィルター別成績（各条件1点・100円）">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">条件</th><th>発動R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="rakushoStatsRows"></tbody></table></div>
         <div id="rakushoStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
         <details class="pt-3"><summary class="text-sm font-bold text-amber-200 mb-2 cursor-pointer select-none">会場別成績（自動買い目全体）</summary>
+        <div class="flex justify-end mb-2"><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="venueStatsRows" data-copy-summary="venueStatsSummary" data-copy-title="会場別成績（自動買い目全体）">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">会場</th><th>対象R</th><th>2車単的中率</th><th>2車単回収率</th><th>3連単的中率</th><th>3連単回収率</th></tr></thead><tbody id="venueStatsRows"></tbody></table></div>
         <div id="venueStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
-        <div class="pt-3"><div class="text-sm font-bold text-cyan-200 mb-2">厳選 成績（別表）</div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-cyan-200">厳選 成績（別表）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="selectStatsRows" data-copy-summary="selectStatsSummary" data-copy-title="厳選 成績（別表）">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-cyan-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>平均点数</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="selectStatsRows"></tbody></table></div>
         <div id="selectStatsSummary" class="text-xs text-slate-400 mt-2"></div></div>
-        <div class="pt-3"><div class="text-sm font-bold text-rose-200 mb-2">荒れ度タイプ別成績</div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-rose-200">荒れ度タイプ別成績</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-kind="cards" data-copy-target="tierStatsRows" data-copy-summary="tierStatsSummary" data-copy-title="荒れ度タイプ別成績">📋 コピー</button></div>
         <div id="tierStatsRows" class="space-y-2"></div>
         <div id="tierStatsSummary" class="text-xs text-slate-400 mt-2"></div></div>
-        <div class="pt-3"><div class="text-sm font-bold text-pink-200 mb-2">ガールズ成績</div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-pink-200">ガールズ成績</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="girlsStatsRows" data-copy-summary="girlsStatsSummary" data-copy-title="ガールズ成績">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-pink-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>合計点数</th><th>合計払戻</th><th>回収率</th></tr></thead><tbody id="girlsStatsRows"></tbody></table></div>
         <div id="girlsStatsSummary" class="text-xs text-slate-400 mt-2"></div></div>
-        <div class="pt-3"><div class="text-sm font-bold text-amber-200 mb-2">帯別 過去最高配当</div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-amber-200">帯別 過去最高配当</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="maxPayoutRows" data-copy-summary="maxPayoutSummary" data-copy-scope="all" data-copy-title="帯別 過去最高配当">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">帯</th><th>券種</th><th>的中の最高</th></tr></thead><tbody id="maxPayoutRows"></tbody></table></div>
         <div id="maxPayoutSummary" class="text-xs text-slate-400 mt-2"></div></div>
-        <div class="pt-3"><div class="text-sm font-bold text-amber-200 mb-2">1着-2着の出目 // FINISH PAIR MAP</div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-amber-200">1着-2着の出目 // FINISH PAIR MAP</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="demeHeatmap" data-copy-extra="demeFirstTable" data-copy-summary="demeSummary" data-copy-scope="all" data-copy-title="1着-2着の出目 // FINISH PAIR MAP">📋 コピー</button></div>
         
         <div class="flex gap-2 mb-2">
           <button id="demeTabAll" type="button" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-100 text-slate-900 border border-amber-200" style="min-height:40px">全体</button>
@@ -10325,9 +10329,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         bandEl.innerHTML = bandHtml.join('');
       }
       // 星別集計（v3.355、カレッタ指示）: 保存レースの固定買い目（autoTickets）から星を再計算し、2車単+3連単の合算で集計する。ガールズは星なし＝対象外（eligibleNormalは通常レースのみ）。
+      // 星別・券種内訳（v3.390、カレッタ指示）: 同じ対象レースで星×券種ごと（2車単/3連単/3連複/単勝）に的中・点数・払戻・収支も集計する。単勝・3連複は払戻データがないため的中と点数のみ。
       const starEl = document.getElementById('starStatsRows');
       if (starEl) {
         const starAgg = { 3: { n: 0, any: 0, inv: 0, ret: 0 }, 2: { n: 0, any: 0, inv: 0, ret: 0 }, 1: { n: 0, any: 0, inv: 0, ret: 0 } };
+        const starTypeAgg = { 3: { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, 2: { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, 1: { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } } };
         for (const r of eligibleNormal) {
           const T = r.autoTickets || {};
           let st = null;
@@ -10343,10 +10349,25 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (exaHit || triHit) a.any++;
           if (exaHit) a.ret += Number(r.exactaPayout || 0);
           if (triHit) a.ret += Number(r.payout || 0);
+          const ta = starTypeAgg[st];
+          ta.exa.pts += exa.length; if (exaHit) { ta.exa.hits++; ta.exa.ret += Number(r.exactaPayout || 0); }
+          ta.tri.pts += tri.length; if (triHit) { ta.tri.hits++; ta.tri.ret += Number(r.payout || 0); }
+          const trioSets390 = [...new Set([...(T.trifecta || []), ...(T.trioSpecial || [])].map(t => t.map(Number).slice(0, 3).sort((x, y) => x - y).join('-')))];
+          ta.trio.pts += trioSets390.length;
+          if (trioSets390.includes(fin.slice(0, 3).map(Number).sort((x, y) => x - y).join('-'))) ta.trio.hits++;
+          const winT390 = T.win || [];
+          ta.win.pts += winT390.length;
+          if (winT390.map(Number).includes(Number(fin[0]))) ta.win.hits++;
         }
         starEl.innerHTML = [3, 2, 1].map(s => { const a = starAgg[s]; const bal = a.ret - a.inv; return '<tr class="border-b border-slate-800"><td class="py-2">星' + s + '</td><td>' + a.n + '</td><td>' + a.any + '</td><td>' + (a.n ? (a.any / a.n * 100).toFixed(1) : '0.0') + '%</td><td>' + a.inv.toLocaleString() + '円</td><td>' + (a.inv ? (a.ret / a.inv * 100).toFixed(1) : '0.0') + '%</td><td>' + (a.n ? Math.round(bal / a.n).toLocaleString() : '0') + '円</td></tr>'; }).join('');
+        const starTypeEl = document.getElementById('starTypeStatsRows');
+        if (starTypeEl) {
+          const moneyRow390 = (s, label, d) => { const inv = d.pts * 100; const bal = d.ret - inv; return '<tr class="border-b border-slate-800"><td class="py-2">星' + s + '</td><td>' + label + '</td><td>' + d.hits + '</td><td>' + d.pts.toLocaleString() + '</td><td>' + inv.toLocaleString() + '円</td><td>' + d.ret.toLocaleString() + '円</td><td>' + bal.toLocaleString() + '円</td><td>' + (inv ? (d.ret / inv * 100).toFixed(1) : '0.0') + '%</td></tr>'; };
+          const liteRow390 = (s, label, d) => '<tr class="border-b border-slate-800 text-slate-400"><td class="py-2">星' + s + '</td><td>' + label + '</td><td>' + d.hits + '</td><td>' + d.pts.toLocaleString() + '</td><td>' + (d.pts * 100).toLocaleString() + '円</td><td>—</td><td>—</td><td>—</td></tr>';
+          starTypeEl.innerHTML = [3, 2, 1].map(s => { const ta = starTypeAgg[s]; return moneyRow390(s, '2車単', ta.exa) + moneyRow390(s, '3連単', ta.tri) + liteRow390(s, '3連複', ta.trio) + liteRow390(s, '単勝', ta.win); }).join('');
+        }
         const starSum = document.getElementById('starStatsSummary');
-        if (starSum) starSum.textContent = '星は買い目の期待度（v3.354・カバーする決着パターンの的中確率の合計）。集計は2車単+3連単のみ（単勝・3連複は払戻データなし）。期間指定は上の設定と共通。';
+        if (starSum) starSum.textContent = '星は買い目の期待度（v3.354・カバーする決着パターンの的中確率の合計）。上の表は2車単+3連単の合算。下の内訳表は星×券種ごと（2車単・3連単は本線+厳選の合算、3連複は3連単の組合せ＋専用枠、単勝・3連複は払戻データがないため的中と点数のみ）。期間指定は上の設定と共通。';
       }
       // 将棋盤（四分割トントン率）: 本線3連単+2車単の合算で、レースごとにトントン以上かを数える
       const shogiEl = document.getElementById('shogiBoardGrid'), shogiSum = document.getElementById('shogiBoardSummary');
@@ -10525,6 +10546,68 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }
       renderDemePanel();
     }
+    // 成績表のワンタップ・テキストコピー（v3.390、カレッタ指示）: 成績検証セクションの各表に付けた .stats-copy-btn から、その表の内容をプレーンテキスト（タブ区切り）でクリップボードへ送る。表示・集計のみで買い目には触れない。
+    function __statsPeriodText390(scope) {
+      if (scope === 'all') return '対象: 保存済みレース全体（期間指定の対象外）';
+      const basisEl = document.getElementById('betStatsDateBasis');
+      const bLabel = basisEl && basisEl.value === 'event' ? '開催日' : 'データ入力日';
+      const from = document.getElementById('betStatsFrom')?.value || '';
+      const to = document.getElementById('betStatsTo')?.value || '';
+      if (!from && !to) return '期間: 全期間（' + bLabel + '基準）';
+      return '期間: ' + bLabel + ' ' + (from || '指定なし') + ' 〜 ' + (to || '指定なし');
+    }
+    function __statsTableText390(root) {
+      if (!root) return '';
+      const table = root.tagName === 'TABLE' ? root : (root.closest ? (root.closest('table') || root.querySelector('table')) : null);
+      if (!table) return '';
+      const lines = [];
+      table.querySelectorAll('tr').forEach(tr => {
+        const cells = [...tr.querySelectorAll('th,td')].map(td => (td.innerText || td.textContent || '').replace(/\s+/g, ' ').trim());
+        if (cells.some(c => c)) lines.push(cells.join('\t'));
+      });
+      return lines.join('\n');
+    }
+    function __statsCardsText390(root) {
+      if (!root) return '';
+      return [...root.children].map(card => (card.innerText || card.textContent || '').split('\n').map(s => s.trim()).filter(Boolean).join(' / ')).filter(Boolean).join('\n');
+    }
+    async function __copyText390(text) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+    document.addEventListener('click', async ev => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest('.stats-copy-btn') : null;
+      if (!btn) return;
+      const title = btn.getAttribute('data-copy-title') || '成績表';
+      const parts = ['【' + title + '】', __statsPeriodText390(btn.getAttribute('data-copy-scope') || '')];
+      const sumEl = btn.getAttribute('data-copy-summary') ? document.getElementById(btn.getAttribute('data-copy-summary')) : null;
+      if (sumEl && sumEl.textContent.trim()) parts.push(sumEl.textContent.trim());
+      const kind = btn.getAttribute('data-copy-kind') || 'table';
+      const target = document.getElementById(btn.getAttribute('data-copy-target') || '');
+      const body = kind === 'cards' ? __statsCardsText390(target) : __statsTableText390(target);
+      if (body) parts.push(body);
+      const extraId = btn.getAttribute('data-copy-extra');
+      if (extraId) {
+        const extra = document.getElementById(extraId);
+        const extraText = __statsTableText390(extra);
+        if (extraText) parts.push(extraText);
+      }
+      const ok = await __copyText390(parts.join('\n'));
+      const orig = btn.getAttribute('data-copy-orig') || btn.textContent;
+      btn.setAttribute('data-copy-orig', orig);
+      btn.textContent = ok ? '✓ コピーした' : 'コピー失敗';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    });
     document.getElementById('refreshBetMatrixBtn').addEventListener('click', () => {
       const race = allRaces[currentRaceIdx]; if (!race) return;
       if (parseFinish(race).length >= 3 || race.resultRecordedAt) {
@@ -10731,8 +10814,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.389-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.389';
+    const APP_RELEASE_VERSION = '3.390-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.390';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
