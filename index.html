@@ -290,6 +290,7 @@
   .dept-plate{box-shadow:0 2px 0 rgba(10,22,40,.9),0 5px 0 rgba(8,17,32,.5),0 12px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,210,255,.25);transform:perspective(500px) rotateX(4deg)}
   .workspace-tab{box-shadow:0 2px 0 rgba(6,14,26,.8),0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 
+    /* OPENING v9 (v3.385): START GATE -- the show waits on sealed shutters + poster with a pulsing TAP TO START; the first tap is the user gesture that starts the MUTED video and the restored original BGM together. v3.385: カレッタ実機で「タップすると固まる」が再発したため、再生中のアンミュートを廃止し開始ゲート方式に変更（タップが再生状態に触れる経路そのものを消去）。音は旧Opening方式に戻した：動画は常時ミュート、BGMは元の opening_full_audio.mp3（保管用リポジトリ KAIMEKUN-souko から復元）を別 <audio> 要素で入場タップまでループ再生し、入場時に止めてゲート開放シンセ音を鳴らす。動画の上に重なるアニメーション付きヒント表示は廃止。ウォッチドッグは保険として残置。
     /* OPENING v8 (v3.384): footage FIRST, fullscreen cover in both orientations (embedded music) -> short GENOME boot accent (canvas DNA helix + velodrome bank + HUD + glitch title + armored shutters + boot log) over the frozen title card -> gate synth on entry. Taps during playback are unmute-only (never pause/advance); entry tap is armed only after TAP TO ENTER shows. v3.382: 実機WebViewで動画が固まる不具合の対策——動画を互換性優先で再エンコード（キーフレーム2秒ごと・3Mbps・faststart）し、スキャンオーバーレイは動画の下に下げて再生中の合成を無くし、再生停止を検知したらブート演出へ進むウォッチドッグを追加。 v3.383: 開始直後のチラつき2件を修正——ポスターを動画の先頭フレームに差し替え（従来は最終タイトルカードで結末が先に見えた）、#bootShow は初期状態から不透明にし本体のチラ見えを解消（透明化は入場時の .out のみ）。 v3.384: 動画を「続き仕立て」の2本立てに連結して約20秒化——前の女の人（黒スーツ＋ヘルメット、サイバーシティ）→今の女の人（紫髪＋黄色バイザー、最後にタイトルカード）。連結版も互換仕様で再エンコード（キーフレーム2秒ごと・約3Mbps・faststart・High@L4.0）し、ポスターは連結版の先頭フレームから生成。セーフティタイマーは尺に合わせて45秒に延長（ウォッチドッグの上限は動画長連動で自動調整）。 All local CSS/JS, no new external deps. */
     #bootShow{isolation:isolate;background:#05080b;font-family:'Inter',system-ui,-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;color:#f0fdf4}
     #bootCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
@@ -332,6 +333,7 @@
     #bootVideoWrap{position:absolute;inset:0;z-index:5;display:none}
     #bootVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#05080b}
     #bootTapHint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;letter-spacing:.3em;color:rgba(240,253,244,.92);text-shadow:0 0 12px rgba(0,255,157,.7);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
+    #bootStartHint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:14px;font-weight:700;letter-spacing:.34em;color:rgba(240,253,244,.95);text-shadow:0 0 14px rgba(0,255,157,.8);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     @keyframes bootTapPulse{0%,100%{opacity:.55}50%{opacity:1}}
     @media(prefers-reduced-motion:reduce){#bootShow *{animation:none!important;transition:none!important}}
   </style>
@@ -342,8 +344,9 @@
   <canvas id="bootCanvas" aria-hidden="true"></canvas>
   <div class="boot-scan" aria-hidden="true"></div>
   <div id="bootVideoWrap" aria-hidden="true">
-    <video id="bootVideo" src="assets/opening_2026.mp4" poster="assets/opening_2026_poster.webp" preload="auto" playsinline></video>
+    <video id="bootVideo" src="assets/opening_2026.mp4" poster="assets/opening_2026_poster.webp" preload="auto" playsinline muted></video>
   </div>
+  <audio id="bootBgm" src="assets/opening_full_audio.mp3" preload="auto" loop></audio>
   <div id="bootStage" style="display:none">
     <div id="bootStep1" class="boot-step">
       <div class="boot-badge boot-glass"><span class="dot"></span><span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span></div>
@@ -365,8 +368,8 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.384</span></div>
-  <div id="bootSndHint" style="position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:12px;letter-spacing:.24em;color:rgba(220,238,255,.85);text-shadow:0 0 10px rgba(0,255,157,.6);z-index:40;pointer-events:none;display:none">🔊 タップで音も流れます</div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.385</span></div>
+  <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40">OPENING ― KAIMEKUN</div>
 </div>
@@ -10690,8 +10693,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.384-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.384';
+    const APP_RELEASE_VERSION = '3.385-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.385';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11324,9 +11327,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var wrap = document.getElementById('bootVideoWrap');
     var stage = document.getElementById('bootStage');
     var canvas = document.getElementById('bootCanvas');
-    var hint = document.getElementById('bootSndHint');
+    var bgm = document.getElementById('bootBgm');
+    var startHint = document.getElementById('bootStartHint');
     var tapHint = document.getElementById('bootTapHint');
-    var done = false, started = false, videoShown = false, waiting = false, enterReady = false, soundOn = false;
+    var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
     var safetyTimer = null;
     // v3.382 ウォッチドッグ: 再生位置が実質進まない状態（デコーダ詰まり・stalled）が続いたら 'ended' を待たずブート演出へ進める。
     var wdTimer = null, wdPrevCT = -1, wdLastProgress = 0, wdPhaseStart = 0, wdRetried = false, wdEverPlayed = false;
@@ -11497,23 +11501,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) {}
     }
 
-    /* ===== Flow (v3.380): video FIRST, fullscreen cover (embedded music) -> on the frozen title card, a short GENOME boot accent (shutters close/open + helix + glitch title + boot log) -> wait -> tap to enter ===== */
+    /* ===== Flow (v3.385): START GATE (poster + sealed shutters + TAP TO START) -> first tap starts the always-muted video and the restored original BGM (separate <audio>, loops until entry) together -> on the frozen title card, a short GENOME boot accent (shutters close/open + helix + glitch title + boot log) -> wait -> tap to enter (BGM stops, gate synth plays). Taps after the start gesture never touch playback state. ===== */
     // v3.379: 音は動画内蔵の音楽に一本化（旧音声ファイル＋動画ミュート運用と打鐘は廃止し、旧資産も破棄）。
     // v3.380: カレッタ指示「先に女の人で大画面で」——動画を先頭・全画面cover（縦型もcover、ぼかし背景は廃止）にし、ブート演出は動画終了後のタイトルカードに短く添える。
     // v3.381: カレッタ実機報告「タップすると動画止まっちゃう」の修正。原因は pointerdown ハンドラで、音つき再生中（muted=false）のタップが末尾の finish(true) に落ちて video.pause()＋入場していたこと。再生中タップはアンミュート専用にし、入場は TAP TO ENTER 表示後（enterReady）にだけ有効化する。
     // v3.382: カレッタ実機報告「動画が約2秒で二重にブレた静止画になって固まる」の対策。元動画は10秒でキーフレームが1個しかなく（GOP240フレーム・6.2Mbps）、スマホWebViewのHWデコーダが途中で詰まると復帰できず 'ended' も発火しないため、保険の30秒タイマーまで全停止していた。再エンコード（キーフレーム2秒ごと・約3Mbps・faststart・High@L4.0）に加え、再生中の動画への視覚オーバーレイ（.boot-scan）を動画の下へ下げ、ポスターは再生開始で外し、ウォッチドッグで再生停止を検知したらブート演出へ進める。
     // v3.383: カレッタ実機報告「最初にトップページと自転車の最後が出ちゃう」の対策。(1)ポスター（再生開始前に表示される静止画）が動画の最終タイトルカードだったため、先頭フレームから生成し直した。(2)#bootShow の初期 opacity:0 を廃止し、最初の描画から不透明に覆う（従来は末尾スクリプトが .go を付けるまで本体が透けて見えた）。JS全滅時の保険は従来どおり CSS の36秒セーフティ（hkShowSafety）が担う。
     // v3.384: カレッタ発案「この前の女の人も足す続きみたいにして」——Opening動画を2本立てに連結（前の女の人＝黒スーツ＋ヘルメットのサイバーシティ走行 → 今の女の人＝紫髪ライダー、締めは従来どおり最後のタイトルカード）。尺は約10秒→約20秒。連結版も v3.382 の互換仕様（High@L4.0・yuv420p・24fps CFR・キーフレーム2秒ごと・約3Mbps・faststart）で再エンコードし、同名 assets/opening_2026.mp4 で差し替え。ポスターは連結版の先頭フレーム（サイバーシティ）から再生成。保険の調整：セーフティタイマーを30秒→45秒に延長し、ウォッチドッグの尺フォールバックを20秒に更新（上限は duration+5秒で連動）。
+    // v3.385: カレッタ実機で「タップすると固まる」が再発（映像が二重にブレた静止画で止まる表示フリーズ型で、currentTimeは進むためウォッチドッグが検知できない）。主対策として開始ゲート方式に変更：Openingはポスター＋閉じたシャッター＋「TAP TO START」の待機画面で始まり、最初のタップをユーザージェスチャとして動画とBGMを同時に開始する。再生開始後のタップは動画の再生状態（muted切替・play/pause）に一切触れないため、「タップ→詰まる」経路そのものが消える。あわせて音の設計を旧Opening方式（実機で「めっちゃ滑らか」だった方式）に戻す追加指示（カレッタ「音楽は元の音楽BGMに入れようかー寂しいわ」）：動画は常時ミュート（muted属性＋コードでも変更しない）で再生し、BGMは元の opening_full_audio.mp3（テンポ1.1倍の曲＋3.3秒位置の女性ナレーション「一瞬で限界を超える」入り。v3.379で削除されたが保管用リポジトリ KAIMEKUN-souko の site/assets/ から復元）を別 <audio> 要素で鳴らし、入場タップまでループ、入場時に止めてゲート開放シンセ音を鳴らす。連結動画の音声ストリームは検査済み（素材2本とも AAC LC 48kHz ステレオで仕様一致、継ぎ目のパケットタイムスタンプは 21.333ms 間隔で完全連続、全編デコードエラーなし）につき再エンコード不要と判断。動画上のアニメーション付きヒント表示（旧 bootSndHint）は廃止し、再生中のオーバーレイは静止要素のみにした。ウォッチドッグは保険として残す。
     show.style.opacity = '1'; show.classList.add('go');
     window.addEventListener('resize', resize);
-    startVideoFirst();
+    setupStartGate();
 
-    function startVideoFirst() {
-      if (started || done) return; started = true;
-      videoShown = true;
+    function setupStartGate() {
+      // 待機画面：ポスター（動画要素）を用意し、シャッターは閉じたまま、「TAP TO START」を出す。
+      // 動画もBGMもまだ始めない（自動再生はしない）。最初のタップが開始ジェスチャになる。
       if (wrap) wrap.style.display = 'block';
-      if (video) { tryPlayVideo(); } else { startBootPhase(); return; }
-      // シャッターは動画の再生開始とほぼ同時に開き、女の人を大画面で見せる（動画前に演出は置かない）。
+      if (startHint) startHint.style.display = 'block';
+    }
+    function startOpening() {
+      if (started || done) return; started = true; awaitingStart = false;
+      if (startHint) startHint.style.display = 'none';
+      // ジェスチャ内で BGM と動画を同時に開始する。動画は常時ミュート固定（音はBGMが担う）。
+      if (bgm) { try { var bp = bgm.play(); if (bp && bp.catch) bp.catch(function(){}); } catch (e) {} }
+      if (!video || videoBroken) { show.classList.add('shutter-open'); startBootPhase(); return; }
+      try { video.muted = true; var vp = video.play(); if (vp && vp.catch) vp.catch(function(){}); } catch (e) {}
+      // シャッターは再生開始とほぼ同時に開き、女の人を大画面で見せる。
       later(function(){ show.classList.add('shutter-open'); }, 120);
       safetyTimer = setTimeout(function(){ finish(false); }, 45000);
       // ウォッチドッグ起動（500msごとに再生位置の進行を見る）。
@@ -11560,7 +11573,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (done || waiting) return; waiting = true;
       stopWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
-      if (hint) hint.style.display = 'none';
       // 終端のタイトルカードの上にシャッターを閉じ、短いブート演出を添えてから開く。
       show.classList.remove('shutter-open');
       later(function(){
@@ -11607,22 +11619,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       later(function(){ document.getElementById('bootStep5').classList.add('visible'); }, 2350);
       later(function(){ if (!done && tapHint) { tapHint.style.display = 'block'; enterReady = true; } }, 2450);
     }
-    function tryPlayVideo() {
-      try {
-        video.muted = false;
-        var pr = video.play();
-        if (pr && pr.then) {
-          pr.then(function(){
-            soundOn = true;
-            if (hint) hint.style.display = 'none';
-          }, function(){
-            // 自動再生（音つき）が塞がれたら無音で再生を始め、最初のタップで音を出す（同じ要素なので同期はずれない）。
-            try { video.muted = true; var p2 = video.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch (e) {}
-            if (hint) hint.style.display = 'block';
-          });
-        } else { soundOn = true; }
-      } catch (e) {}
-    }
     if (video) {
       video.addEventListener('playing', function(){
         // 再生が始まったらポスターを外す（ポスターと実フレームの二重映りを防ぐ）。
@@ -11632,14 +11628,18 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         // 終端のタイトルカードで静止 → その上に短いブート演出を添えて待機し、タップで入場する（自動入場しない）。
         startBootPhase();
       });
-      video.addEventListener('error', function(){ finish(false); }, true);
-    } else { finish(false); }
+      video.addEventListener('error', function(){
+        // 開始前のエラーは「動画なし」として控え、開始タップでブート演出へ直行する（BGMは鳴る）。再生中のエラーはウォッチドッグ経路と同じくブート演出へ進める。
+        if (!started) { videoBroken = true; } else { bailVideo(); }
+      }, true);
+    }
     function finish(withGate) {
       if (done) return; done = true;
       for (var i = 0; i < bootTimers.length; i++) clearTimeout(bootTimers[i]);
       stopWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       stopCanvas();
+      try { if (bgm) bgm.pause(); } catch (e) {}
       if (!show.classList.contains('go')) { if (show.parentNode) show.parentNode.removeChild(show); return; }
       if (withGate) playGate();
       try { if (video) video.pause(); } catch (e) {}
@@ -11656,16 +11656,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (done || !show.parentNode) return;
       e.preventDefault();
       e.stopPropagation();
+      // 最初のタップ＝開始ジェスチャ：BGMと動画（常時ミュート）を同時に開始する。
+      if (awaitingStart) { startOpening(); return; }
       // 入場タップが有効なのは「TAP TO ENTER」表示後だけ（動画→ブート演出→表示、の正規フロー）。
       if (enterReady) { finish(true); return; }
-      // ブート演出中のタップは無効（飲み込むだけ）。
-      if (waiting) return;
-      if (!videoShown) return;
-      if (video && video.muted) {
-        // 動画再生中のタップはアンミュート専用：音を目覚めさせるだけ（動画は止めない・入場もしない・次工程へも進めない）。
-        try { video.muted = false; soundOn = true; if (hint) hint.style.display = 'none'; var pr = video.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (err) {}
-      }
-      // 再生中（音あり）のタップは何もしない。
+      // それ以外のタップ（動画再生中・ブート演出中）は飲み込むだけ。動画の再生状態（muted・play/pause）には一切触れない。
     });
   } catch (e) { var s = document.getElementById('bootShow'); if (s) s.style.display = 'none'; }
 })();
