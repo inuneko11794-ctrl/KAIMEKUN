@@ -290,6 +290,7 @@
   .dept-plate{box-shadow:0 2px 0 rgba(10,22,40,.9),0 5px 0 rgba(8,17,32,.5),0 12px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,210,255,.25);transform:perspective(500px) rotateX(4deg)}
   .workspace-tab{box-shadow:0 2px 0 rgba(6,14,26,.8),0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 
+    /* OPENING v10 (v3.386): BGMが実機で鳴らない対策——play() を開始タップのハンドラ先頭で同期的に呼び、拒否されたら握り潰さず状態表示（SOUND OFF）を出し、後続タップ／click でも音声だけを再試行し、最終手段として WebAudio バッファ再生へフォールバックする。あわせて TAP TO START 直後に「吸い込み」ワープ演出（シャッターが割れ、ポスターが奥へ吸い込まれるように拡大＋放射状スピード線、0.8秒、動画再生開始前に完結）を追加。
     /* OPENING v9 (v3.385): START GATE -- the show waits on sealed shutters + poster with a pulsing TAP TO START; the first tap is the user gesture that starts the MUTED video and the restored original BGM together. v3.385: カレッタ実機で「タップすると固まる」が再発したため、再生中のアンミュートを廃止し開始ゲート方式に変更（タップが再生状態に触れる経路そのものを消去）。音は旧Opening方式に戻した：動画は常時ミュート、BGMは元の opening_full_audio.mp3（保管用リポジトリ KAIMEKUN-souko から復元）を別 <audio> 要素で入場タップまでループ再生し、入場時に止めてゲート開放シンセ音を鳴らす。動画の上に重なるアニメーション付きヒント表示は廃止。ウォッチドッグは保険として残置。
     /* OPENING v8 (v3.384): footage FIRST, fullscreen cover in both orientations (embedded music) -> short GENOME boot accent (canvas DNA helix + velodrome bank + HUD + glitch title + armored shutters + boot log) over the frozen title card -> gate synth on entry. Taps during playback are unmute-only (never pause/advance); entry tap is armed only after TAP TO ENTER shows. v3.382: 実機WebViewで動画が固まる不具合の対策——動画を互換性優先で再エンコード（キーフレーム2秒ごと・3Mbps・faststart）し、スキャンオーバーレイは動画の下に下げて再生中の合成を無くし、再生停止を検知したらブート演出へ進むウォッチドッグを追加。 v3.383: 開始直後のチラつき2件を修正——ポスターを動画の先頭フレームに差し替え（従来は最終タイトルカードで結末が先に見えた）、#bootShow は初期状態から不透明にし本体のチラ見えを解消（透明化は入場時の .out のみ）。 v3.384: 動画を「続き仕立て」の2本立てに連結して約20秒化——前の女の人（黒スーツ＋ヘルメット、サイバーシティ）→今の女の人（紫髪＋黄色バイザー、最後にタイトルカード）。連結版も互換仕様で再エンコード（キーフレーム2秒ごと・約3Mbps・faststart・High@L4.0）し、ポスターは連結版の先頭フレームから生成。セーフティタイマーは尺に合わせて45秒に延長（ウォッチドッグの上限は動画長連動で自動調整）。 All local CSS/JS, no new external deps. */
     #bootShow{isolation:isolate;background:#05080b;font-family:'Inter',system-ui,-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;color:#f0fdf4}
@@ -335,6 +336,21 @@
     #bootTapHint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;letter-spacing:.3em;color:rgba(240,253,244,.92);text-shadow:0 0 12px rgba(0,255,157,.7);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     #bootStartHint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:14px;font-weight:700;letter-spacing:.34em;color:rgba(240,253,244,.95);text-shadow:0 0 14px rgba(0,255,157,.8);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     @keyframes bootTapPulse{0%,100%{opacity:.55}50%{opacity:1}}
+    /* v3.386: TAP TO START 直後の「吸い込み」ワープ。シャッターが少し割れ、ポスターが奥へ吸い込まれるように拡大し、放射状のスピード線が加速する（0.8秒）。動画の再生開始前に完結させ、再生中の動画には重ねない。 */
+    #bootWarp{position:absolute;inset:0;z-index:32;pointer-events:none;opacity:0;overflow:hidden}
+    #bootWarp .lines{position:absolute;inset:-45%;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 5deg,rgba(0,255,157,.15) 5deg 6.2deg,transparent 6.2deg 11deg);-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 10%,#000 52%);mask-image:radial-gradient(circle at 50% 50%,transparent 10%,#000 52%)}
+    #bootWarp .glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,255,157,.30),rgba(0,229,255,.10) 34%,transparent 62%)}
+    #bootShow.warping #bootWarp{animation:bootWarpIn .8s cubic-bezier(.6,0,.9,.4) both}
+    #bootShow.warping #bootWarp .lines{animation:bootWarpLines .8s cubic-bezier(.6,0,.9,.4) both}
+    @keyframes bootWarpIn{0%{opacity:0}30%{opacity:1}100%{opacity:.9}}
+    @keyframes bootWarpLines{0%{transform:scale(.5) rotate(0deg)}100%{transform:scale(1.65) rotate(10deg)}}
+    #bootShow.warping #bootVideoWrap{transform:scale(1.45);transition:transform .8s cubic-bezier(.6,0,.9,.4)}
+    #bootShow.warping #bootShutterTop{transform:translateY(-7%);transition-duration:.8s}
+    #bootShow.warping #bootShutterBottom{transform:translateY(7%);transition-duration:.8s}
+    /* v3.386: BGM の状態表示（鳴らない失敗を無言にしないための小さな表示。右下） */
+    #bootSndStatus{position:absolute;right:14px;bottom:12px;font-size:10px;letter-spacing:.22em;font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40;pointer-events:none;display:none;text-shadow:0 0 10px rgba(0,0,0,.85)}
+    #bootSndStatus.on{color:#00ff9d}
+    #bootSndStatus.off{color:#fbbf24}
     @media(prefers-reduced-motion:reduce){#bootShow *{animation:none!important;transition:none!important}}
   </style>
   <style>[data-pending-idx]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}</style>
@@ -368,9 +384,11 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.385</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.386</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
+  <div id="bootWarp" aria-hidden="true"><div class="lines"></div><div class="glow"></div></div>
+  <div id="bootSndStatus" aria-hidden="true"></div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40">OPENING ― KAIMEKUN</div>
 </div>
 
@@ -10693,8 +10711,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.385-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.385';
+    const APP_RELEASE_VERSION = '3.386-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.386';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11330,6 +11348,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var bgm = document.getElementById('bootBgm');
     var startHint = document.getElementById('bootStartHint');
     var tapHint = document.getElementById('bootTapHint');
+    var sndStatus = document.getElementById('bootSndStatus');
     var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
     var safetyTimer = null;
     // v3.382 ウォッチドッグ: 再生位置が実質進まない状態（デコーダ詰まり・stalled）が続いたら 'ended' を待たずブート演出へ進める。
@@ -11501,6 +11520,85 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) {}
     }
 
+    /* ===== BGM engine (v3.386): カレッタ実機で BGM が鳴らなかった対策。見立て：開始タップの pointerdown 内で play() は呼ばれていたが、拒否（NotAllowedError 等）を握り潰していたため、実機 WebView でジェスチャとして認められない経路だと無言で無音になっていた。対策は多段構え——(1) play() を開始ハンドラの先頭で同期的に呼ぶ。(2) 'playing' イベント／currentTime で実際に鳴り始めたかを確認し、鳴らなければ右下に SOUND OFF を出して無言で失敗しない。(3) Opening 中の後続タップ（pointerdown／click）で再試行する（触れるのは音声側だけで、動画の再生状態には一切触れない）。(4) 最終手段として、入場のゲート音で実績のある WebAudio 経路（fetch→decode→ループ再生）へフォールバックする。 ===== */
+    var bgmMode = 'none'; // 'none' | 'element' | 'webaudio'
+    var lastBgmTry = 0, bgmCheckTimer = null;
+    var bgmCtx = null, bgmBuf = null, bgmSrc = null;
+    function setSndStatus(on) {
+      if (!sndStatus) return;
+      sndStatus.style.display = 'block';
+      if (on) { sndStatus.textContent = '♪ SOUND ON'; sndStatus.className = 'on'; }
+      else { sndStatus.textContent = 'SOUND OFF — TAP FOR SOUND // タップでサウンドON'; sndStatus.className = 'off'; }
+    }
+    function ensureBgmCtx() {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!bgmCtx) bgmCtx = new AC();
+        if (bgmCtx.state === 'suspended') { var rp = bgmCtx.resume(); if (rp && rp.catch) rp.catch(function(){}); }
+        return bgmCtx;
+      } catch (e) { return null; }
+    }
+    function stopWebAudioBgm() {
+      if (bgmSrc) { try { bgmSrc.stop(); } catch (e) {} try { bgmSrc.disconnect(); } catch (e) {} bgmSrc = null; }
+    }
+    function setBgmOn(mode) {
+      if (mode === 'element' && bgmMode === 'webaudio') stopWebAudioBgm();
+      bgmMode = mode;
+      setSndStatus(true);
+    }
+    function startWebAudioBgm() {
+      if (done || bgmMode !== 'none') return;
+      var ctx = ensureBgmCtx();
+      if (!ctx) { setSndStatus(false); return; }
+      var begin = function() {
+        if (done || bgmMode !== 'none' || !bgmBuf) return;
+        if (ctx.state !== 'running') { setSndStatus(false); return; }
+        try {
+          stopWebAudioBgm();
+          bgmSrc = ctx.createBufferSource();
+          bgmSrc.buffer = bgmBuf; bgmSrc.loop = true;
+          bgmSrc.connect(ctx.destination);
+          bgmSrc.start(0);
+          setBgmOn('webaudio');
+        } catch (e) { setSndStatus(false); }
+      };
+      if (bgmBuf) { begin(); return; }
+      try {
+        fetch(bgm ? bgm.src : 'assets/opening_full_audio.mp3').then(function(r){ return r.arrayBuffer(); }).then(function(ab){
+          try {
+            var dp = ctx.decodeAudioData(ab, function(buf){ bgmBuf = buf; begin(); }, function(){});
+            if (dp && dp.then) dp.then(function(buf){ bgmBuf = buf; begin(); }, function(){});
+            else if (dp && dp.catch) dp.catch(function(){});
+          } catch (e) {}
+        }).catch(function(){});
+      } catch (e) {}
+    }
+    function verifyBgm() {
+      bgmCheckTimer = null;
+      if (done || bgmMode !== 'none') return;
+      try { if (bgm && !bgm.paused && bgm.currentTime > 0.05) { setBgmOn('element'); return; } } catch (e) {}
+      // 要素で鳴らなかった → WebAudio フォールバックへ。それでも駄目なら状態表示を出して次のタップに委ねる。
+      startWebAudioBgm();
+      if (bgmMode === 'none') setSndStatus(false);
+    }
+    function startBgm() {
+      if (done || bgmMode !== 'none' || !bgm) return;
+      ensureBgmCtx(); // ジェスチャのうちに AudioContext を温めておく（フォールバック用）
+      var now = Date.now();
+      if (now - lastBgmTry < 900) return; // 連続タップ／pointerdown+click の二重起動を防ぐ
+      lastBgmTry = now;
+      // 前回の読み込みがエラーで終わっていたら、再試行の前に読み直す（音声要素だけの操作）。
+      try { if (bgm.error || bgm.networkState === 3) bgm.load(); } catch (e) {}
+      try {
+        var p = bgm.play();
+        if (p && p.catch) p.catch(function(){ if (bgmMode === 'none') setSndStatus(false); });
+      } catch (e) { setSndStatus(false); }
+      if (bgmCheckTimer) clearTimeout(bgmCheckTimer);
+      bgmCheckTimer = setTimeout(verifyBgm, 1500);
+    }
+
+    /* ===== Flow (v3.386): START GATE + WARP-IN — tap -> BGM play() FIRST (synchronously, before anything else) -> 0.8s suck-in warp (shutters crack open a slit, poster zooms inward, radial speed lines accelerate; completes BEFORE the video starts) -> shutters open + always-muted video starts -> boot accent on the frozen title card -> TAP TO ENTER -> entry (BGM stops, gate synth). BGM start is verified ('playing' / currentTime); failures surface as a SOUND OFF status and retry on later taps (audio only, video state untouched), with a WebAudio buffer fallback as the last resort. ===== */
     /* ===== Flow (v3.385): START GATE (poster + sealed shutters + TAP TO START) -> first tap starts the always-muted video and the restored original BGM (separate <audio>, loops until entry) together -> on the frozen title card, a short GENOME boot accent (shutters close/open + helix + glitch title + boot log) -> wait -> tap to enter (BGM stops, gate synth plays). Taps after the start gesture never touch playback state. ===== */
     // v3.379: 音は動画内蔵の音楽に一本化（旧音声ファイル＋動画ミュート運用と打鐘は廃止し、旧資産も破棄）。
     // v3.380: カレッタ指示「先に女の人で大画面で」——動画を先頭・全画面cover（縦型もcover、ぼかし背景は廃止）にし、ブート演出は動画終了後のタイトルカードに短く添える。
@@ -11509,6 +11607,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // v3.383: カレッタ実機報告「最初にトップページと自転車の最後が出ちゃう」の対策。(1)ポスター（再生開始前に表示される静止画）が動画の最終タイトルカードだったため、先頭フレームから生成し直した。(2)#bootShow の初期 opacity:0 を廃止し、最初の描画から不透明に覆う（従来は末尾スクリプトが .go を付けるまで本体が透けて見えた）。JS全滅時の保険は従来どおり CSS の36秒セーフティ（hkShowSafety）が担う。
     // v3.384: カレッタ発案「この前の女の人も足す続きみたいにして」——Opening動画を2本立てに連結（前の女の人＝黒スーツ＋ヘルメットのサイバーシティ走行 → 今の女の人＝紫髪ライダー、締めは従来どおり最後のタイトルカード）。尺は約10秒→約20秒。連結版も v3.382 の互換仕様（High@L4.0・yuv420p・24fps CFR・キーフレーム2秒ごと・約3Mbps・faststart）で再エンコードし、同名 assets/opening_2026.mp4 で差し替え。ポスターは連結版の先頭フレーム（サイバーシティ）から再生成。保険の調整：セーフティタイマーを30秒→45秒に延長し、ウォッチドッグの尺フォールバックを20秒に更新（上限は duration+5秒で連動）。
     // v3.385: カレッタ実機で「タップすると固まる」が再発（映像が二重にブレた静止画で止まる表示フリーズ型で、currentTimeは進むためウォッチドッグが検知できない）。主対策として開始ゲート方式に変更：Openingはポスター＋閉じたシャッター＋「TAP TO START」の待機画面で始まり、最初のタップをユーザージェスチャとして動画とBGMを同時に開始する。再生開始後のタップは動画の再生状態（muted切替・play/pause）に一切触れないため、「タップ→詰まる」経路そのものが消える。あわせて音の設計を旧Opening方式（実機で「めっちゃ滑らか」だった方式）に戻す追加指示（カレッタ「音楽は元の音楽BGMに入れようかー寂しいわ」）：動画は常時ミュート（muted属性＋コードでも変更しない）で再生し、BGMは元の opening_full_audio.mp3（テンポ1.1倍の曲＋3.3秒位置の女性ナレーション「一瞬で限界を超える」入り。v3.379で削除されたが保管用リポジトリ KAIMEKUN-souko の site/assets/ から復元）を別 <audio> 要素で鳴らし、入場タップまでループ、入場時に止めてゲート開放シンセ音を鳴らす。連結動画の音声ストリームは検査済み（素材2本とも AAC LC 48kHz ステレオで仕様一致、継ぎ目のパケットタイムスタンプは 21.333ms 間隔で完全連続、全編デコードエラーなし）につき再エンコード不要と判断。動画上のアニメーション付きヒント表示（旧 bootSndHint）は廃止し、再生中のオーバーレイは静止要素のみにした。ウォッチドッグは保険として残す。
+    // v3.386: カレッタ実機報告2件。(1)「BGM流れない」——開始タップで play() は呼んでいたが Promise の拒否を握り潰しており、実機 WebView でジェスチャとして認められない経路だと無言で無音になっていた。対策：play() を開始ハンドラの先頭で同期的に呼ぶ形に固定し、'playing'／currentTime で実際に鳴り始めたかを確認、鳴らなければ右下に SOUND OFF 表示を出して後続タップ（pointerdown／click）で音声だけを再試行し、最終手段として WebAudio バッファ再生（ゲート音と同じ仕組み）へフォールバックする。(2)「シャッターの前に吸い込まれるような描写入れよう」——TAP TO START 直後に0.8秒のワープ演出を追加：シャッターが少し割れ、ポスターが scale 1.45 へ拡大（奥へ吸い込まれる感）、放射状スピード線が加速。その流れでシャッターが開き動画が始まる。演出は動画の再生開始前に完結させ、再生中の動画には重ねない（固まり対策の原則を維持）。ウォッチドッグは再生開始時点から起動するよう移動。
     show.style.opacity = '1'; show.classList.add('go');
     window.addEventListener('resize', resize);
     setupStartGate();
@@ -11518,21 +11617,35 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // 動画もBGMもまだ始めない（自動再生はしない）。最初のタップが開始ジェスチャになる。
       if (wrap) wrap.style.display = 'block';
       if (startHint) startHint.style.display = 'block';
+      // BGM は待機中から preload しておく（開始タップの瞬間に鳴らせるように）。
+      if (bgm) { try { bgm.preload = 'auto'; bgm.load(); } catch (e) {} }
     }
     function startOpening() {
       if (started || done) return; started = true; awaitingStart = false;
+      // 【最優先】開始タップのジェスチャ内で、BGM の play() を他のどの処理より先に同期的に呼ぶ
+      // （await や遅延を挟むとユーザーアクティベーションが失効し、実機で無音になるため）。
+      startBgm();
       if (startHint) startHint.style.display = 'none';
-      // ジェスチャ内で BGM と動画を同時に開始する。動画は常時ミュート固定（音はBGMが担う）。
-      if (bgm) { try { var bp = bgm.play(); if (bp && bp.catch) bp.catch(function(){}); } catch (e) {} }
-      if (!video || videoBroken) { show.classList.add('shutter-open'); startBootPhase(); return; }
-      try { video.muted = true; var vp = video.play(); if (vp && vp.catch) vp.catch(function(){}); } catch (e) {}
-      // シャッターは再生開始とほぼ同時に開き、女の人を大画面で見せる。
-      later(function(){ show.classList.add('shutter-open'); }, 120);
       safetyTimer = setTimeout(function(){ finish(false); }, 45000);
-      // ウォッチドッグ起動（500msごとに再生位置の進行を見る）。
-      wdPhaseStart = Date.now(); wdLastProgress = wdPhaseStart; wdPrevCT = -1; wdRetried = false; wdEverPlayed = false;
-      stopWatchdog();
-      wdTimer = setInterval(wdTick, 500);
+      if (!video || videoBroken) {
+        // 動画がない場合もワープだけ見せてからブート演出へ。
+        show.classList.add('warping');
+        later(function(){ show.classList.remove('warping'); startBootPhase(); }, 800);
+        return;
+      }
+      // 吸い込みワープ（0.8秒）：シャッターが少し割れ、ポスターが奥へ吸い込まれるように拡大し、
+      // 放射状のスピード線が加速する。演出が完結してからシャッターが開き、動画が始まる
+      // （再生中の動画に演出を重ねない＝固まり対策の原則を守る）。動画は常時ミュート固定（音はBGMが担う）。
+      show.classList.add('warping');
+      later(function(){
+        show.classList.remove('warping');
+        try { video.muted = true; var vp = video.play(); if (vp && vp.catch) vp.catch(function(){}); } catch (e) {}
+        show.classList.add('shutter-open');
+        // ウォッチドッグは再生開始のここから起動する（500msごとに再生位置の進行を見る）。
+        wdPhaseStart = Date.now(); wdLastProgress = wdPhaseStart; wdPrevCT = -1; wdRetried = false; wdEverPlayed = false;
+        stopWatchdog();
+        wdTimer = setInterval(wdTick, 500);
+      }, 800);
     }
     function wdTick() {
       if (done || waiting || !video) return;
@@ -11619,6 +11732,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       later(function(){ document.getElementById('bootStep5').classList.add('visible'); }, 2350);
       later(function(){ if (!done && tapHint) { tapHint.style.display = 'block'; enterReady = true; } }, 2450);
     }
+    if (bgm) {
+      // BGM が実際に鳴り始めたら状態を確定させる（WebAudio 側が鳴っていたら止める）。
+      bgm.addEventListener('playing', function(){ setBgmOn('element'); });
+      bgm.addEventListener('error', function(){ if (bgmMode === 'none') setSndStatus(false); }, true);
+    }
     if (video) {
       video.addEventListener('playing', function(){
         // 再生が始まったらポスターを外す（ポスターと実フレームの二重映りを防ぐ）。
@@ -11639,6 +11757,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       stopWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       stopCanvas();
+      if (bgmCheckTimer) { clearTimeout(bgmCheckTimer); bgmCheckTimer = null; }
+      stopWebAudioBgm();
       try { if (bgm) bgm.pause(); } catch (e) {}
       if (!show.classList.contains('go')) { if (show.parentNode) show.parentNode.removeChild(show); return; }
       if (withGate) playGate();
@@ -11646,21 +11766,27 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       show.classList.add('out');
       setTimeout(function(){ if (show.parentNode) show.parentNode.removeChild(show); }, 1200);
     }
-    function swallowOpeningTap(e) {
+    document.addEventListener('click', function(e){
       if (done || !show.parentNode) return;
+      // 保険：pointerdown 経路で開始できなかった場合に備え、click（メディア再生で最も確実に
+      // ジェスチャとして認められる）でも開始／BGM再試行する。触れるのは音声側だけ。
+      if (awaitingStart) { startOpening(); }
+      else if (!enterReady) { startBgm(); }
       e.preventDefault();
       e.stopPropagation();
-    }
-    document.addEventListener('click', swallowOpeningTap, true);
+    }, true);
     document.addEventListener('pointerdown', function(e){
       if (done || !show.parentNode) return;
+      // 最初のタップ＝開始ジェスチャ：BGM の play() を含む開始処理を、preventDefault より先に
+      // 同期的に走らせる（ユーザーアクティベーションを失効させないため）。
+      if (awaitingStart) { startOpening(); e.preventDefault(); e.stopPropagation(); return; }
       e.preventDefault();
       e.stopPropagation();
-      // 最初のタップ＝開始ジェスチャ：BGMと動画（常時ミュート）を同時に開始する。
-      if (awaitingStart) { startOpening(); return; }
       // 入場タップが有効なのは「TAP TO ENTER」表示後だけ（動画→ブート演出→表示、の正規フロー）。
       if (enterReady) { finish(true); return; }
-      // それ以外のタップ（動画再生中・ブート演出中）は飲み込むだけ。動画の再生状態（muted・play/pause）には一切触れない。
+      // それ以外のタップ（動画再生中・ブート演出中）は飲み込むだけ。ただし BGM がまだ鳴って
+      // いなければ再試行する（触れるのは音声側だけで、動画の再生状態には一切触れない）。
+      startBgm();
     });
   } catch (e) { var s = document.getElementById('bootShow'); if (s) s.style.display = 'none'; }
 })();
