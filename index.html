@@ -4142,14 +4142,14 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const signs = [
         { label: '🎩 ルパン一味参上', test: (res) => lupinGangOf(res) },
         { label: '🗡️ 一味集結', test: (res) => gangAssembleOf(res) },
-        { label: '🃏 キャッツ・アイ', test: (res) => catsEyeOf(res) },
+        { label: '🃏 キャッツ・アイ', phrase: '今宵、姉妹が舞う夜に万車が降る', note: '☆先頭―★番手―星3番手の「三姉妹ライン」が現れた形。瞳＝☆・泪＝★・愛＝星の並びは変換の構造上いつもこの順で、姉妹のラインそのものが熱の源。実測（帯67・565件）では高熱率37.2%・万車率31.3%・3連単中央値4,380円と、荒れ側の顔をしている。', test: (res) => catsEyeOf(res) },
         { label: '🌋 荒れ極', test: (res, race) => { try { return !!chaosPoleOf(res, predictUpsetForRace(race.id, res, dnaMap), race); } catch (e) { return false; } } },
         { label: '⚗️ 沈殿型', test: (res, race) => { try { return !!sedimentOf(res, race); } catch (e) { return false; } } },
         { label: '🌡 灼熱', test: (res, race) => { try { const mh = moleculeHeatOf(res, race); return !!mh && mh.band === '激熱' && chaosTierOf(res).tier === 3; } catch (e) { return false; } } },
         { label: '🧊 鉄板級', test: (res, race) => { try { return !!solidLockOf(res, predictUpsetForRace(race.id, res, dnaMap)); } catch (e) { return false; } } },
       ];
       const src = (typeof allRaces !== 'undefined' ? allRaces : []).filter(r => r && Array.isArray(r.entries) && r.entries.length);
-      const stats = signs.map(sg => ({ label: sg.label, test: sg.test, fired: 0, paid: [] }));
+      const stats = signs.map(sg => ({ label: sg.label, phrase: sg.phrase || '', note: sg.note || '', test: sg.test, fired: 0, paid: [] }));
       for (const race of src) {
         const res = galleryResOf(race);
         if (!res) continue;
@@ -4170,6 +4170,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const man = pays.filter(p => p >= 10000).length;
         html += '<div style="background:#121a2c;border:1px solid #24365a;border-radius:10px;padding:14px 16px">';
         html += '<div class="text-base font-bold" style="color:#dbe7fa">' + st.label + '</div>';
+        if (st.phrase) html += '<div class="text-[13px] font-bold pt-1" style="color:#fde68a">「' + st.phrase + '」</div>';
+        if (st.note) html += '<div class="text-[12px] pt-1" style="color:#c6d4ee;line-height:1.6">' + st.note + '</div>';
         html += '<div class="text-[12px] pt-1" style="color:#9db2d4">発動 ' + st.fired + '件 ／ 結果あり ' + st.paid.length + '件'
           + (pays.length ? ' ／ 3連単 中央値 ' + m.toLocaleString() + '円 ・ 平均 ' + avg.toLocaleString() + '円 ・ 万車 ' + man + '件（' + (100 * man / pays.length).toFixed(1) + '%）' : ' ／ まだ結果のある発動がありません') + '</div>';
         if (st.paid.length) {
@@ -10186,7 +10188,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const res = analyzeRace(race);
         const tierInfo=chaosTierOf(res);
         const banner=document.getElementById('chaosTierBanner');
-        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(tierInfo.tier===0&&t0SubOf(res)?'<span class="ml-1 text-xs font-bold text-emerald-200">'+t0SubOf(res)+'</span>':'')+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"")+(gangAssembleOf(res)?" <span class='px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400 text-rose-50 text-[11px] font-bold'>🗡️ 一味集結</span>":"")+(catsEyeOf(res)?" <span class='px-2 py-0.5 rounded-full bg-yellow-500/25 border border-yellow-300/70 text-yellow-100 text-[11px] font-bold'>🃏 キャッツ・アイ</span>":"");
+        if(banner)banner.innerHTML=isGirlsLab?'<span class="font-bold text-slate-300">荒れ度タイプ: 対象外（ガールズ）</span>':'<span class="font-bold text-rose-200">荒れ度タイプ: '+tierInfo.label+'</span>'+'<span class=\"ml-1 px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-300/60 text-indigo-100 text-[11px] font-bold\">'+({'-1':'☀️ 晴れ','0':'🌤️ 晴れ時々くもり','1':'☁️ くもり','2':'🌧️ 雨','3':'⛈️ 嵐'}[String(tierInfo.tier)]||'')+'</span> <span class="text-xs text-slate-300">（'+tierInfo.detail+'）</span>'+(tierInfo.tier===0&&t0SubOf(res)?'<span class="ml-1 text-xs font-bold text-emerald-200">'+t0SubOf(res)+'</span>':'')+(solidLockOf(res,predictUpsetForRace(race.id,res,getDnaFreqMapCached()))?' <span class="px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-300/70 text-sky-100 text-[11px] font-bold">🧊鉄板級</span>':'')+(lupinGangOf(res)?" <span class='px-2 py-0.5 rounded-full bg-red-500/25 border-red-300/70 text-red-100 text-[11px] font-bold'>🎩 ルパン一味参上</span> <span class='text-[11px] text-red-200/80'>今宵、万車のお宝はいただく</span>":"")+(gangAssembleOf(res)?" <span class='px-2 py-0.5 rounded-full bg-rose-600/40 border border-rose-400 text-rose-50 text-[11px] font-bold'>🗡️ 一味集結</span>":"")+(catsEyeOf(res)?" <span class='px-2 py-0.5 rounded-full bg-yellow-500/25 border border-yellow-300/70 text-yellow-100 text-[11px] font-bold'>🃏 キャッツ・アイ</span> <span class='text-[11px] text-yellow-200/80'>今宵、姉妹が舞う夜に万車が降る</span>":"");
         const recMap={exa:'recExa',tri:'recTri',tro:'recTro',sExa:'recSExa',sTri:'recSTri'};
         Object.entries(recMap).forEach(([k,id])=>{ const el=document.getElementById(id); if(el)el.classList.toggle('hidden',!isGirlsLab&&tierInfo.rec.includes(k)); });
         const ppBanner=document.getElementById('pairPayoutBanner');
@@ -10678,8 +10680,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.376-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.376';
+    const APP_RELEASE_VERSION = '3.377-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.377';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
