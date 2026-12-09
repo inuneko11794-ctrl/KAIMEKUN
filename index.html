@@ -290,7 +290,7 @@
   .dept-plate{box-shadow:0 2px 0 rgba(10,22,40,.9),0 5px 0 rgba(8,17,32,.5),0 12px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,210,255,.25);transform:perspective(500px) rotateX(4deg)}
   .workspace-tab{box-shadow:0 2px 0 rgba(6,14,26,.8),0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 
-    /* OPENING v6 (v3.379): GENOME boot (canvas DNA helix + velodrome bank + HUD + glitch title + armored shutters) -> new footage with embedded music -> gate synth on entry. All local CSS/JS, no new external deps. */
+    /* OPENING v7 (v3.380): footage FIRST, fullscreen cover in both orientations (embedded music) -> short GENOME boot accent (canvas DNA helix + velodrome bank + HUD + glitch title + armored shutters + boot log) over the frozen title card -> gate synth on entry. All local CSS/JS, no new external deps. */
     #bootShow{isolation:isolate;background:#05080b;font-family:'Inter',system-ui,-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;color:#f0fdf4}
     #bootCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
     .boot-scan{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at center,transparent 45%,rgba(0,0,0,.78) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0,rgba(255,255,255,.015) 1px,transparent 1px,transparent 3px)}
@@ -330,9 +330,7 @@
     #bootTermLines{min-height:66px}
     .boot-foot{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.3em;color:rgba(125,211,252,.75)}
     #bootVideoWrap{position:absolute;inset:0;z-index:5;display:none}
-    #bootBackdrop{position:absolute;inset:0;background:url('assets/opening_2026_poster.webp') center/cover no-repeat #05080b;filter:blur(26px) brightness(.5) saturate(1.15);transform:scale(1.18);z-index:0}
-    #bootVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:transparent}
-    @media (orientation:portrait){#bootVideo{object-fit:contain}}
+    #bootVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#05080b}
     #bootTapHint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;letter-spacing:.3em;color:rgba(240,253,244,.92);text-shadow:0 0 12px rgba(0,255,157,.7);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     @keyframes bootTapPulse{0%,100%{opacity:.55}50%{opacity:1}}
     @media(prefers-reduced-motion:reduce){#bootShow *{animation:none!important;transition:none!important}}
@@ -344,10 +342,9 @@
   <canvas id="bootCanvas" aria-hidden="true"></canvas>
   <div class="boot-scan" aria-hidden="true"></div>
   <div id="bootVideoWrap" aria-hidden="true">
-    <div id="bootBackdrop" aria-hidden="true"></div>
     <video id="bootVideo" src="assets/opening_2026.mp4" poster="assets/opening_2026_poster.webp" preload="auto" playsinline></video>
   </div>
-  <div id="bootStage">
+  <div id="bootStage" style="display:none">
     <div id="bootStep1" class="boot-step">
       <div class="boot-badge boot-glass"><span class="dot"></span><span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span></div>
       <div class="boot-sub">BASELINE CALIBRATED · v1.9 · 25,477 RACES INDEXED</div>
@@ -368,7 +365,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.379</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.380</span></div>
   <div id="bootSndHint" style="position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:12px;letter-spacing:.24em;color:rgba(220,238,255,.85);text-shadow:0 0 10px rgba(0,255,157,.6);z-index:40;pointer-events:none;display:none">🔊 タップで音も流れます</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40">OPENING ― KAIMEKUN</div>
@@ -10693,8 +10690,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.379-20261209';
-    const APP_RELEASE_LABEL = '更新版 v3.379';
+    const APP_RELEASE_VERSION = '3.380-20261209';
+    const APP_RELEASE_LABEL = '更新版 v3.380';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11497,62 +11494,71 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) {}
     }
 
-    /* ===== Flow: boot (shutters closed -> open, staged reveal, terminal) -> shutters close/open -> video (embedded music) -> wait on title card -> tap to enter ===== */
+    /* ===== Flow (v3.380): video FIRST, fullscreen cover (embedded music) -> on the frozen title card, a short GENOME boot accent (shutters close/open + helix + glitch title + boot log) -> wait -> tap to enter ===== */
     // v3.379: 音は動画内蔵の音楽に一本化（旧音声ファイル＋動画ミュート運用と打鐘は廃止し、旧資産も破棄）。
+    // v3.380: カレッタ指示「先に女の人で大画面で」——動画を先頭・全画面cover（縦型もcover、ぼかし背景は廃止）にし、ブート演出は動画終了後のタイトルカードに短く添える。
     show.style.opacity = '1'; show.classList.add('go');
-    if (canvas) { ctx = canvas.getContext('2d'); resize(); window.addEventListener('resize', resize); drawFrame(); }
-    later(function(){ show.classList.add('shutter-open'); }, 150);
-    later(function(){
-      var bs = show.querySelectorAll('.boot-bracket');
-      for (var i = 0; i < bs.length; i++) bs[i].classList.add('active');
-    }, 300);
-    later(function(){
-      document.getElementById('bootStep1').classList.add('visible');
-      document.getElementById('bootStep2').classList.add('visible');
-    }, 420);
-    later(function(){
-      var t = document.getElementById('bootTitle');
-      t.classList.add('visible', 'glitch-active');
-      setTimeout(function(){ t.classList.remove('glitch-active'); }, 950);
-    }, 620);
-    later(function(){
-      document.getElementById('bootStep3').classList.add('visible');
-      document.getElementById('bootTerm').classList.add('visible');
-    }, 800);
-    var LOGS = [
-      { text: '> INIT BIO-SEQUENCER CORE v1.9...', delay: 880 },
-      { text: '> PROTOCOL 01: BANK SONIFICATION [OK]', delay: 1120 },
-      { text: '> PROTOCOL 02: LINE GRAVITY FIELD [OK]', delay: 1380 },
-      { text: '> GENOME DB: 25,477 RACES CALIBRATED', delay: 1640 }
-    ];
-    LOGS.forEach(function(item, index){
-      later(function(){
-        var lines = document.getElementById('bootTermLines');
-        if (!lines) return;
-        var line = document.createElement('div');
-        line.textContent = item.text;
-        if (index === LOGS.length - 1) { line.style.color = '#00ff9d'; line.style.fontWeight = 'bold'; }
-        lines.appendChild(line);
-        document.getElementById('bootPct').textContent = Math.round(((index + 1) / LOGS.length) * 100) + '%';
-      }, item.delay);
-    });
-    later(function(){ document.getElementById('bootStep5').classList.add('visible'); }, 1850);
-    later(startVideo, 2550);
+    window.addEventListener('resize', resize);
+    startVideoFirst();
 
-    function startVideo() {
+    function startVideoFirst() {
       if (started || done) return; started = true;
-      warp = 6.5; // transition: helix + bank spin up while the shutters close
+      videoShown = true;
+      if (wrap) wrap.style.display = 'block';
+      if (video) { tryPlayVideo(); } else { startBootPhase(); return; }
+      // シャッターは動画の再生開始とほぼ同時に開き、女の人を大画面で見せる（動画前に演出は置かない）。
+      later(function(){ show.classList.add('shutter-open'); }, 120);
+      safetyTimer = setTimeout(function(){ finish(false); }, 30000);
+    }
+    function startBootPhase() {
+      if (done || waiting) return; waiting = true;
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      if (hint) hint.style.display = 'none';
+      // 終端のタイトルカードの上にシャッターを閉じ、短いブート演出を添えてから開く。
       show.classList.remove('shutter-open');
       later(function(){
         if (done) return;
-        videoShown = true;
-        if (stage) stage.style.display = 'none';
-        stopCanvas();
-        if (wrap) wrap.style.display = 'block';
-        if (video) { tryPlayVideo(); } else { finish(false); return; }
+        if (wrap) wrap.style.display = 'none';
+        if (stage) stage.style.display = 'flex';
+        if (canvas) { ctx = canvas.getContext('2d'); resize(); drawFrame(); }
         show.classList.add('shutter-open');
-        safetyTimer = setTimeout(function(){ finish(false); }, 30000);
       }, 900);
+      later(function(){
+        var bs = show.querySelectorAll('.boot-bracket');
+        for (var i = 0; i < bs.length; i++) bs[i].classList.add('active');
+      }, 1150);
+      later(function(){
+        document.getElementById('bootStep1').classList.add('visible');
+        document.getElementById('bootStep2').classList.add('visible');
+      }, 1250);
+      later(function(){
+        var t = document.getElementById('bootTitle');
+        t.classList.add('visible', 'glitch-active');
+        setTimeout(function(){ t.classList.remove('glitch-active'); }, 950);
+      }, 1400);
+      later(function(){
+        document.getElementById('bootStep3').classList.add('visible');
+        document.getElementById('bootTerm').classList.add('visible');
+      }, 1550);
+      var LOGS = [
+        { text: '> INIT BIO-SEQUENCER CORE v1.9...', delay: 1620 },
+        { text: '> PROTOCOL 01: BANK SONIFICATION [OK]', delay: 1820 },
+        { text: '> PROTOCOL 02: LINE GRAVITY FIELD [OK]', delay: 2020 },
+        { text: '> GENOME DB: 25,477 RACES CALIBRATED', delay: 2220 }
+      ];
+      LOGS.forEach(function(item, index){
+        later(function(){
+          var lines = document.getElementById('bootTermLines');
+          if (!lines) return;
+          var line = document.createElement('div');
+          line.textContent = item.text;
+          if (index === LOGS.length - 1) { line.style.color = '#00ff9d'; line.style.fontWeight = 'bold'; }
+          lines.appendChild(line);
+          document.getElementById('bootPct').textContent = Math.round(((index + 1) / LOGS.length) * 100) + '%';
+        }, item.delay);
+      });
+      later(function(){ document.getElementById('bootStep5').classList.add('visible'); }, 2350);
+      later(function(){ if (!done && tapHint) tapHint.style.display = 'block'; }, 2450);
     }
     function tryPlayVideo() {
       try {
@@ -11572,11 +11578,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     if (video) {
       video.addEventListener('ended', function(){
-        if (done || waiting) return; waiting = true;
-        if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
-        if (hint) hint.style.display = 'none';
-        if (tapHint) tapHint.style.display = 'block';
-        // 終端のタイトルカードで静止したまま待機し、タップで入場する（自動入場しない）。
+        // 終端のタイトルカードで静止 → その上に短いブート演出を添えて待機し、タップで入場する（自動入場しない）。
+        startBootPhase();
       });
       video.addEventListener('error', function(){ finish(false); }, true);
     } else { finish(false); }
