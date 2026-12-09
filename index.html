@@ -290,6 +290,7 @@
   .dept-plate{box-shadow:0 2px 0 rgba(10,22,40,.9),0 5px 0 rgba(8,17,32,.5),0 12px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(160,210,255,.25);transform:perspective(500px) rotateX(4deg)}
   .workspace-tab{box-shadow:0 2px 0 rgba(6,14,26,.8),0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 
+    /* OPENING v12 (v3.388): 動画末尾の間違ったロゴ対策——連結動画の最後に焼き込まれたAI文字化けロゴ（「カリイミくなん」）が判読できる形になる前（再生17.9秒・実フレーム確認済みの境界）にホワイトアウトを開始し、白のピーク〜晴れ始めに正しいロゴのタイトルカード（「カイメくん／KAIMEKUN - GENOME LAB」、HTML/CSSのネオン調）を約1.4秒出してからブート画面へつなぐ。動画の尺・音のタイミングは不変。
     /* OPENING v11 (v3.387): カレッタ要望3点——(1)BGMに2人目のセリフ「行くよ、カイメ君！ ゲノムラボ、起動！」を焼き込み（試聴版v3の頭23.82秒をそのまま採用し、残りはBGM全体×1.05で接続。ファイル名は opening_full_audio.mp3 のまま差し替え）。(2)動画の終わりはゆっくりホワイトアウト（約1.4秒）し、ブート画面が白の中から浮かび上がる。(3)入場タップ後はホワイトアウト→引き込み演出→トップページ出現とし、BGMは入場で止めず、トップページが出てから約3.5秒かけてフェードアウトする（BGM要素はオーバーレイ除去前に body へ移して音が切れないようにする）。
     /* OPENING v10 (v3.386): BGMが実機で鳴らない対策——play() を開始タップのハンドラ先頭で同期的に呼び、拒否されたら握り潰さず状態表示（SOUND OFF）を出し、後続タップ／click でも音声だけを再試行し、最終手段として WebAudio バッファ再生へフォールバックする。あわせて TAP TO START 直後に「吸い込み」ワープ演出（シャッターが割れ、ポスターが奥へ吸い込まれるように拡大＋放射状スピード線、0.8秒、動画再生開始前に完結）を追加。
     /* OPENING v9 (v3.385): START GATE -- the show waits on sealed shutters + poster with a pulsing TAP TO START; the first tap is the user gesture that starts the MUTED video and the restored original BGM together. v3.385: カレッタ実機で「タップすると固まる」が再発したため、再生中のアンミュートを廃止し開始ゲート方式に変更（タップが再生状態に触れる経路そのものを消去）。音は旧Opening方式に戻した：動画は常時ミュート、BGMは元の opening_full_audio.mp3（保管用リポジトリ KAIMEKUN-souko から復元）を別 <audio> 要素で入場タップまでループ再生し、入場時に止めてゲート開放シンセ音を鳴らす。動画の上に重なるアニメーション付きヒント表示は廃止。ウォッチドッグは保険として残置。
@@ -356,6 +357,14 @@
     #bootShow.pulling #bootWhite{transform:scale(1.7)}
     #bootShow.pulling #bootWarp{animation:bootWarpIn .9s cubic-bezier(.6,0,.9,.4) both}
     #bootShow.pulling #bootWarp .lines{animation:bootWarpLines .9s cubic-bezier(.6,0,.9,.4) both}
+    /* v3.388: 正しいロゴのタイトルカード。動画末尾に焼き込まれたAI文字化けロゴ（「カリイミくなん」）が
+       判読できる形になる前にホワイトアウトへ入り、白のピーク〜晴れ始めにこのカードを短く出してから
+       ブート画面へつなぐ。動画の金×シアンのネオン調に合わせた HTML/CSS レンダリング。 */
+    #bootLogoCard{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+    #bootLogoCard.visible{opacity:1;transform:none}
+    #bootLogoCard .logo-main{font-weight:900;font-size:clamp(46px,13.5vw,112px);letter-spacing:.1em;line-height:1.15;padding-left:.1em;background:linear-gradient(180deg,#fffbe8 0%,#ffe98a 45%,#ffc93c 75%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,190,40,.55)) drop-shadow(0 0 46px rgba(0,229,255,.28))}
+    #bootLogoCard .logo-line{width:min(58vw,340px);height:2px;margin:16px 0 14px;background:linear-gradient(90deg,transparent,#ffd964 22%,#00e5ff 50%,#ffd964 78%,transparent);box-shadow:0 0 12px rgba(255,210,80,.65)}
+    #bootLogoCard .logo-sub{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;font-size:clamp(11px,3.1vw,18px);letter-spacing:.42em;padding-left:.42em;color:#cffafe;text-shadow:0 0 10px rgba(0,229,255,.85),0 0 30px rgba(0,229,255,.4)}
     /* v3.386: BGM の状態表示（鳴らない失敗を無言にしないための小さな表示。右下） */
     #bootSndStatus{position:absolute;right:14px;bottom:12px;font-size:10px;letter-spacing:.22em;font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40;pointer-events:none;display:none;text-shadow:0 0 10px rgba(0,0,0,.85)}
     #bootSndStatus.on{color:#00ff9d}
@@ -393,10 +402,11 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.387</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.388</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
+  <div id="bootLogoCard" aria-hidden="true"><div class="logo-main">カイメくん</div><div class="logo-line"></div><div class="logo-sub">KAIMEKUN - GENOME LAB</div></div>
   <div id="bootWarp" aria-hidden="true"><div class="lines"></div><div class="glow"></div></div>
   <div id="bootSndStatus" aria-hidden="true"></div>
   <div id="bootShowLabel" style="position:absolute;left:14px;bottom:12px;font-size:10px;letter-spacing:.35em;color:rgba(190,220,255,.75);font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40">OPENING ― KAIMEKUN</div>
@@ -10721,8 +10731,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.387-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.387';
+    const APP_RELEASE_VERSION = '3.388-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.388';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11364,6 +11374,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // v3.382 ウォッチドッグ: 再生位置が実質進まない状態（デコーダ詰まり・stalled）が続いたら 'ended' を待たずブート演出へ進める。
     var wdTimer = null, wdPrevCT = -1, wdLastProgress = 0, wdPhaseStart = 0, wdRetried = false, wdEverPlayed = false;
     function stopWatchdog() { if (wdTimer) { clearInterval(wdTimer); wdTimer = null; } }
+    // v3.388: ロゴガード——動画末尾の文字化けロゴが判読できる形になる前に startBootPhase（ホワイトアウト）を前倒しで開始するための状態。
+    var logoGuardTimer = null;
+    function clearLogoGuard() { if (logoGuardTimer) { clearTimeout(logoGuardTimer); logoGuardTimer = null; } }
     var bootTimers = [];
     function later(fn, ms) { bootTimers.push(setTimeout(fn, ms)); }
 
@@ -11648,6 +11661,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // v3.385: カレッタ実機で「タップすると固まる」が再発（映像が二重にブレた静止画で止まる表示フリーズ型で、currentTimeは進むためウォッチドッグが検知できない）。主対策として開始ゲート方式に変更：Openingはポスター＋閉じたシャッター＋「TAP TO START」の待機画面で始まり、最初のタップをユーザージェスチャとして動画とBGMを同時に開始する。再生開始後のタップは動画の再生状態（muted切替・play/pause）に一切触れないため、「タップ→詰まる」経路そのものが消える。あわせて音の設計を旧Opening方式（実機で「めっちゃ滑らか」だった方式）に戻す追加指示（カレッタ「音楽は元の音楽BGMに入れようかー寂しいわ」）：動画は常時ミュート（muted属性＋コードでも変更しない）で再生し、BGMは元の opening_full_audio.mp3（テンポ1.1倍の曲＋3.3秒位置の女性ナレーション「一瞬で限界を超える」入り。v3.379で削除されたが保管用リポジトリ KAIMEKUN-souko の site/assets/ から復元）を別 <audio> 要素で鳴らし、入場タップまでループ、入場時に止めてゲート開放シンセ音を鳴らす。連結動画の音声ストリームは検査済み（素材2本とも AAC LC 48kHz ステレオで仕様一致、継ぎ目のパケットタイムスタンプは 21.333ms 間隔で完全連続、全編デコードエラーなし）につき再エンコード不要と判断。動画上のアニメーション付きヒント表示（旧 bootSndHint）は廃止し、再生中のオーバーレイは静止要素のみにした。ウォッチドッグは保険として残す。
     // v3.386: カレッタ実機報告2件。(1)「BGM流れない」——開始タップで play() は呼んでいたが Promise の拒否を握り潰しており、実機 WebView でジェスチャとして認められない経路だと無言で無音になっていた。対策：play() を開始ハンドラの先頭で同期的に呼ぶ形に固定し、'playing'／currentTime で実際に鳴り始めたかを確認、鳴らなければ右下に SOUND OFF 表示を出して後続タップ（pointerdown／click）で音声だけを再試行し、最終手段として WebAudio バッファ再生（ゲート音と同じ仕組み）へフォールバックする。(2)「シャッターの前に吸い込まれるような描写入れよう」——TAP TO START 直後に0.8秒のワープ演出を追加：シャッターが少し割れ、ポスターが scale 1.45 へ拡大（奥へ吸い込まれる感）、放射状スピード線が加速。その流れでシャッターが開き動画が始まる。演出は動画の再生開始前に完結させ、再生中の動画には重ねない（固まり対策の原則を維持）。ウォッチドッグは再生開始時点から起動するよう移動。
     // v3.387: カレッタ要望3点＋セリフ焼き込み。(1)セリフ：試聴版v3（全体×1.05・セリフ「行くよ、カイメ君！ ゲノムラボ、起動！」を手動ダッキングで重ねた23.82秒）の頭をそのまま採用し、残りは現行BGMの25秒以降を×1.05＋v3仕上げ相当のゲインで接続（継ぎ目80msクロスフェード）した全長版（155.43秒）を opening_full_audio.mp3 として差し替え。検証：×1.05後の12.8〜16.0秒でセリフが文字起こしで明瞭に読めること、頭23.82秒のラウドネスが試聴版と同水準（-17.5 vs -17.2 LUFS）であることを確認。(2)動画の終わり：startBootPhase をホワイトアウト方式に変更——白へ約1.4秒でフェード、白の中で動画→ブート画面へ入れ替え、白が晴れる中でシャッターが開きブート画面が浮かび上がる（ステップは +600ms 調整）。(3)入場：finish(true) を「ゲート音→速いホワイトアウト（0.55秒）→引き込み（白の scale 拡大＋ワープ線、0.9秒）→オーバーレイを晴らしてトップページ出現」に変更。BGMは止めず、出現後に約3.5秒でフェードアウト（要素は volume、WebAudio は新設の bgmGain）。BGM要素は除去前に body へ移設。finish(false) の保険経路は従来どおり即時終了＋BGM即止。
+    // v3.388: カレッタ指摘「最後の女の人が止まったあとの文字のロゴ変えれる？ロゴ間違ってない？笑」——動画末尾のタイトルカードはAI生成の文字化け（「カリイミくなん」）だった。対策：ロゴガード（timeupdate＋精密タイマー）で再生17.9秒に startBootPhase を前倒しし、判読可能になる前にホワイトアウトで覆う。白のピーク〜晴れ始めに正しいロゴのタイトルカード（#bootLogoCard「カイメくん／KAIMEKUN - GENOME LAB」）を約1.4秒表示してからブート画面へつなぎ、中央列のステップはカードと重ならないよう後ろへずらした。動画ファイル・尺・音のタイミングは変更なし。保険経路（'ended'・ウォッチドッグ・動画なし）でも startBootPhase 内で同じカードが出る。
     show.style.opacity = '1'; show.classList.add('go');
     window.addEventListener('resize', resize);
     setupStartGate();
@@ -11725,16 +11739,25 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     function startBootPhase() {
       if (done || waiting) return; waiting = true;
       stopWatchdog();
+      clearLogoGuard();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       // v3.387（カレッタ要望）：動画の終わりは硬く切り替えず、ゆっくりホワイトアウト（約1.4秒）して
       // 白の中で画面を入れ替え、ブート画面が白の中から浮かび上がる形にする。2人目の映像の最後には
       // 「たどり着いた感」（タイトルカード到達）があるため、その余韻を白で受ける。シャッターも
       // 白に合わせて閉じてから、白が晴れる流れの中で開く。以後のステップは入れ替え（1500ms）に
       // 合わせて従来比 +600ms にずらしてある。
+      // v3.388：開始はロゴガード（17.9秒）で前倒しされるため、動画は白の裏でまだ再生中——入れ替え時に
+      // 止める。白のピーク〜晴れ始め（1250〜2600ms）に正しいロゴのタイトルカード（#bootLogoCard）を
+      // 出し、その後にブート画面へつなぐ。中央列のステップはカードと重ならないよう後ろへずらした。
       show.classList.add('whiteout');
       show.classList.remove('shutter-open');
       later(function(){
+        var card = document.getElementById('bootLogoCard');
+        if (card) card.classList.add('visible');
+      }, 1250);
+      later(function(){
         if (done) return;
+        try { if (video) video.pause(); } catch (e) {}
         if (wrap) wrap.style.display = 'none';
         if (stage) stage.style.display = 'flex';
         if (canvas) { ctx = canvas.getContext('2d'); resize(); drawFrame(); }
@@ -11748,21 +11771,25 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       later(function(){
         document.getElementById('bootStep1').classList.add('visible');
         document.getElementById('bootStep2').classList.add('visible');
-      }, 1850);
+      }, 2550);
+      later(function(){
+        var card = document.getElementById('bootLogoCard');
+        if (card) card.classList.remove('visible');
+      }, 2600);
       later(function(){
         var t = document.getElementById('bootTitle');
         t.classList.add('visible', 'glitch-active');
         setTimeout(function(){ t.classList.remove('glitch-active'); }, 950);
-      }, 2000);
+      }, 2950);
       later(function(){
         document.getElementById('bootStep3').classList.add('visible');
         document.getElementById('bootTerm').classList.add('visible');
-      }, 2150);
+      }, 3100);
       var LOGS = [
-        { text: '> INIT BIO-SEQUENCER CORE v1.9...', delay: 2220 },
-        { text: '> PROTOCOL 01: BANK SONIFICATION [OK]', delay: 2420 },
-        { text: '> PROTOCOL 02: LINE GRAVITY FIELD [OK]', delay: 2620 },
-        { text: '> GENOME DB: 25,477 RACES CALIBRATED', delay: 2820 }
+        { text: '> INIT BIO-SEQUENCER CORE v1.9...', delay: 3170 },
+        { text: '> PROTOCOL 01: BANK SONIFICATION [OK]', delay: 3370 },
+        { text: '> PROTOCOL 02: LINE GRAVITY FIELD [OK]', delay: 3570 },
+        { text: '> GENOME DB: 25,477 RACES CALIBRATED', delay: 3770 }
       ];
       LOGS.forEach(function(item, index){
         later(function(){
@@ -11775,8 +11802,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           document.getElementById('bootPct').textContent = Math.round(((index + 1) / LOGS.length) * 100) + '%';
         }, item.delay);
       });
-      later(function(){ document.getElementById('bootStep5').classList.add('visible'); }, 2950);
-      later(function(){ if (!done && tapHint) { tapHint.style.display = 'block'; enterReady = true; } }, 3050);
+      later(function(){ document.getElementById('bootStep5').classList.add('visible'); }, 3900);
+      later(function(){ if (!done && tapHint) { tapHint.style.display = 'block'; enterReady = true; } }, 4000);
     }
     if (bgm) {
       // BGM が実際に鳴り始めたら状態を確定させる（WebAudio 側が鳴っていたら止める）。
@@ -11787,6 +11814,22 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       video.addEventListener('playing', function(){
         // 再生が始まったらポスターを外す（ポスターと実フレームの二重映りを防ぐ）。
         try { video.removeAttribute('poster'); } catch (e) {}
+      });
+      video.addEventListener('timeupdate', function(){
+        // v3.388（カレッタ指摘「ロゴ間違ってない？笑」）：連結動画の最後約1.5秒、2人目の到達シーンの上に
+        // AI生成の文字化けロゴ（「カリイミくなん／KAIMEKUN - GENOME LAB」）が焼き込まれている。実フレームで
+        // 確認した境界：17.9秒ではロゴ未出現（リングと英字の断片が上端に覗くのみで判読不能）、18.2秒で
+        // 日本語の上半分が画面内、18.5秒で完全に判読可能になる。そこで 17.9 秒に到達した時点で
+        // startBootPhase を前倒し開始し、約1.4秒のホワイトアウトで覆ってから切り替える（動画の尺は不変）。
+        // timeupdate は約250ms間隔のため、16.5秒を過ぎたら残り時間をタイマーで精密に詰める。
+        if (done || waiting) return;
+        var ct = -1; try { ct = video.currentTime; } catch (e) {}
+        if (ct < 0) return;
+        if (ct >= 17.9) { clearLogoGuard(); startBootPhase(); return; }
+        if (ct >= 16.5 && !logoGuardTimer) {
+          var remainMs = Math.max(0, (17.9 - ct) * 1000 / (video.playbackRate || 1));
+          logoGuardTimer = setTimeout(function(){ logoGuardTimer = null; startBootPhase(); }, remainMs);
+        }
       });
       video.addEventListener('ended', function(){
         // 終端のタイトルカードで静止 → その上に短いブート演出を添えて待機し、タップで入場する（自動入場しない）。
@@ -11801,6 +11844,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (done) return; done = true;
       for (var i = 0; i < bootTimers.length; i++) clearTimeout(bootTimers[i]);
       stopWatchdog();
+      clearLogoGuard();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       stopCanvas();
       if (bgmCheckTimer) { clearTimeout(bgmCheckTimer); bgmCheckTimer = null; }
