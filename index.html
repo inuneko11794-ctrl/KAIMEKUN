@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.400</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.401</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -10166,7 +10166,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // 確率は25,477R実測の層別的中率（2車単=印ペア／3連単=印トリプル、100点以上の層のみ・帯別・静的データのみ）。
     // 前期テーブル→後期検証（帯67）: 星3 57.1%・星2 42.0%・星1 32.2%（何か当たる率）、収支/Rも +45/+20/−50円と単調に分離。
     const STAR_PROB = {"67": {"exa": {"◯→△": 0.05, "◎→☆": 0.027, "☆→◎": 0.018, "✕→◯": 0.027, "◯→◎": 0.126, "✕→◎": 0.035, "◎→△": 0.089, "◎→✖": 0.033, "◎→◯": 0.301, "☆→★": 0.019, "✕→⑳": 0.011, "◎→✕": 0.062, "△→◎": 0.051, "◎→★": 0.024, "◎→●": 0.025, "✕→☆": 0.003, "✕→★": 0.01, "△→▲": 0.046, "△→◯": 0.034, "△→✕": 0.012, "▲→△": 0.03, "◯→✕": 0.042, "◎→▲": 0.025, "◎→⑳": 0.069, "◯→●": 0.048, "✕→✖": 0.032, "✕→△": 0.018, "△→⑳": 0.005, "△→●": 0, "✖→✕": 0.018, "T→◎": 0.013, "◯→✖": 0.013, "✖→◯": 0.009, "△→☆": 0.012, "△→★": 0.008, "✕→●": 0.012, "☆→◯": 0.025}, "tri": {"☆→★→◎": 0.006, "◎→☆→★": 0.015, "△→◎→★": 0.006, "◎→✖→◯": 0.012, "◎→✖→△": 0.007, "◎→✖→✕": 0.016, "◎→✖→★": 0.003, "◎→◯→☆": 0.025, "◎→◯→△": 0.085, "T→◎→◯": 0.005, "✕→✖→◎": 0.013, "☆→◎→◯": 0.005, "✖→✕→◎": 0.008, "✖→✕→◯": 0.005, "✕→✖→☆": 0.007, "★→☆→△": 0.004, "★→◎→☆": 0.003, "◎→★→◯": 0.007, "◯→△→✕": 0.016, "☆→◎→★": 0.004, "◯→△→★": 0.01, "★→☆→星": 0.008, "◯→△→◎": 0.028, "△→◯→◎": 0.021, "✖→✕→★": 0.001, "◎→☆→◯": 0.007, "◎→★→✕": 0, "◯→✕→◎": 0.024, "◯→✕→★": 0.008, "◎→☆→●": 0.002, "◎→☆→△": 0.005, "◯→●→◎": 0.02, "◯→●→☆": 0.02, "◯→✕→●": 0.032, "◯→✕→△": 0.014, "◯→✕→☆": 0.007, "◯→△→●": 0.02, "◎→◯→✕": 0.046, "◯→◎→✕": 0.027, "◎→△→◯": 0.047, "◯→◎→☆": 0.012, "△→▲→◎": 0.014, "▲→△→◎": 0.013, "▲→△→◯": 0.009, "△→▲→★": 0.003, "△→▲→☆": 0.011, "◎→△→⑳": 0.021, "◎→△→▲": 0.022, "◯→△→✖": 0.006, "◯→△→▲": 0.014, "△→◎→✖": 0.015, "△→◎→▲": 0.019, "△→◎→⑳": 0.021, "✕→◎→✖": 0.013, "✕→◎→△": 0.011, "✕→◎→▲": 0.004, "✖→✕→△": 0.007, "✖→✕→⑳": 0.005, "✕→△→◎": 0.01, "◎→◯→▲": 0.033, "✕→✖→△": 0.013, "✕→✖→▲": 0.006, "△→▲→◯": 0.016, "△→▲→✕": 0.012, "△→✕→◎": 0.012, "✕→◯→◎": 0.014, "✕→△→▲": 0.032, "△→✕→▲": 0.033, "△→◎→✕": 0.02, "◎→☆→⑳": 0.009, "◎→✕→☆": 0.015, "◎→✕→★": 0.022, "◯→◎→●": 0.03, "◎→◯→●": 0.069, "◎→◯→✖": 0.034, "◯→◎→△": 0.062, "◯→◎→▲": 0.015, "◎→△→✖": 0.013, "◎→△→●": 0.011, "◎→✕→◯": 0.025, "◎→✕→△": 0.025, "◎→✕→▲": 0.006, "◎→✕→✖": 0.017, "◎→✕→●": 0.003, "●→◯→◎": 0.014, "◎→△→✕": 0.04, "◎→△→T": 0.012, "△→◎→T": 0.01, "◎→✖→T": 0.003, "△→✖→◯": 0.003, "△→◯→T": 0.018, "△→◯→▲": 0.018, "✕→◯→✖": 0.007, "◎→▲→◯": 0.009, "◎→✖→▲": 0.005, "◎→▲→△": 0.012, "◯→△→☆": 0.005, "▲→△→☆": 0.01, "◯→●→✕": 0.018, "◯→●→△": 0.021, "☆→△→◎": 0.017, "△→✕→✖": 0.044, "◎→⑳→◯": 0.014, "◎→⑳→✕": 0.023, "△→▲→●": 0.037, "●→◯→✕": 0.004, "◎→★→●": 0.01, "◎→T→△": 0.012, "✕→◎→T": 0.012, "✕→◎→●": 0.003, "▲→△→⑳": 0.012, "◯→⑳→✕": 0.008, "✕→✖→⑳": 0.009, "✖→✕→☆": 0.011, "△→◯→●": 0.047, "◎→✕→T": 0.03, "△→◯→✕": 0.02, "●→◯→△": 0.007, "◯→✕→T": 0.018, "◯→✕→✖": 0.041, "◎→✕→⑳": 0.032, "◎→T→✕": 0.019, "◎→✖→⑳": 0.019, "✕→▲→△": 0.01, "◎→△→★": 0.009, "◎→●→◯": 0.006, "◎→⑳→T": 0.022, "△→◎→◯": 0.03, "△→☆→★": 0.003, "✕→✖→◯": 0.014, "✕→◎→◯": 0.018, "◎→☆→星": 0.007, "☆→★→星": 0.008, "✕→▲→◯": 0.005, "☆→△→★": 0.01, "△→◯→☆": 0.008, "◎→△→☆": 0.009, "✕→✖→★": 0.008, "✕→◯→△": 0.02, "△→◯→★": 0.006, "◯→●→▲": 0.006}}, "89": {"exa": {"☆→★": 0.01, "★→◎": 0.007, "★→☽": 0.012, "☽→◎": 0.007, "☽→◯": 0.004, "☽→☾": 0.009, "☾→◎": 0.005, "☾→☽": 0.008, "★→☆": 0.005, "◎→★": 0.021, "◎→☆": 0.025, "☆→◎": 0.009, "△→▲": 0.051, "◎→◯": 0.198, "T→◎": 0.014, "◎→△": 0.052, "●→◯": 0.008, "◯→△": 0.028, "✕→✖": 0.037, "✕→◯": 0.018, "△→◯": 0.032, "◎→✖": 0.027, "◯→✕": 0.022, "◎→⑳": 0.048, "◎→T": 0.031, "◎→●": 0.021, "✕→◎": 0.022, "◎→▲": 0.024, "✖→✕": 0.054, "◯→☆": 0.068, "△→◎": 0.025, "⑳→◎": 0.033, "✕→△": 0.039, "◯→●": 0}, "tri": {"★→☆→△": 0.005, "◎→✕→★": 0.016, "◎→✕→☽": 0.011, "◎→★→☽": 0.006, "◎→△→▲": 0.028, "◎→△→☆": 0.012, "◎→△→◯": 0.033, "◎→☆→△": 0.005, "◎→☆→☽": 0.007, "◎→◯→✕": 0.04, "◎→◯→△": 0.082, "◎→◯→☆": 0.02, "◯→△→☆": 0.011, "◯→◎→△": 0.042, "☆→◎→★": 0.005, "◎→◯→●": 0.05, "☆→★→◎": 0.017, "◎→◯→✖": 0.02, "◎→◯→▲": 0.029, "◎→◯→★": 0.021, "◎→☆→✕": 0.013, "◎→✖→▲": 0.01, "◎→★→△": 0.007, "◎→✕→◯": 0.014, "◎→✕→△": 0.02, "◯→△→◎": 0.016, "◯→△→✕": 0.008, "◯→◎→●": 0.023, "◯→●→◎": 0.019, "◯→●→✕": 0.014, "◯→✕→●": 0.011, "◎→✕→⑳": 0.024, "◎→☆→T": 0.008, "◎→△→T": 0.02, "◎→△→⑳": 0.033, "◎→T→△": 0.015, "◎→★→⑳": 0.014, "◯→△→●": 0.031, "◯→●→△": 0.023, "◎→◯→⑳": 0.03, "◎→⑳→☆": 0.022, "◎→●→◯": 0.01, "◎→●→✕": 0.009, "◎→△→✕": 0.033, "◎→☆→★": 0.017, "◯→◎→✕": 0.035, "✕→◎→★": 0.017, "◯→✕→★": 0.008, "◯→△→★": 0.009, "◎→★→☆": 0.009, "◎→▲→☆": 0.007, "◎→△→☽": 0.016, "◎→⑳→★": 0.006, "◎→⑳→✕": 0.03, "◯→✕→◎": 0.007, "△→◎→☆": 0.005, "△→◎→★": 0.006, "◯→◎→☆": 0.013, "◎→◯→☽": 0.018, "☆→◎→◯": 0.008, "✕→◎→◯": 0.018, "T→◎→△": 0.015, "◎→◯→T": 0.01, "◎→⑳→T": 0.023, "◎→✖→△": 0.023, "◎→△→★": 0.015, "T→◎→★": 0.01, "✕→✖→☆": 0.022, "◯→◎→★": 0.009, "◎→▲→△": 0.018, "◯→●→☆": 0.026, "◎→☆→☾": 0.009, "●→◯→◎": 0.018, "⑳→◎→◯": 0.014, "◎→✕→●": 0.009, "◯→●→★": 0.017, "◎→△→●": 0.006, "◎→●→T": 0.01, "◎→T→●": 0.008, "◎→✖→◯": 0.008, "△→▲→◎": 0.034, "◎→⑳→☽": 0.019}}};
-    function starForRace(res, t) {
+    // 星スコア本体（v3.401で分離・表示専用）: カバー確率スコア p をそのまま返す。星が付かない場合（ガールズ・買い目なし）は null。
+    // starForRace はこのスコアを 0.55/0.35 で星1〜3に変換する従来どおりの関数で、挙動は不変。
+    function starScoreForRace(res, t) {
       try {
         if (!res || res.isGirlsRace || !t) return null;
         const band = (res.entries || []).length >= 8 ? '89' : '67';
@@ -10187,8 +10189,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           p += T.tri[(mk[a[0]] || '無') + '→' + (mk[a[1]] || '無') + '→' + (mk[a[2]] || '無')] || 0;
         }
         if (!cnt) return null;
-        return p >= 0.55 ? 3 : p >= 0.35 ? 2 : 1;
+        return p;
       } catch (e) { return null; }
+    }
+    function starForRace(res, t) {
+      const p = starScoreForRace(res, t);
+      if (p === null || p === undefined) return null;
+      return p >= 0.55 ? 3 : p >= 0.35 ? 2 : 1;
     }
     let ticketSheetText = '';
     let ticketSheetSortMode = 'num';
@@ -10288,7 +10295,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     function pendingModeBtnsHtml() {
       const on = 'px-3 py-1.5 rounded-lg bg-cyan-500/30 border border-cyan-300/60 text-cyan-100 text-xs font-bold';
       const off = 'px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold';
-      return '<div class="flex gap-2"><button type="button" data-pmode="tickets" class="' + (pendingSheetMode === 'tickets' ? on : off) + '">📋 買い目</button><button type="button" data-pmode="chaos" class="' + (pendingSheetMode === 'chaos' ? on : off) + '">🌩️ 荒れ度</button></div>';
+      return '<div class="flex gap-2"><button type="button" data-pmode="tickets" class="' + (pendingSheetMode === 'tickets' ? on : off) + '">📋 買い目</button><button type="button" data-pmode="chaos" class="' + (pendingSheetMode === 'chaos' ? on : off) + '">🌩️ 荒れ度</button><button type="button" data-pmode="star" class="' + (pendingSheetMode === 'star' ? on : off) + '">⭐ 星順</button></div>';
     }
     function wirePendingModeBtns(panel) {
       panel.querySelectorAll('[data-pmode]').forEach(el => el.addEventListener('click', () => {
@@ -10352,6 +10359,24 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               return rankCacheC.get(i);
             };
             idxs = selIdxs.sort((a, b) => rankOfC(b) - rankOfC(a) || baseCmpC(a, b));
+          } else if (pendingSheetMode === 'star') {
+            // 星順一覧の選択コピーは表示と同じ星スコア降順（星なしは最後・同スコアは発走時刻順）
+            const scoreCacheC = new Map();
+            const scoreOfC = i => {
+              if (!scoreCacheC.has(i)) {
+                let sc = null;
+                try { const rr = allRaces[i]; const tt = rr ? ensureRaceTickets(rr) : null; if (tt) sc = starScoreForRace(analyzeRace(rr), tt); } catch (e) {}
+                scoreCacheC.set(i, sc);
+              }
+              return scoreCacheC.get(i);
+            };
+            idxs = selIdxs.sort((a, b) => {
+              const sa = scoreOfC(a), sb = scoreOfC(b);
+              if (sa === null && sb === null) return baseCmpC(a, b);
+              if (sa === null) return 1;
+              if (sb === null) return -1;
+              return (sb - sa) || baseCmpC(a, b);
+            });
           } else {
             idxs = selIdxs.sort(baseCmpC);
           }
@@ -10453,6 +10478,59 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         wirePendingJumps(panel);
         wirePendingSelection(panel);
         ticketSheetText = ctexts.join('\n');
+        return;
+      }
+      if (pendingSheetMode === 'star') {
+        // ===== 星順一覧（v3.401・表示専用）: 時刻順一覧と同一の対象・カード・テキスト形式で、並びだけ星スコア降順。
+        // スコアは starScoreForRace（starForRace が星変換に使うカバー確率スコア）。同スコアは発走時刻順、星なし（ガールズ・買い目なし）は最後。
+        const baseCmpSb = (a, b) => cmpS(dateOf(a.r), dateOf(b.r)) || cmpS(timeOf(a.r), timeOf(b.r)) || cmpS(venueOf(a.r), venueOf(b.r)) || numOf(a.r) - numOf(b.r) || a.i - b.i;
+        const sItems = list.map(({ r, i }) => {
+          let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
+          let sc = null;
+          if (t) { try { sc = starScoreForRace(analyzeRace(r), t); } catch (e) {} }
+          return { r, i, t, sc };
+        });
+        sItems.sort((a, b) => {
+          if (a.sc === null && b.sc === null) return baseCmpSb(a, b);
+          if (a.sc === null) return 1;
+          if (b.sc === null) return -1;
+          return (b.sc - a.sc) || baseCmpSb(a, b);
+        });
+        const fmtSb = (arr, kind) => compactTicketTokens(arr, kind).join('　');
+        const rowSb = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
+        const bucketOfSb = sc => sc === null ? 0 : sc >= 0.55 ? 3 : sc >= 0.35 ? 2 : 1;
+        const stexts = [];
+        let sHtml = '', sBucket = null;
+        for (const { r, i, t, sc } of sItems) {
+          if (!t) continue;
+          const bk = bucketOfSb(sc);
+          if (bk !== sBucket) {
+            sBucket = bk;
+            const gLabel = bk === 0 ? '星なし（対象外・買い目なし）' : '⭐ 星' + bk;
+            sHtml += '<div class="pt-1 font-bold text-cyan-200 text-sm">' + gLabel + '</div>';
+            stexts.push('―― ' + gLabel + ' ――');
+          }
+          const trioSb = trioUnifiedTokens(t).map(x => x.str);
+          let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + '</div>';
+          h += rowSb('3連単', fmtSb(t.trifecta, 'tri'));
+          h += rowSb('2車単', fmtSb(t.exacta, 'exa'));
+          h += rowSb('3連複', trioSb.join('　'));
+          if ((t.selectTrifecta || []).length) h += rowSb('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
+          if ((t.selectExacta || []).length) h += rowSb('厳選2車単', fmtSb(t.selectExacta, 'exa'));
+          if (bk) h += rowSb('期待度', '星' + bk);
+          h += '</div>';
+          sHtml += h;
+          const lines = [r.id, '3連単', fmtSb(t.trifecta, 'tri') || '該当なし', '2車単', fmtSb(t.exacta, 'exa') || '該当なし', '3連複', trioSb.join(' ') || '該当なし'];
+          if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
+          if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
+          if (bk) lines.push('星' + bk);
+          stexts.push(lines.join('\n'));
+        }
+        panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">⭐ 未入力 ' + list.length + '件（星順一覧）</div>' + pendingModeBtnsHtml() + sHtml;
+        wirePendingModeBtns(panel);
+        wirePendingJumps(panel);
+        wirePendingSelection(panel);
+        ticketSheetText = stexts.join('\n\n');
         return;
       }
       const fmt = (arr, kind) => compactTicketTokens(arr, kind).join('　');
@@ -11127,8 +11205,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.400-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.400';
+    const APP_RELEASE_VERSION = '3.401-20261211';
+    const APP_RELEASE_LABEL = '更新版 v3.401';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
