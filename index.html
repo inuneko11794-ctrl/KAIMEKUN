@@ -407,7 +407,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.392</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.393</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -9473,6 +9473,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T1の2車単スリム化＋◯→◎の補い直し（v3.393、帯67・T1のみ・ガールズ対象外・カレッタ決行）: T1の2車単は固定ペアを薄く並べる形で実際の着順（◎絡み）とズレており、
+      // 診断（帯67・T1 1,195R）では補い率17.7%とT0（43.0%）の半分以下で、押し下げ45件の62%が2車単の持たない◎→◯決着だった。
+      // 出血ペア3種（△→◎・✕→✖・◯→●）を本線2車単から除去し、代わりに◯→◎を未保持のレースへ1点追加して保険を補い直す（3連単・厳選・単勝・他セルは不変）。
+      // カットで本線が空になるレースは◯→◎の追加が受け直すため、ゼロ化ガードは追加まで含めた最終形に対して掛ける（空のまま出荷しない）。
+      // 実測（v3.353ブック・帯67・T1・盤面）: 差し引き現行比+25,930円・トントン 294→297・全ハズレ 660→693・補い率 17.71%→13.59%。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier393 = null;
+          try { tier393 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier393 === 1) {
+            const markByCar393 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar393[Number(e.car)] = e.mark; });
+            const CUT393 = new Set(['△→◎', '✕→✖', '◯→●']);
+            const bad393 = t => CUT393.has((markByCar393[Number(t[0])] || '') + '→' + (markByCar393[Number(t[1])] || ''));
+            const bak393e = (exacta || []).slice();
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (bad393(exacta[i])) exacta.splice(i, 1);
+            const oEntry393 = (res.entries || []).find(e => e && e.mark === '◯');
+            const honEntry393 = (res.entries || []).find(e => e && e.mark === '◎');
+            if (oEntry393 && honEntry393) {
+              const t393 = [Number(oEntry393.car), Number(honEntry393.car)];
+              if (!(exacta || []).some(x => x.join('-') === t393.join('-'))) exacta.push(t393);
+            }
+            if (!(exacta || []).length && bak393e.length) { bak393e.forEach(t => exacta.push(t)); }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10932,8 +10958,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.392-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.392';
+    const APP_RELEASE_VERSION = '3.393-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.393';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
