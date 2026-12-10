@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.401</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.402</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -9668,6 +9668,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (!(exacta || []).length && bak398e.length) bak398e.forEach(t => exacta.push(t));
         }
       } catch (e) {}
+      // 車番×印の冷えセル2件の除去（v3.402・DNA #114、帯67のみ・ガールズ対象外・カレッタ決行）: 車番ペア×印ペアのクロス測定（report_cross）で特定した「来ないセル」を、
+      // 車番ペア（1→2／2→3）かつ印ペア（✕→◎）の組み合わせに限り、本線・厳選の2車単と3連単（1-2着が当該セルで始まる形・3着不問）から除去する。
+      // 2車単の実測（v3.398ブック・帯67）: 1-2 × ✕→◎ は306点・的中2件・払戻6,250円・差し引き+24,350円（前+15,200/後+9,150、補い喪失2件）、
+      // 2-3 × ✕→◎ は178点・的中0件・差し引き+17,800円（前+9,000/後+8,800、盤面の傷ゼロ＝全ハズレ・補い・ゼロ化いずれも不変）。
+      // 3連単の実測（同ブック）: 1-2始まり230点・的中0件・差し引き+23,000円、2-3始まり138点・的中0件・差し引き+13,800円（2-3決着自体は1件あったが3着漏れで的中は0）。
+      // 着順の顔: 発動484Rで相手の◎の車は3着以内が369件（76.2%）あるのに、頭の✕の車の1着は45件だけで、ペア的中は2件＝「◎側だけ来る」形（カレッタの読みどおり）。
+      // 触らないもの: 同じ車番ペアの他の印セル（1-2 × ◎→◯ は補い396件の保険の本体なので残す）、3連複（軸ペア枠は既存の導出のまま・手では触らない）、単勝、帯89、ガールズ。
+      // 本線の対象券種が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.395〜398の置き方。厳選群はガード対象外）。
+      // 期待値: 2車単+42,150円＋3連単+36,800円＝合算+78,950円（ガード発火・3連複導出への波及は実装後全リプレイで実測する）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const markByCar402 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar402[Number(e.car)] = e.mark; });
+          const cell402 = t => {
+            const h = Number(t[0]), p = Number(t[1]);
+            return ((h === 1 && p === 2) || (h === 2 && p === 3)) && markByCar402[h] === '✕' && markByCar402[p] === '◎';
+          };
+          const bak402e = (exacta || []).slice(), bak402t = (selected || []).slice();
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (cell402(exacta[i])) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cell402(selectExacta[i])) selectExacta.splice(i, 1);
+          for (let i = (selected || []).length - 1; i >= 0; i--) if (cell402(selected[i])) selected.splice(i, 1);
+          for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cell402(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+          if (!(exacta || []).length && bak402e.length) bak402e.forEach(t => exacta.push(t));
+          if (!(selected || []).length && bak402t.length) bak402t.forEach(t => selected.push(t));
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11205,8 +11231,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.401-20261211';
-    const APP_RELEASE_LABEL = '更新版 v3.401';
+    const APP_RELEASE_VERSION = '3.402-20261211';
+    const APP_RELEASE_LABEL = '更新版 v3.402';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
