@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.402</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.403</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -9694,6 +9694,29 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (!(selected || []).length && bak402t.length) bak402t.forEach(t => selected.push(t));
         }
       } catch (e) {}
+      // 車番×印の冷えセル第3件の除去（v3.403・DNA #115、帯67のみ・ガールズ対象外・カレッタ決行）: 車番ペア（1→2）かつ印ペア（◎→◯）の2車単を、
+      // 本線・厳選の両群から除去する。#114では「補い396件の保険の本体」として残したセルだが、カレッタの新しい物差し
+      // （的中率と中央値で見る1点の損益: 当たったら+（中央値−100）円／外れたら−100円）で測り直し、カレッタが「要らない」と決行した。
+      // 実測（v3.398ブック・帯67）: 発動1,153R・1,153点・的中425件（的中率36.9%）・払戻合計84,830円・中央値180円・最大でも640円。
+      // この物差しでは「当たったら+80円／外れたら−100円」で、1点あたり期待値は約−34円（中央値ベース）。実測の平均ベースでも1点あたり−26円で、
+      // 外した場合の差し引きは+30,470円（前半+14,780／後半+15,690、発動Rあたり+26円）。
+      // 決め手は保険としての中身: 補い的中396件のうち盤面がトントン以上に届いたのは27件だけで、その27件は全て盤面3点以下のレースで
+      // セルを外してもトントンのまま＝このセルが決め手になってトントンに押し上げたレースは0件。補いレースの盤面収支の中央値もセルありで−700円と届いていない。
+      // 三連単側のカバーも、的中425件のうちフォーメーションが 1-2-* を含んでいたのは52件（12.2%）だけだった。
+      // 触らないもの: 3連単・3連複・単勝、同じ車番ペアの他の印セル、帯89、ガールズ。
+      // 本線2車単が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.395〜398・#114の置き方。厳選群はガード対象外）。
+      // 期待値: 差し引き+30,470円（ガード発火分は実装後全リプレイで実測する）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          const markByCar403 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar403[Number(e.car)] = e.mark; });
+          const cell403 = t => Number(t[0]) === 1 && Number(t[1]) === 2 && markByCar403[1] === '◎' && markByCar403[2] === '◯';
+          const bak403e = (exacta || []).slice();
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (cell403(exacta[i])) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cell403(selectExacta[i])) selectExacta.splice(i, 1);
+          if (!(exacta || []).length && bak403e.length) bak403e.forEach(t => exacta.push(t));
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11231,8 +11254,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.402-20261211';
-    const APP_RELEASE_LABEL = '更新版 v3.402';
+    const APP_RELEASE_VERSION = '3.403-20261211';
+    const APP_RELEASE_LABEL = '更新版 v3.403';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
