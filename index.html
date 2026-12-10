@@ -407,7 +407,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.396</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.397</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -9580,6 +9580,51 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T0残り脂肪の一括カット（v3.397・DNA #112、帯67・T0の指定サブ帯のみ・ガールズ対象外・カレッタ委任）: T0診断＋残り9帯のカット効果測定で特定した脂肪を、サブ帯ごとにまとめて除去する。
+      // ・同鎖・頭長・三分（2,438R・盤面+105,570円）: 3連単 ✖→✕→★（896点・的中0件・決着自体0回・−89,600円）と △→▲→★（601点・的中0件・決着自体0回・−60,100円）は純脂肪。ファミリー ✖→✕ 全体は ◯3着が稼ぎ −15,140円どまりなので、切る単位はファミリーではなく「3着★」の形。2車単 △→●（241点・的中0件・−24,100円）も同帯で除去。帯内まとめ +173,800円。
+      // ・同鎖・番手・候補2（963R・盤面+106,520円）: 3連単 ★→◎→☆（416点・的中0件・決着自体0回・−41,600円）と T→◎→◯（411点・的中0件・決着自体0回・−41,100円）は「X→◎→Y の受け違い」の純脂肪。まとめ +82,700円・悪化指標ゼロ。
+      // ・同鎖・番手・候補3二分（1,684R・盤面−181,820円）: 3連単 ✖→✕→◯（275点・的中0件・決着自体0回・−27,500円）、◯→◎→✕（662点・的中24口は全件が唯一の受けだが最大5,160円・−28,100円）、◎→◯→△（590点・的中71口・中央値380円の極端な安さ・−23,140円）、2車単 ◎→☆（388点・的中4口・−24,350円）。全部まとめ +103,090円（全ハズレ +86・トントン −26 が代償）。
+      // ・同鎖・番手・候補4〜（1,076R・盤面−66,400円）: 3連単 △→◎→★（254点・的中0件・−25,400円）のみ除去。T→◎→◯（的中2件あり・候補2の同名と顔が違う）は残す。単独 +25,400円。
+      // ・同鎖・番手・候補3三分（1,384R・盤面−247,840円・補い率62.3%）: 3連単ファミリー ✖→✕ 全形（1,460点・的中5口・−102,910円）と ファミリー △→▲ 全形（1,419点・的中16口・−66,500円）を除去。補いは2車単側の働きで別レイヤーのため、ファミリー2種まとめでも補い率62.3%不変・盤面 −247,840→−78,430円（+169,410円）。☆→★→◎（的中8口の全件が唯一の受け・大物3件）は死にパターンではないので残す。
+      // ・別鎖・無印あり（2,244R・盤面+13,890円）: 3連単 ◯→△→✕（1,949点・的中25口あるが唯一の受け0件・−65,210円）と ◯→△→◎（1,959点・的中55口・中央値1,600円の当たるが安い型・−60,750円）の2形のみ除去（2形まとめ +125,960円）。ファミリー内の ★3着は +65,630円の大物レーンなので残し、△→◯→◎（的中26件の全件が唯一の受け）も残す。ファミリー丸ごとではない。
+      // ・別鎖・無印なし（1,559R・盤面−26,040円）: 3連単ファミリー ◯→✕ 全形（2,235点・的中59口・大物は1件のみ・−65,920円）を除去。単独 +65,920円（的中59口中35件が唯一の受けで全ハズレ +35 が代償）。
+      // 触らないもの: 先頭2車 △→◎→★（帯67全体では +134,100円の大物パターンで当帯でも決着2回・符号が大物1件依存）、頭長・二分の3候補（307Rと母数が薄く決着も実際に起きている）、頭長・無印なしの2車単残り（△→▲・◯→△、単独受けの保険）、上記以外の全て。
+      // 実測の期待値（v3.396ブック・項目別）: 合計の目安 +746,280円前後（T0全体 −358,830円→プラス圏）。単勝・3連複・帯89・他セルには触らない。
+      // 本線の対象券種が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.395/396の置き方。厳選群はガード対象外）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier397 = null;
+          try { tier397 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier397 === 0) {
+            const sub397 = t0SubOf(res);
+            const DEF397 = {
+              'T0・同鎖・頭長・三分': { exa: ['△→●'], tri: ['✖→✕→★', '△→▲→★'], fam: [] },
+              'T0・同鎖・番手・候補2': { exa: [], tri: ['★→◎→☆', 'T→◎→◯'], fam: [] },
+              'T0・同鎖・番手・候補3二分': { exa: ['◎→☆'], tri: ['✖→✕→◯', '◯→◎→✕', '◎→◯→△'], fam: [] },
+              'T0・同鎖・番手・候補4〜': { exa: [], tri: ['△→◎→★'], fam: [] },
+              'T0・同鎖・番手・候補3三分': { exa: [], tri: [], fam: ['✖→✕', '△→▲'] },
+              'T0・別鎖・無印あり': { exa: [], tri: ['◯→△→✕', '◯→△→◎'], fam: [] },
+              'T0・別鎖・無印なし': { exa: [], tri: [], fam: ['◯→✕'] }
+            };
+            const def397 = sub397 ? DEF397[sub397] : null;
+            if (def397) {
+              const markByCar397 = {};
+              (res.entries || []).forEach(e => { if (e && e.mark) markByCar397[Number(e.car)] = e.mark; });
+              const pat2397 = t => (markByCar397[Number(t[0])] || '') + '→' + (markByCar397[Number(t[1])] || '');
+              const pat3397 = t => pat2397(t) + '→' + (markByCar397[Number(t[2])] || '');
+              const cutExa397 = new Set(def397.exa), cutTri397 = new Set(def397.tri), cutFam397 = new Set(def397.fam);
+              const hitTri397 = t => cutTri397.has(pat3397(t)) || cutFam397.has(pat2397(t));
+              const bak397e = (exacta || []).slice(), bak397t = (selected || []).slice();
+              for (let i = (exacta || []).length - 1; i >= 0; i--) if (cutExa397.has(pat2397(exacta[i]))) exacta.splice(i, 1);
+              for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cutExa397.has(pat2397(selectExacta[i]))) selectExacta.splice(i, 1);
+              for (let i = (selected || []).length - 1; i >= 0; i--) if (hitTri397(selected[i])) selected.splice(i, 1);
+              for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (hitTri397(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+              if (!(exacta || []).length && bak397e.length) bak397e.forEach(t => exacta.push(t));
+              if (!(selected || []).length && bak397t.length) bak397t.forEach(t => selected.push(t));
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11039,8 +11084,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.396-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.396';
+    const APP_RELEASE_VERSION = '3.397-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.397';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
