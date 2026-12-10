@@ -407,7 +407,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.393</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.394</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -9499,6 +9499,40 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T2の出血3連単2件の処理（v3.394、帯67・T2のみ・ガールズ対象外・カレッタ決行）: T2の3連単は合計+753,080円と黒字で、その中の出血部分だけを切る例外（v3.343の前例）。
+      // 案1（移行）: ✕→✖→◎（833点・的中5件・払戻28,040円・差し引き−55,260円）を本線3連単から除去し、同レースで2車単 ✕→✖ が本線・厳選とも未保持なら本線2車単へ1点追加する
+      // （測定では発動833R全て未保持で全件追加。追加分の的中27件・60,620円、うち22件・52,150円は3着◎以外の拾い直しで、点数は正味ゼロ）。
+      // 案2（廃止）: ◎→◯→△（811点・的中32件・払戻56,010円・中央値1,330円・万車級0件・差し引き−25,090円）を本線3連単から除去する。
+      // 実測（v3.353ブック・帯67・T2 2,450R・盤面）: 合算で差し引き+57,670円（盤面 +624,990→+682,660円）・トントン 582→583・全ハズレ 1,646→1,669・補い率 12.6%→13.1%。
+      // 厳選3連単・単勝・3連複には触らない。本線3連単が空になる場合は2車単の追加ごと復元するゼロ化ガード付き（最終形ガード、v3.393の置き方）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier394 = null;
+          try { tier394 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier394 === 2) {
+            const markByCar394 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar394[Number(e.car)] = e.mark; });
+            const pat3394 = t => (markByCar394[Number(t[0])] || '') + '→' + (markByCar394[Number(t[1])] || '') + '→' + (markByCar394[Number(t[2])] || '');
+            const pat2394 = t => (markByCar394[Number(t[0])] || '') + '→' + (markByCar394[Number(t[1])] || '');
+            const bak394t = (selected || []).slice(), bak394e = (exacta || []).slice();
+            let removed394 = 0;
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (pat3394(selected[i]) === '✕→✖→◎') { selected.splice(i, 1); removed394++; }
+            if (removed394 > 0) {
+              const held394 = (exacta || []).some(t => pat2394(t) === '✕→✖') || (selectExacta || []).some(t => pat2394(t) === '✕→✖');
+              if (!held394) {
+                const xE394 = (res.entries || []).find(e => e && e.mark === '✕');
+                const gE394 = (res.entries || []).find(e => e && e.mark === '✖');
+                if (xE394 && gE394) exacta.push([Number(xE394.car), Number(gE394.car)]);
+              }
+            }
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (pat3394(selected[i]) === '◎→◯→△') selected.splice(i, 1);
+            if (!(selected || []).length && bak394t.length) {
+              bak394t.forEach(t => selected.push(t));
+              exacta.splice(0, exacta.length); bak394e.forEach(t => exacta.push(t));
+            }
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10958,8 +10992,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.393-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.393';
+    const APP_RELEASE_VERSION = '3.394-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.394';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
