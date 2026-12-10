@@ -349,6 +349,8 @@
     #bootCmWrap{position:absolute;inset:0;z-index:6;display:none}
     #bootCm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#05080b}
     #bootTapHint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;letter-spacing:.3em;color:rgba(240,253,244,.92);text-shadow:0 0 12px rgba(0,255,157,.7);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
+    /* OPENING v15 (v3.400): 再生中タップでスキップ（カレッタ承認）のヒント。両動画の再生区間だけ小さく控えめに出し、遷移・入場待ちでは消える。トーンは既存ヒント／ラベルに合わせる。 */
+    #bootSkipHint{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;font-size:10px;letter-spacing:.3em;color:rgba(240,253,244,.55);text-shadow:0 0 8px rgba(0,0,0,.8);font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     #bootStartHint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:14px;font-weight:700;letter-spacing:.34em;color:rgba(240,253,244,.95);text-shadow:0 0 14px rgba(0,255,157,.8);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     @keyframes bootTapPulse{0%,100%{opacity:.55}50%{opacity:1}}
     /* v3.386: TAP TO START 直後の「吸い込み」ワープ。シャッターが少し割れ、ポスターが奥へ吸い込まれるように拡大し、放射状のスピード線が加速する（0.8秒）。動画の再生開始前に完結させ、再生中の動画には重ねない。 */
@@ -413,9 +415,10 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.399</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.400</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
+  <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
   <div id="bootWhite" aria-hidden="true"></div>
   <div id="bootWarp" aria-hidden="true"><div class="lines"></div><div class="glow"></div></div>
   <div id="bootSndStatus" aria-hidden="true"></div>
@@ -11124,8 +11127,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.399-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.399';
+    const APP_RELEASE_VERSION = '3.400-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.400';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11763,11 +11766,16 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var bgm = document.getElementById('bootBgm');
     var startHint = document.getElementById('bootStartHint');
     var tapHint = document.getElementById('bootTapHint');
+    var skipHint = document.getElementById('bootSkipHint');
     var sndStatus = document.getElementById('bootSndStatus');
     var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
     // v3.399: ラボCMフェーズの状態。cmPrimed=開始タップで音声アンロック済み、cmPhase=CM再生区間に入った、
     // bgmDone=連結動画の終了時にBGMのフェードアウトを開始済み（入場時の二重フェード防止）。
     var cmPrimed = false, cmPhase = false, bgmDone = false;
+    // v3.400: スキップ用の状態。videoPhase=連結動画の再生区間（ワープ等の遷移中は false）。
+    // スキップはこのフラグが立っている区間でのみ発火し、遷移中のタップは従来どおり飲み込む。
+    var videoPhase = false;
+    function setSkipHint(on) { if (skipHint) skipHint.style.display = on ? 'block' : 'none'; }
     var cmWdTimer = null, cmWdPrevCT = -1, cmWdLastProgress = 0, cmWdPhaseStart = 0, cmWdRetried = false, cmWdEverPlayed = false;
     function stopCmWatchdog() { if (cmWdTimer) { clearInterval(cmWdTimer); cmWdTimer = null; } }
     var safetyTimer = null;
@@ -12046,6 +12054,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }, 100);
     }
 
+    /* ===== Flow (v3.400): v3.399 flow + TAP-TO-SKIP (Karetta-approved). A tap DURING the combined-video segment runs the exact same transition as 'ended' (skipVideo -> startCmTransition); a tap DURING the CM segment stops the CM watchdog, seeks to the final title frame, pauses (audio stops) and runs the exact same post-processing as CM 'ended' (skipCm -> onCmEnded). The skip is a dedicated state-machine advance, NOT a poke at playback state: double-firing with the real 'ended' handlers is impossible because startCmTransition is guarded by `waiting` and onCmEnded by `enterReady`. Taps during transitions (warp / whiteout / swaps) are swallowed exactly as before and never queued; taps on the CM fallback boot stage are not skips (cmPhase is false there). A small "TAP TO SKIP" hint shows only while a video segment is playing. ===== */
     /* ===== Flow (v3.399): START GATE + WARP-IN -> combined video (muted, BGM separate) -> video end: BGM fades out over the SLOW WHITEOUT (about 1.4s) -> swap to the LAB CM video under the white -> white clears as the shutters open and the CM plays WITH ITS OWN SOUND (unmuted; the CM element was primed inside the TAP TO START gesture: muted play -> pause, so programmatic unmuted playback is unlocked) -> CM end: the final KAIMEKUN title frame is held and TAP TO ENTER appears over it (the old boot-stage emergence is replaced by the CM) -> entry tap: gate synth + FAST WHITEOUT -> PULL-IN -> top page. If the CM can never play, the flow falls back to the v3.387 boot stage (startBootPhase). Taps during CM playback never touch playback state (start-gate structure preserved). ===== */
     /* ===== Flow (v3.387): START GATE + WARP-IN -> ... -> video end: SLOW WHITEOUT (about 1.4s) -> swap to boot stage under the white -> white clears and the boot page emerges as the shutters open -> TAP TO ENTER -> entry tap: gate synth + FAST WHITEOUT (about 0.55s) -> PULL-IN (white scales inward with warp lines, about 0.9s) -> top page revealed; the BGM is NOT stopped at entry — the <audio> element is reparented to <body> before the overlay is removed, and the BGM fades out over about 3.5s after the top page appears (element volume or WebAudio gain). The safety-timer path (finish(false)) still closes instantly and stops the BGM immediately. ===== */
     /* ===== Flow (v3.386): START GATE + WARP-IN — tap -> BGM play() FIRST (synchronously, before anything else) -> 0.8s suck-in warp (shutters crack open a slit, poster zooms inward, radial speed lines accelerate; completes BEFORE the video starts) -> shutters open + always-muted video starts -> boot accent on the frozen title card -> TAP TO ENTER -> entry (BGM stops, gate synth). BGM start is verified ('playing' / currentTime); failures surface as a SOUND OFF status and retry on later taps (audio only, video state untouched), with a WebAudio buffer fallback as the last resort. ===== */
@@ -12062,6 +12071,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // v3.388: カレッタ指摘「最後の女の人が止まったあとの文字のロゴ変えれる？ロゴ間違ってない？笑」——動画末尾のタイトルカードはAI生成の文字化け（「カリイミくなん」）だった。対策：ロゴガード（timeupdate＋精密タイマー）で再生17.9秒に startBootPhase を前倒しし、判読可能になる前にホワイトアウトで覆う。白のピーク〜晴れ始めに正しいロゴのタイトルカード（#bootLogoCard「カイメくん／KAIMEKUN - GENOME LAB」）を約1.4秒表示してからブート画面へつなぎ、中央列のステップはカードと重ならないよう後ろへずらした。動画ファイル・尺・音のタイミングは変更なし。保険経路（'ended'・ウォッチドッグ・動画なし）でも startBootPhase 内で同じカードが出る。
     // v3.392: カレッタ持ち込みの新ライダー動画（正しいタイトルカード「KAIMEくん／KAIMEKUN - GENOME LAB」焼き込み済み）で連結動画の後半セグメントを差し替え（前半10.0秒は現行のまま、連結点10.0秒・総尺20.03秒、互換仕様は従来どおり High@L4.0・24fps・キーフレーム2秒ごと・約2.9Mbps・faststart）。あわせてカレッタ指示「この前つけ足した金色の文字はいらない」で v3.388 の金色ロゴカード（#bootLogoCard）とロゴガード（17.9秒前倒し）を撤去——動画は 'ended' まで再生され、正しいタイトルカード（実フレーム確認：全体18.8秒頃に完成し終端まで保持）を見せ切ってから、従来のホワイトアウト（約1.4秒）→ブート画面へつなぐ。BGM（opening_full_audio.mp3）は不変更で、セリフ位置（13.8〜17.0秒）と新セグメントの口の動き（クリップ3.6〜6.9秒に発話の動き、実フレーム確認）のズレは約0.3秒以内に収まることを確認済み。
     // v3.399: カレッタ承認のオープニング変更——Grok生成のラボCM動画（assets/cm_lab_2026.mp4、704×1280・24fps・15.04秒・音声つき。原本23.3MBを互換仕様＝High・yuv420p・24fps CFR・キーフレーム2秒ごと・約2.8Mbps・faststart で再エンコードし5.2MB化、音声AACは保持、添付ポスターstreamは除去）を、連結動画の後に挿入し、ブート画面の登場演出と置き換える。流れ：連結動画 'ended' → BGMをホワイトアウト（約1.4秒）の中でフェードアウトして終了（トップページへの継続再生は廃止）→ 白の中でCMへ入れ替え、白が晴れる中でシャッターが開きCMが音声ありで再生 → CM 'ended' で最終フレーム（KAIMEKUNタイトル画）を保持したまま TAP TO ENTER（従来の #bootTapHint を流用）を表示 → 入場は従来どおり（ゲート音→速いホワイトアウト→引き込み→トップ）。CMは音声ありのプログラム再生になるため、TAP TO START のジェスチャ内で CM 要素をミュートで play→pause してアンロックしておく（プライミング）。CM側にもウォッチドッグを付け、一度も再生できない場合は従来のブート画面（startBootPhase）へフォールバック、途中まで再生できた場合はそのフレームで TAP TO ENTER を出す。セーフティタイマーは尺の延長に合わせ 45秒→60秒。買い目・サイト機能は無変更。
+    // v3.400: カレッタ承認「最初にタップして音楽が鳴るようにしてあるから、スキップありでいい」——再生中タップでスキップを追加。設計は開始ゲート方式の原則を守る：タップが再生状態を直接壊すのではなく、状態機械を正規の遷移へ進める専用ハンドラ（skipVideo／skipCm）として実装する。連結動画のスキップは 'ended' と同一の startCmTransition を呼ぶだけ（waiting ガードで 'ended' との二重発火なし）。CMのスキップはウォッチドッグを止め、末尾フレーム（タイトル画）へシークして止め、'ended' と同一の onCmEnded へ進む（enterReady ガードでシーク起因の 'ended' とも二重にならない）。遷移中（ワープ0.8秒・ホワイトアウト・入れ替え）のタップは従来どおり飲み込み、キューしない。CMフォールバックの旧ブート画面表示中は cmPhase=false のためスキップ対象外で、ウォッチドッグの挙動は現行のまま。両動画の再生区間だけ小さく「TAP TO SKIP ▸」ヒント（#bootSkipHint）を出し、区間終了とともに消す。TAP TO ENTER 表示後のタップは従来どおり入場専用。セーフティタイマー（開始から60秒の絶対期限）は現行のまま——スキップ後も誤作動しない（入場で解除）。買い目・サイト機能は無変更。
     show.style.opacity = '1'; show.classList.add('go');
     window.addEventListener('resize', resize);
     setupStartGate();
@@ -12115,6 +12125,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         show.classList.remove('warping');
         try { video.muted = true; var vp = video.play(); if (vp && vp.catch) vp.catch(function(){}); } catch (e) {}
         show.classList.add('shutter-open');
+        // v3.400: ここから連結動画の再生区間（スキップ受付開始＋ヒント表示）。ワープ中は videoPhase=false のまま。
+        videoPhase = true;
+        setSkipHint(true);
         // ウォッチドッグは再生開始のここから起動する（500msごとに再生位置の進行を見る）。
         wdPhaseStart = Date.now(); wdLastProgress = wdPhaseStart; wdPrevCT = -1; wdRetried = false; wdEverPlayed = false;
         stopWatchdog();
@@ -12158,12 +12171,37 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       try { if (video) video.pause(); } catch (e) {}
       startCmTransition();
     }
+    function skipVideo() {
+      // v3.400: 連結動画の再生中タップ＝スキップ。タップが再生状態を直接触るのではなく、
+      // 'ended' とまったく同じ遷移（startCmTransition）を呼んで状態機械を正規に進める。
+      // startCmTransition は waiting を立てて入るため、直後に本物の 'ended' が届いても
+      // 二重発火しない。遷移中（waiting）・入場待ち・ワープ中（videoPhase=false）は受け付けない。
+      if (done || waiting || enterReady || !videoPhase) return;
+      startCmTransition();
+    }
+    function skipCm() {
+      // v3.400: CM再生中タップ＝スキップ。ウォッチドッグを止め、末尾フレーム（タイトル画）へ
+      // シークして一時停止し（音声も止まる）、'ended' と同じ後処理（onCmEnded）へ進める。
+      // onCmEnded は enterReady ガードで二重発火しないため、シーク起因で 'ended' が遅れて
+      // 届いても安全。フォールバックの旧ブート画面表示中は cmPhase=false で対象外。
+      if (done || enterReady || !cmPhase || !cm) return;
+      stopCmWatchdog();
+      try {
+        var dur = (cm.duration && isFinite(cm.duration)) ? cm.duration : 0;
+        if (dur > 0) cm.currentTime = Math.max(dur - 0.1, 0);
+      } catch (e) {}
+      try { cm.pause(); } catch (e) {}
+      onCmEnded();
+    }
     function startCmTransition() {
       // v3.399: 連結動画の終了（または保険経路）→ ゆっくりホワイトアウト（約1.4秒）。BGM はこの
       // ホワイトアウトの中でフェードアウトして終わる（トップページへの継続再生は廃止）。
       // 白の中で連結動画→CM動画へ入れ替え、白が晴れる流れの中でシャッターが開き、CM が
       // 音声ありで再生される。CM 要素がない場合は従来のブート演出へそのまま進む。
       if (done || waiting) return;
+      // v3.400: どの経路（'ended'／スキップ／ウォッチドッグ）で来ても、連結動画の再生区間はここで終わる。
+      videoPhase = false;
+      setSkipHint(false);
       if (!cm || !cmWrap) { startBootPhase(); return; }
       waiting = true;
       stopWatchdog();
@@ -12184,6 +12222,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     function startCmPlayback() {
       if (!cm) { onCmEnded(); return; }
       cmPhase = true;
+      // v3.400: CMの再生区間に入ったのでスキップヒントを出す（区間終了で onCmEnded／cmBail が消す）。
+      setSkipHint(true);
       // プライミング済みの要素を、アンミュートして 0 から再生する（本番再生）。
       try { cm.currentTime = 0; } catch (e) {}
       try { cm.muted = false; } catch (e) {}
@@ -12222,6 +12262,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // CM が詰まった場合の見切り。途中まで再生できていれば、そのフレームを保持して
       // TAP TO ENTER を出す。一度も再生できていなければ CM を諦め、従来のブート画面
       // （startBootPhase）の登場演出へフォールバックする。
+      setSkipHint(false);
       stopCmWatchdog();
       try { if (cm) cm.pause(); } catch (e) {}
       if (cmWdEverPlayed) { onCmEnded(); return; }
@@ -12234,6 +12275,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // CM の最終フレーム（KAIMEKUNタイトル画）を保持したまま、その上に TAP TO ENTER を出す。
       // 動画要素は ended 状態で最終フレームを表示し続けるため、入れ替えはしない。
       if (done || enterReady) return;
+      setSkipHint(false);
       stopCmWatchdog();
       var bs = show.querySelectorAll('.boot-bracket');
       for (var i = 0; i < bs.length; i++) bs[i].classList.add('active');
@@ -12242,6 +12284,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     function startBootPhase() {
       if (done || waiting) return; waiting = true;
+      setSkipHint(false);
       stopWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       // v3.387（カレッタ要望）：動画の終わりは硬く切り替えず、ゆっくりホワイトアウト（約1.4秒）して
@@ -12330,6 +12373,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     function finish(withGate) {
       if (done) return; done = true;
+      setSkipHint(false);
       for (var i = 0; i < bootTimers.length; i++) clearTimeout(bootTimers[i]);
       stopWatchdog();
       stopCmWatchdog();
@@ -12373,7 +12417,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // 保険：pointerdown 経路で開始できなかった場合に備え、click（メディア再生で最も確実に
       // ジェスチャとして認められる）でも開始／BGM再試行する。触れるのは音声側だけ。
       if (awaitingStart) { startOpening(); }
-      else if (!enterReady) { startBgm(); }
+      // v3.400: BGM の再試行は連結動画の終了（bgmDone）より前だけ。スキップ／自然終了の後は
+      // BGM は設計上終わっているため、同じタップの click で鳴らし直さない。
+      else if (!enterReady && !bgmDone) { startBgm(); }
       e.preventDefault();
       e.stopPropagation();
     }, true);
@@ -12386,9 +12432,15 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       e.stopPropagation();
       // 入場タップが有効なのは「TAP TO ENTER」表示後だけ（動画→ブート演出→表示、の正規フロー）。
       if (enterReady) { finish(true); return; }
-      // それ以外のタップ（動画再生中・ブート演出中）は飲み込むだけ。ただし BGM がまだ鳴って
+      // v3.400: 再生中タップ＝スキップ（カレッタ承認）。再生状態を直接触るのではなく、専用
+      // ハンドラが状態機械を正規の遷移へ進める。区間外（遷移中・フォールバック表示中）は
+      // フラグが立っていないため、従来どおり飲み込むだけになる（キューもしない）。
+      if (videoPhase) { skipVideo(); return; }
+      if (cmPhase) { skipCm(); return; }
+      // それ以外のタップ（ブート演出中など）は飲み込むだけ。ただし BGM がまだ鳴って
       // いなければ再試行する（触れるのは音声側だけで、動画の再生状態には一切触れない）。
-      startBgm();
+      // 連結動画の終了後（bgmDone）は BGM は設計上終わっているため再試行しない。
+      if (!bgmDone) startBgm();
     });
   } catch (e) { var s = document.getElementById('bootShow'); if (s) s.style.display = 'none'; }
 })();
