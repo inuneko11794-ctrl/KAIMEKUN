@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.403</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.404</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -9717,6 +9717,51 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (!(exacta || []).length && bak403e.length) bak403e.forEach(t => exacta.push(t));
         }
       } catch (e) {}
+      // 純漏れ一括カット（v3.404・DNA #116、カレッタ委任）: 保留候補の全件照合（report_formula、カレッタ式＝的中率×払戻中央値−100で見る1点の損益）で
+      // 「式も盤面も悪い型（純漏れ）」に分類された3項目をまとめて除去する。いずれも失う払戻はゼロ〜1件で、盤面の傷はほぼ無い。
+      // 【項目1・帯67】2車単の車番ペア（1→2）かつ印ペア（◎→▲）を本線・厳選から除去する。実測（v3.402ブック・帯67）: 発動57R・57点・的中0件・
+      // 差し引き+5,700円・盤面の傷なし。カレッタ式では「当たる側なし・−100円/点」。
+      // 【項目2・帯67】T0サブ帯「同鎖・頭長・二分」（t0SubOf）のレースに限り、3連単 ◯→◎→☆／★→☆→△／☆→◎→◯ を本線・厳選から除去する。
+      // 実測: 各250点／227点／227点・いずれも的中0件・差し引き +25,000円／+22,700円／+22,700円・傷なし。ただし母数は当該サブ帯307Rと9帯で最も薄く、
+      // うち2パターンは決着自体が保持外のレースで実際に起きている（0件の信頼度への留保は台帳に明記）。#112では「母数が薄い」として残置された分を、
+      // 今回はカレッタ式の全件照合と委任を受けて除去に転じた。
+      // 【項目3・帯89】2車単の車番ペア 4→8／6→5／8→9／7→6（印不問）を本線・厳選から除去する、車番ベースの後段フィルタ。
+      // 実測: 差し引き +14,520円／+24,160円／+15,680円／+9,610円、失う的中は各1件（払戻 2,680円／3,140円／3,520円／4,190円）、補い喪失は各1件。
+      // 決着自体が全期間で2〜5回しかないペアを買い続けていた形。帯89の既存ルール（#113の ☆→★・★→☆ 除外）は印ペアベースで、本項目は車番ベースのため競合しない。
+      // 触らないもの: 重い超堅の3連単0件群（本体超堅では △→▲→◎ +60,930円・◯→◎→☆ +20,130円のプラス実績があり、0件は基礎率の最頻結果で区別がつかない）、
+      // T3 ◯→△・◎→✕（T3の補いの約半分）、帯67 4-3ペア全体（補い喪失152件）、☆→★→◎・◎→△→T・△→◎→★（大物待ち）、5-6 × ◎→☆ など、的中や補いを持つ候補の全て。
+      // 3連複は既存の導出のまま（対象パターンを3連複側で拾う設計にはしない）。単勝にも触らない。
+      // 本線の対象券種が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.395〜398・#114/#115の置き方。厳選群はガード対象外）。
+      // 期待値: 合計+140,070円（項目1 +5,700円／項目2 +70,400円／項目3 +63,970円。ガード発火分は実装後全リプレイで実測する）。
+      try {
+        const nCars404 = (res.entries || []).length;
+        if (!res.isGirlsRace && nCars404 >= 6 && nCars404 <= 7) {
+          const markByCar404 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar404[Number(e.car)] = e.mark; });
+          const cell404a = t => Number(t[0]) === 1 && Number(t[1]) === 2 && markByCar404[1] === '◎' && markByCar404[2] === '▲';
+          const pat3404 = t => (markByCar404[Number(t[0])] || '') + '→' + (markByCar404[Number(t[1])] || '') + '→' + (markByCar404[Number(t[2])] || '');
+          const CUT404T = new Set(['◯→◎→☆', '★→☆→△', '☆→◎→◯']);
+          const bak404e = (exacta || []).slice(), bak404t = (selected || []).slice();
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (cell404a(exacta[i])) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (cell404a(selectExacta[i])) selectExacta.splice(i, 1);
+          let sub404 = null;
+          try { sub404 = t0SubOf(res); } catch (e) {}
+          if (sub404 === 'T0・同鎖・頭長・二分') {
+            for (let i = (selected || []).length - 1; i >= 0; i--) if (CUT404T.has(pat3404(selected[i]))) selected.splice(i, 1);
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (CUT404T.has(pat3404(selectTrifecta[i]))) selectTrifecta.splice(i, 1);
+          }
+          if (!(exacta || []).length && bak404e.length) bak404e.forEach(t => exacta.push(t));
+          if (!(selected || []).length && bak404t.length) bak404t.forEach(t => selected.push(t));
+        }
+        if (!res.isGirlsRace && nCars404 >= 8 && nCars404 <= 9) {
+          const CUT404P = new Set(['4-8', '6-5', '8-9', '7-6']);
+          const key404 = t => Array.isArray(t) ? Number(t[0]) + '-' + Number(t[1]) : String(t);
+          const bak404e89 = (exacta || []).slice();
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (CUT404P.has(key404(exacta[i]))) exacta.splice(i, 1);
+          for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (CUT404P.has(key404(selectExacta[i]))) selectExacta.splice(i, 1);
+          if (!(exacta || []).length && bak404e89.length) bak404e89.forEach(t => exacta.push(t));
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11254,8 +11299,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.403-20261211';
-    const APP_RELEASE_LABEL = '更新版 v3.403';
+    const APP_RELEASE_VERSION = '3.404-20261211';
+    const APP_RELEASE_LABEL = '更新版 v3.404';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
