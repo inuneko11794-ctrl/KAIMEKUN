@@ -407,7 +407,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.397</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.398</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -9625,6 +9625,40 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // 帯89の処方2段（v3.398・DNA #113、帯89＝出走8〜9台のみ・ガールズ対象外・カレッタ委任）: 帯89診断＋スリム測定で特定した2車単の出血への処方。
+      // 【第1段・矛盾解消】本線2車単から ☆→★ と ★→☆ を除去する。帯89専用ルール（本線2車単から☆★ペアを外す）は前段に現存するが、
+      // 後段の純補い追加（v3.281）が同じペアを「本線3連単が頭ペアを持たないレース」に戻しており、現行ブックの当該ペアは全量が戻し分
+      // （本線4,390点・厳選0点）だった。除去は除外ルールの意図回復にあたる。実測（v3.397ブック・帯89 2,435R・盤面）: 差し引き+313,920円
+      // （発動Rあたり+143円、tier別では T0 +165,790／T2 +94,000／T3 +36,500／T1 +16,430／超堅 +1,200）。代償: 押上15件は全て失われ（191→176件）、
+      // 補い率 28.3→26.8%、全ハズレ +27。トントンは +8 と改善側で、物差しが割れる形。
+      // 【第2段・T0限定カット】帯89かつ T0 のレースに限り、2車単 ★→◎・☆→◎・☽→◯ を本線・厳選の両群から除去する。
+      // 帯89の2車単出血の70%はT0に集中し、この3ペアのT0内訳は ★→◎ −100,610円（1,287点・的中6件）／☽→◯ −82,240円（1,065点・的中3件）／
+      // ☆→◎ −49,140円（1,287点・的中16件）。実装前シミュレーション（v3.397ブック）でT0限定の差し引き +231,990円を確認してから出荷する
+      // （全tier一律ではない: T2のウェブは矛盾ペアを除くと切ると損 −26,110円のため、T0以外のtierには触らない）。
+      // 触らないもの: ☽→◎（ウェブ内でもプラス側の大物レーン、差し引き+4,880円）、3連単の全て（ウェブペアの3連単は +364,910円と符号が逆で脂肪なし）、
+      // 帯89のT0以外の ★→◎・☆→◎・☽→◯、帯67の全て、単勝・3連複。
+      // 本線2車単が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.395〜397の置き方。厳選群はガード対象外）。
+      // 実装前シミュレーション（両段・ガードあり）: 帯89盤面 +1,930,890→+2,476,800円（+545,910円）・トントン 647→676・全ハズレ 1,237→1,284・
+      // 補い率 28.3→25.6%・除去 8,029点（第1段4,390＋第2段3,639）・ガード発火0件。T0盤面 +148,370→+546,150円。
+      try {
+        const nCars398 = (res.entries || []).length;
+        if (!res.isGirlsRace && nCars398 >= 8 && nCars398 <= 9) {
+          let tier398 = null;
+          try { tier398 = chaosTierOf(res).tier; } catch (e) {}
+          const markByCar398 = {};
+          (res.entries || []).forEach(e => { if (e && e.mark) markByCar398[Number(e.car)] = e.mark; });
+          const pat2398 = t => (markByCar398[Number(t[0])] || '') + '→' + (markByCar398[Number(t[1])] || '');
+          const CUT398A = new Set(['☆→★', '★→☆']);
+          const CUT398B = new Set(['★→◎', '☆→◎', '☽→◯']);
+          const bak398e = (exacta || []).slice();
+          for (let i = (exacta || []).length - 1; i >= 0; i--) if (CUT398A.has(pat2398(exacta[i]))) exacta.splice(i, 1);
+          if (tier398 === 0) {
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (CUT398B.has(pat2398(exacta[i]))) exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (CUT398B.has(pat2398(selectExacta[i]))) selectExacta.splice(i, 1);
+          }
+          if (!(exacta || []).length && bak398e.length) bak398e.forEach(t => exacta.push(t));
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11084,8 +11118,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.397-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.397';
+    const APP_RELEASE_VERSION = '3.398-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.398';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
