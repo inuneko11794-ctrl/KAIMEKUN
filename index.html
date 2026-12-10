@@ -345,6 +345,9 @@
     .boot-foot{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.3em;color:rgba(125,211,252,.75)}
     #bootVideoWrap{position:absolute;inset:0;z-index:5;display:none}
     #bootVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#05080b}
+    /* OPENING v14 (v3.399): ラボCM動画（Grok生成・カレッタ承認）のレイヤー。連結動画の後に音声ありで再生し、最終フレーム（KAIMEKUNタイトル画）の上に TAP TO ENTER を出す。 */
+    #bootCmWrap{position:absolute;inset:0;z-index:6;display:none}
+    #bootCm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#05080b}
     #bootTapHint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:12px;letter-spacing:.3em;color:rgba(240,253,244,.92);text-shadow:0 0 12px rgba(0,255,157,.7);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     #bootStartHint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:14px;font-weight:700;letter-spacing:.34em;color:rgba(240,253,244,.95);text-shadow:0 0 14px rgba(0,255,157,.8);z-index:40;pointer-events:none;display:none;animation:bootTapPulse 1.8s ease-in-out infinite}
     @keyframes bootTapPulse{0%,100%{opacity:.55}50%{opacity:1}}
@@ -385,6 +388,9 @@
   <div id="bootVideoWrap" aria-hidden="true">
     <video id="bootVideo" src="assets/opening_2026.mp4" poster="assets/opening_2026_poster.webp" preload="auto" playsinline muted></video>
   </div>
+  <div id="bootCmWrap" aria-hidden="true">
+    <video id="bootCm" src="assets/cm_lab_2026.mp4" preload="auto" playsinline></video>
+  </div>
   <audio id="bootBgm" src="assets/opening_full_audio.mp3" preload="auto" loop></audio>
   <div id="bootStage" style="display:none">
     <div id="bootStep1" class="boot-step">
@@ -407,7 +413,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.398</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.399</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -11118,8 +11124,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.398-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.398';
+    const APP_RELEASE_VERSION = '3.399-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.399';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -11750,6 +11756,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     var video = document.getElementById('bootVideo');
     var wrap = document.getElementById('bootVideoWrap');
+    var cm = document.getElementById('bootCm');
+    var cmWrap = document.getElementById('bootCmWrap');
     var stage = document.getElementById('bootStage');
     var canvas = document.getElementById('bootCanvas');
     var bgm = document.getElementById('bootBgm');
@@ -11757,6 +11765,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     var tapHint = document.getElementById('bootTapHint');
     var sndStatus = document.getElementById('bootSndStatus');
     var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
+    // v3.399: ラボCMフェーズの状態。cmPrimed=開始タップで音声アンロック済み、cmPhase=CM再生区間に入った、
+    // bgmDone=連結動画の終了時にBGMのフェードアウトを開始済み（入場時の二重フェード防止）。
+    var cmPrimed = false, cmPhase = false, bgmDone = false;
+    var cmWdTimer = null, cmWdPrevCT = -1, cmWdLastProgress = 0, cmWdPhaseStart = 0, cmWdRetried = false, cmWdEverPlayed = false;
+    function stopCmWatchdog() { if (cmWdTimer) { clearInterval(cmWdTimer); cmWdTimer = null; } }
     var safetyTimer = null;
     // v3.382 ウォッチドッグ: 再生位置が実質進まない状態（デコーダ詰まり・stalled）が続いたら 'ended' を待たずブート演出へ進める。
     var wdTimer = null, wdPrevCT = -1, wdLastProgress = 0, wdPhaseStart = 0, wdRetried = false, wdEverPlayed = false;
@@ -12033,6 +12046,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }, 100);
     }
 
+    /* ===== Flow (v3.399): START GATE + WARP-IN -> combined video (muted, BGM separate) -> video end: BGM fades out over the SLOW WHITEOUT (about 1.4s) -> swap to the LAB CM video under the white -> white clears as the shutters open and the CM plays WITH ITS OWN SOUND (unmuted; the CM element was primed inside the TAP TO START gesture: muted play -> pause, so programmatic unmuted playback is unlocked) -> CM end: the final KAIMEKUN title frame is held and TAP TO ENTER appears over it (the old boot-stage emergence is replaced by the CM) -> entry tap: gate synth + FAST WHITEOUT -> PULL-IN -> top page. If the CM can never play, the flow falls back to the v3.387 boot stage (startBootPhase). Taps during CM playback never touch playback state (start-gate structure preserved). ===== */
     /* ===== Flow (v3.387): START GATE + WARP-IN -> ... -> video end: SLOW WHITEOUT (about 1.4s) -> swap to boot stage under the white -> white clears and the boot page emerges as the shutters open -> TAP TO ENTER -> entry tap: gate synth + FAST WHITEOUT (about 0.55s) -> PULL-IN (white scales inward with warp lines, about 0.9s) -> top page revealed; the BGM is NOT stopped at entry — the <audio> element is reparented to <body> before the overlay is removed, and the BGM fades out over about 3.5s after the top page appears (element volume or WebAudio gain). The safety-timer path (finish(false)) still closes instantly and stops the BGM immediately. ===== */
     /* ===== Flow (v3.386): START GATE + WARP-IN — tap -> BGM play() FIRST (synchronously, before anything else) -> 0.8s suck-in warp (shutters crack open a slit, poster zooms inward, radial speed lines accelerate; completes BEFORE the video starts) -> shutters open + always-muted video starts -> boot accent on the frozen title card -> TAP TO ENTER -> entry (BGM stops, gate synth). BGM start is verified ('playing' / currentTime); failures surface as a SOUND OFF status and retry on later taps (audio only, video state untouched), with a WebAudio buffer fallback as the last resort. ===== */
     /* ===== Flow (v3.385): START GATE (poster + sealed shutters + TAP TO START) -> first tap starts the always-muted video and the restored original BGM (separate <audio>, loops until entry) together -> on the frozen title card, a short GENOME boot accent (shutters close/open + helix + glitch title + boot log) -> wait -> tap to enter (BGM stops, gate synth plays). Taps after the start gesture never touch playback state. ===== */
@@ -12047,6 +12061,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // v3.387: カレッタ要望3点＋セリフ焼き込み。(1)セリフ：試聴版v3（全体×1.05・セリフ「行くよ、カイメ君！ ゲノムラボ、起動！」を手動ダッキングで重ねた23.82秒）の頭をそのまま採用し、残りは現行BGMの25秒以降を×1.05＋v3仕上げ相当のゲインで接続（継ぎ目80msクロスフェード）した全長版（155.43秒）を opening_full_audio.mp3 として差し替え。検証：×1.05後の12.8〜16.0秒でセリフが文字起こしで明瞭に読めること、頭23.82秒のラウドネスが試聴版と同水準（-17.5 vs -17.2 LUFS）であることを確認。(2)動画の終わり：startBootPhase をホワイトアウト方式に変更——白へ約1.4秒でフェード、白の中で動画→ブート画面へ入れ替え、白が晴れる中でシャッターが開きブート画面が浮かび上がる（ステップは +600ms 調整）。(3)入場：finish(true) を「ゲート音→速いホワイトアウト（0.55秒）→引き込み（白の scale 拡大＋ワープ線、0.9秒）→オーバーレイを晴らしてトップページ出現」に変更。BGMは止めず、出現後に約3.5秒でフェードアウト（要素は volume、WebAudio は新設の bgmGain）。BGM要素は除去前に body へ移設。finish(false) の保険経路は従来どおり即時終了＋BGM即止。
     // v3.388: カレッタ指摘「最後の女の人が止まったあとの文字のロゴ変えれる？ロゴ間違ってない？笑」——動画末尾のタイトルカードはAI生成の文字化け（「カリイミくなん」）だった。対策：ロゴガード（timeupdate＋精密タイマー）で再生17.9秒に startBootPhase を前倒しし、判読可能になる前にホワイトアウトで覆う。白のピーク〜晴れ始めに正しいロゴのタイトルカード（#bootLogoCard「カイメくん／KAIMEKUN - GENOME LAB」）を約1.4秒表示してからブート画面へつなぎ、中央列のステップはカードと重ならないよう後ろへずらした。動画ファイル・尺・音のタイミングは変更なし。保険経路（'ended'・ウォッチドッグ・動画なし）でも startBootPhase 内で同じカードが出る。
     // v3.392: カレッタ持ち込みの新ライダー動画（正しいタイトルカード「KAIMEくん／KAIMEKUN - GENOME LAB」焼き込み済み）で連結動画の後半セグメントを差し替え（前半10.0秒は現行のまま、連結点10.0秒・総尺20.03秒、互換仕様は従来どおり High@L4.0・24fps・キーフレーム2秒ごと・約2.9Mbps・faststart）。あわせてカレッタ指示「この前つけ足した金色の文字はいらない」で v3.388 の金色ロゴカード（#bootLogoCard）とロゴガード（17.9秒前倒し）を撤去——動画は 'ended' まで再生され、正しいタイトルカード（実フレーム確認：全体18.8秒頃に完成し終端まで保持）を見せ切ってから、従来のホワイトアウト（約1.4秒）→ブート画面へつなぐ。BGM（opening_full_audio.mp3）は不変更で、セリフ位置（13.8〜17.0秒）と新セグメントの口の動き（クリップ3.6〜6.9秒に発話の動き、実フレーム確認）のズレは約0.3秒以内に収まることを確認済み。
+    // v3.399: カレッタ承認のオープニング変更——Grok生成のラボCM動画（assets/cm_lab_2026.mp4、704×1280・24fps・15.04秒・音声つき。原本23.3MBを互換仕様＝High・yuv420p・24fps CFR・キーフレーム2秒ごと・約2.8Mbps・faststart で再エンコードし5.2MB化、音声AACは保持、添付ポスターstreamは除去）を、連結動画の後に挿入し、ブート画面の登場演出と置き換える。流れ：連結動画 'ended' → BGMをホワイトアウト（約1.4秒）の中でフェードアウトして終了（トップページへの継続再生は廃止）→ 白の中でCMへ入れ替え、白が晴れる中でシャッターが開きCMが音声ありで再生 → CM 'ended' で最終フレーム（KAIMEKUNタイトル画）を保持したまま TAP TO ENTER（従来の #bootTapHint を流用）を表示 → 入場は従来どおり（ゲート音→速いホワイトアウト→引き込み→トップ）。CMは音声ありのプログラム再生になるため、TAP TO START のジェスチャ内で CM 要素をミュートで play→pause してアンロックしておく（プライミング）。CM側にもウォッチドッグを付け、一度も再生できない場合は従来のブート画面（startBootPhase）へフォールバック、途中まで再生できた場合はそのフレームで TAP TO ENTER を出す。セーフティタイマーは尺の延長に合わせ 45秒→60秒。買い目・サイト機能は無変更。
     show.style.opacity = '1'; show.classList.add('go');
     window.addEventListener('resize', resize);
     setupStartGate();
@@ -12058,14 +12073,34 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if (startHint) startHint.style.display = 'block';
       // BGM は待機中から preload しておく（開始タップの瞬間に鳴らせるように）。
       if (bgm) { try { bgm.preload = 'auto'; bgm.load(); } catch (e) {} }
+      // CM動画も待機中から preload しておく（本番再生で頭から詰まらないように）。
+      if (cm) { try { cm.preload = 'auto'; cm.load(); } catch (e) {} }
+    }
+    function primeCm() {
+      // v3.399: CM は本番で「音声ありのプログラム再生」をする。モバイル WebView ではジェスチャ外の
+      // アンミュート再生が拒否されるため、TAP TO START のジェスチャ内で一度ミュートで play→pause し、
+      // 要素をアンロックしておく。本番ではアンミュートして 0 から再生する。再生中の動画には触れない
+      // （開始ゲート方式の原則どおり、プライミングは開始タップの瞬間だけ）。
+      if (!cm || cmPrimed) return; cmPrimed = true;
+      try {
+        cm.muted = true;
+        var p = cm.play();
+        var pauseIt = function(){ if (cmPhase) return; try { cm.pause(); cm.currentTime = 0; } catch (e) {} };
+        if (p && p.then) p.then(pauseIt, function(){});
+        else if (p && p.catch) p.catch(function(){});
+        setTimeout(pauseIt, 600);
+      } catch (e) {}
     }
     function startOpening() {
       if (started || done) return; started = true; awaitingStart = false;
       // 【最優先】開始タップのジェスチャ内で、BGM の play() を他のどの処理より先に同期的に呼ぶ
       // （await や遅延を挟むとユーザーアクティベーションが失効し、実機で無音になるため）。
       startBgm();
+      // v3.399: 同じジェスチャ内で CM 要素もプライミングする（音声アンロック）。
+      primeCm();
       if (startHint) startHint.style.display = 'none';
-      safetyTimer = setTimeout(function(){ finish(false); }, 45000);
+      // v3.399: CM（約15秒）が加わった尺に合わせ、セーフティは 45秒→60秒。
+      safetyTimer = setTimeout(function(){ finish(false); }, 60000);
       if (!video || videoBroken) {
         // 動画がない場合もワープだけ見せてからブート演出へ。
         show.classList.add('warping');
@@ -12116,10 +12151,94 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }
     }
     function bailVideo() {
-      // 動画が詰まったままなら待たずに手放し、ブート演出→TAP TO ENTERへ進める（フローは止めない）。
+      // 動画が詰まったままなら待たずに手放し、CMフェーズへ進める（フローは止めない）。
+      // v3.399: 従来は startBootPhase へ直行していたが、CMは別ファイルのため再生できる可能性が残る。
+      // CMも再生できない場合は cmBail 側で従来のブート演出へフォールバックする。
       stopWatchdog();
       try { if (video) video.pause(); } catch (e) {}
+      startCmTransition();
+    }
+    function startCmTransition() {
+      // v3.399: 連結動画の終了（または保険経路）→ ゆっくりホワイトアウト（約1.4秒）。BGM はこの
+      // ホワイトアウトの中でフェードアウトして終わる（トップページへの継続再生は廃止）。
+      // 白の中で連結動画→CM動画へ入れ替え、白が晴れる流れの中でシャッターが開き、CM が
+      // 音声ありで再生される。CM 要素がない場合は従来のブート演出へそのまま進む。
+      if (done || waiting) return;
+      if (!cm || !cmWrap) { startBootPhase(); return; }
+      waiting = true;
+      stopWatchdog();
+      bgmDone = true;
+      fadeOutBgm(1400);
+      show.classList.add('whiteout');
+      show.classList.remove('shutter-open');
+      later(function(){
+        if (done) return;
+        try { if (video) video.pause(); } catch (e) {}
+        if (wrap) wrap.style.display = 'none';
+        cmWrap.style.display = 'block';
+        startCmPlayback();
+        show.classList.remove('whiteout');
+        show.classList.add('shutter-open');
+      }, 1500);
+    }
+    function startCmPlayback() {
+      if (!cm) { onCmEnded(); return; }
+      cmPhase = true;
+      // プライミング済みの要素を、アンミュートして 0 から再生する（本番再生）。
+      try { cm.currentTime = 0; } catch (e) {}
+      try { cm.muted = false; } catch (e) {}
+      try { var p = cm.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+      // CM側ウォッチドッグ（本体動画と同じ考え方：進行を見て、詰まったら見切る）。
+      cmWdPhaseStart = Date.now(); cmWdLastProgress = cmWdPhaseStart; cmWdPrevCT = -1; cmWdRetried = false; cmWdEverPlayed = false;
+      stopCmWatchdog();
+      cmWdTimer = setInterval(cmWdTick, 500);
+    }
+    function cmWdTick() {
+      if (done || enterReady || !cm) return;
+      var now = Date.now();
+      var ct = -1; try { ct = cm.currentTime; } catch (e) {}
+      var progressed = false;
+      if (ct >= 0) {
+        if (cmWdPrevCT >= 0 && ct - cmWdPrevCT >= 0.15) progressed = true;
+        if (cmWdPrevCT < 0 && ct > 0.05) progressed = true;
+        cmWdPrevCT = ct;
+      }
+      if (progressed) { cmWdLastProgress = now; cmWdRetried = false; if (ct > 0.05) cmWdEverPlayed = true; }
+      if (cm.ended) return;
+      var dur = (cm.duration && isFinite(cm.duration)) ? cm.duration : 15;
+      if (now - cmWdPhaseStart > (dur + 5) * 1000) { cmBail(); return; }
+      var stalledFor = now - cmWdLastProgress;
+      var limit = cmWdRetried ? 2500 : (cmWdEverPlayed ? 3500 : 7000);
+      if (stalledFor > limit) {
+        if (!cmWdRetried) {
+          cmWdRetried = true; cmWdLastProgress = now;
+          try { var pr = cm.play(); if (pr && pr.catch) pr.catch(function(){}); } catch (e) {}
+        } else {
+          cmBail();
+        }
+      }
+    }
+    function cmBail() {
+      // CM が詰まった場合の見切り。途中まで再生できていれば、そのフレームを保持して
+      // TAP TO ENTER を出す。一度も再生できていなければ CM を諦め、従来のブート画面
+      // （startBootPhase）の登場演出へフォールバックする。
+      stopCmWatchdog();
+      try { if (cm) cm.pause(); } catch (e) {}
+      if (cmWdEverPlayed) { onCmEnded(); return; }
+      if (cmWrap) cmWrap.style.display = 'none';
+      cmPhase = false;
+      waiting = false;
       startBootPhase();
+    }
+    function onCmEnded() {
+      // CM の最終フレーム（KAIMEKUNタイトル画）を保持したまま、その上に TAP TO ENTER を出す。
+      // 動画要素は ended 状態で最終フレームを表示し続けるため、入れ替えはしない。
+      if (done || enterReady) return;
+      stopCmWatchdog();
+      var bs = show.querySelectorAll('.boot-bracket');
+      for (var i = 0; i < bs.length; i++) bs[i].classList.add('active');
+      if (tapHint) tapHint.style.display = 'block';
+      enterReady = true;
     }
     function startBootPhase() {
       if (done || waiting) return; waiting = true;
@@ -12191,23 +12310,35 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         try { video.removeAttribute('poster'); } catch (e) {}
       });
       video.addEventListener('ended', function(){
-        // 終端のタイトルカードで静止 → その上に短いブート演出を添えて待機し、タップで入場する（自動入場しない）。
-        startBootPhase();
+        // 終端のタイトルカードを見せ切ったら、ホワイトアウトを挟んでラボCMへつなぐ（v3.399）。
+        startCmTransition();
       });
       video.addEventListener('error', function(){
         // 開始前のエラーは「動画なし」として控え、開始タップでブート演出へ直行する（BGMは鳴る）。再生中のエラーはウォッチドッグ経路と同じくブート演出へ進める。
         if (!started) { videoBroken = true; } else { bailVideo(); }
       }, true);
     }
+    if (cm) {
+      cm.addEventListener('ended', function(){
+        // 最終フレーム（タイトル画）を保持したまま TAP TO ENTER を出す（自動入場しない）。
+        onCmEnded();
+      });
+      cm.addEventListener('error', function(){
+        // 再生区間でのエラーはウォッチドッグと同じ見切り経路へ（再生前・プライミング中のエラーは無視）。
+        if (cmPhase && !enterReady) cmBail();
+      }, true);
+    }
     function finish(withGate) {
       if (done) return; done = true;
       for (var i = 0; i < bootTimers.length; i++) clearTimeout(bootTimers[i]);
       stopWatchdog();
+      stopCmWatchdog();
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       stopCanvas();
       if (bgmCheckTimer) { clearTimeout(bgmCheckTimer); bgmCheckTimer = null; }
       if (!show.classList.contains('go')) { stopBgmNow(); if (show.parentNode) show.parentNode.removeChild(show); return; }
       try { if (video) video.pause(); } catch (e) {}
+      try { if (cm) cm.pause(); } catch (e) {}
       if (!withGate) {
         // 保険経路（セーフティタイマー等）は従来どおり即時に閉じる（BGMも即止）。
         stopBgmNow();
@@ -12220,6 +12351,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // 約0.9秒）→ トップページ出現。BGMは入場で止めず、トップページが出てから約3.5秒かけて
       // フェードアウトする。BGM要素は #bootShow の中にあるため、オーバーレイを外す直前に
       // body へ移す（要素を移しても再生は継続する）ので、除去で音が切れることはない。
+      // v3.399: BGM は CM への移行時点でフェードアウト済み（bgmDone）のため、入場時の
+      // 移設・再フェードは行わない。ゲート音と入場演出は従来どおり。
       playGate();
       if (tapHint) tapHint.style.display = 'none';
       var showLabel = document.getElementById('bootShowLabel');
@@ -12228,10 +12361,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       show.classList.add('whiteout');
       setTimeout(function(){ show.classList.add('pulling'); }, 580);
       setTimeout(function(){
-        try { if (bgm && bgm.parentNode !== document.body) document.body.appendChild(bgm); } catch (e) {}
+        if (!bgmDone) { try { if (bgm && bgm.parentNode !== document.body) document.body.appendChild(bgm); } catch (e) {} }
         show.style.transition = 'opacity .45s ease';
         show.style.opacity = '0';
-        fadeOutBgm(3500);
+        if (!bgmDone) fadeOutBgm(3500);
       }, 1480);
       setTimeout(function(){ if (show.parentNode) show.parentNode.removeChild(show); }, 2050);
     }
