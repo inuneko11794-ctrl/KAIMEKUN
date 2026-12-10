@@ -407,7 +407,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.394</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.395</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -9533,6 +9533,31 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
+      // T3の出血ペア・パターンの処理（v3.395、帯67・T3のみ・ガールズ対象外・カレッタ委任）: T3の3連単は帯67最大の黒字（+1,291,140円）で、その中の出血部分だけを切る例外（v3.343・v3.394の前例）。
+      // 2車単 ✕→◯（1,406点・的中27件・払戻76,470円・戻り率54.4%・差し引き−64,130円）を本線・厳選の両群から除去する。
+      // 3連単 ◎→◯→△（3,129点・的中158口・払戻265,320円・中央値1,120円・万車級0件・差し引き−47,580円）と ◎→◯→✕（1,167点・的中30口・払戻73,390円・万車級0件・差し引き−43,310円）を本線・厳選の両群から除去する。
+      // 様子見で触らない: 2車単 ◯→△・◎→✕（保険の担い手同居）、3連単 ◎→△→T（的中14口と薄く大物依存）。
+      // 実測（v3.394ブック・帯67・T3 2,884R・盤面）: 合算で差し引き+155,020円（盤面 +1,035,140→+1,190,160円）・トントン −31・全ハズレ +178・補い率 19.6%→約17.3%。
+      // 単勝・3連複には触らない。本線の対象券種が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.393/394の置き方。厳選群は元々空のレースが通常のためガード対象外）。
+      try {
+        if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+          let tier395 = null;
+          try { tier395 = chaosTierOf(res).tier; } catch (e) {}
+          if (tier395 === 3) {
+            const markByCar395 = {};
+            (res.entries || []).forEach(e => { if (e && e.mark) markByCar395[Number(e.car)] = e.mark; });
+            const pat2395 = t => (markByCar395[Number(t[0])] || '') + '→' + (markByCar395[Number(t[1])] || '');
+            const pat3395 = t => pat2395(t) + '→' + (markByCar395[Number(t[2])] || '');
+            const bak395e = (exacta || []).slice(), bak395t = (selected || []).slice();
+            for (let i = (exacta || []).length - 1; i >= 0; i--) if (pat2395(exacta[i]) === '✕→◯') exacta.splice(i, 1);
+            for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (pat2395(selectExacta[i]) === '✕→◯') selectExacta.splice(i, 1);
+            for (let i = (selected || []).length - 1; i >= 0; i--) { const p = pat3395(selected[i]); if (p === '◎→◯→△' || p === '◎→◯→✕') selected.splice(i, 1); }
+            for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) { const p = pat3395(selectTrifecta[i]); if (p === '◎→◯→△' || p === '◎→◯→✕') selectTrifecta.splice(i, 1); }
+            if (!(exacta || []).length && bak395e.length) bak395e.forEach(t => exacta.push(t));
+            if (!(selected || []).length && bak395t.length) bak395t.forEach(t => selected.push(t));
+          }
+        }
+      } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -10992,8 +11017,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     })();
 
 
-    const APP_RELEASE_VERSION = '3.394-20261210';
-    const APP_RELEASE_LABEL = '更新版 v3.394';
+    const APP_RELEASE_VERSION = '3.395-20261210';
+    const APP_RELEASE_LABEL = '更新版 v3.395';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
