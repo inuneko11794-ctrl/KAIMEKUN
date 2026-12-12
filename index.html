@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.407</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.408</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -442,7 +442,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.407 · 2026/12/11</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.408 · 2026/12/12</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -910,7 +910,7 @@
           </div>
           <div class="flex items-center gap-2">
             <select id="raceSelector" class="min-w-0 flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
-              <option value="0">武雄1R A級チ一般 (初期サンプル)</option>
+              <option value="0">レース未登録</option>
             </select>
             <button id="deleteTargetRaceBtn" type="button" class="shrink-0 px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">🗑️ 削除</button>
           </div>
@@ -1746,26 +1746,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       return { carMetaMap, lineSummaryList, isGirlsRace };
     }
 
-    const DEFAULT_TAKEO_MD = `
-# 競輪レースデータ：武雄1R A級チ一般
-| 並び予想 | [5] [1 4] [3 2] [6] |
-| 1 | 齊藤紳一朗 | 青森 | A3 | 49 | 82 | 本命 | 追 | 3.79 | 70.18 |
-| 2 | 横瀬聡 | 福岡 | A3 | 55 | 69 | - | 追 | 3.92 | 68.33 |
-| 3 | 鈴木規純 | 福島 | A3 | 51 | 75 | 単穴 | 追 | 3.92 | 68.96 |
-| 4 | 丸林一孝 | 福岡 | A3 | 49 | 81 | 連下 | 追 | 3.85 | 69.75 |
-| 5 | 島田茂希 | 北海道 | A3 | 40 | 92 | 対抗 | 逃 | 3.92 | 68.66 |
-| 6 | 永山英司 | 神奈川 | A3 | 55 | 78 | - | 追 | 3.93 | 0 |
-# 競輪レースデータ：武雄7R A級チ準決
-| 並び予想 | [1 5] [6 2 4] [7 3] |
-| 1 | 半田莉都 | 熊本 | A3 | 19 | 129 | 本命 | 逃 | 3.92 | 78.11 |
-| 2 | 中川拓也 | 群馬 | A3 | 40 | 94 | 連下 | 両 | 3.92 | 75.04 |
-| 3 | 宮崎一彰 | 高知 | A3 | 51 | 99 | 対抗 | 追 | 3.92 | 77.31 |
-| 4 | 天沼雅貴 | 埼玉 | A3 | 42 | 96 | - | 追 | 3.92 | 69.56 |
-| 5 | 原司 | 佐賀 | A3 | 55 | 70 | - | 追 | 3.85 | 69.68 |
-| 6 | 吉松賢二 | 群馬 | A3 | 41 | 90 | - | 両 | 3.93 | 69.48 |
-| 7 | 野見泰要 | 岡山 | A3 | 44 | 101 | 単穴 | 逃 | 3.93 | 71.51 |
-`;
-
     function parseMarkdownRaces(mdText) {
       const blocks = mdText.split(/^#\s*競輪レースデータ[：:]\s*/m).slice(1);
       const races = [];
@@ -1827,7 +1807,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const db = document.getElementById('demoBanner');
       if (db) db.classList.remove('hidden');
     }
-    const defaultRaces = parseMarkdownRaces(DEFAULT_TAKEO_MD);
     // ガールズの級名「ガ予1」「ガ予2」の数字は買い目の数字と見間違えやすいため、タイトルでは「ガ予」に統一する
     function normalizeGirlsTitle(title) { return String(title || '').replace(/ガ予\d+/g, 'ガ予'); }
     function loadSavedRaces() {
@@ -1935,7 +1914,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(allRaces)); return true; }
       catch (err) { console.error('レース保存失敗', err); showToast('⚠️ 保存容量またはブラウザ設定を確認してください'); return false; }
     }
-    let allRaces = (DEMO_MODE && DEMO_RACES) || loadSavedRaces() || defaultRaces;
+    let allRaces = (DEMO_MODE && DEMO_RACES) || loadSavedRaces() || [];
     let currentRaceIdx = 0, gravityParticles = [], gravityAnimId = null;
 
     // ライン初期並びの車番差分比率。ライン内の隣接車番のみを対象にする。
@@ -5396,12 +5375,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       showToast('学習ポイントを初期化しました');
     });
     document.getElementById('clearNonSampleRacesBtn').addEventListener('click', () => {
-      if (!confirm('登録したレースと結果をすべて削除し、初期サンプルに戻します。よろしいですか？')) return;
-      allRaces = parseMarkdownRaces(DEFAULT_TAKEO_MD);
+      if (!confirm('登録したレースと結果をすべて削除し、空に戻します。よろしいですか？')) return;
+      allRaces = [];
       currentRaceIdx = 0;
       persistRaces();
       populateRaceSelector(); updateBatchStats(); renderCurrentRace(); refreshVerticalStockList();
-      showToast('🗑️ 初期サンプルにリセットしました');
+      showToast('🗑️ 全レースを削除しました');
     });
 
     // v3.299: 日付で一括削除（登録レース一覧の行）。開催日が一致するレースをまとめて消す（開催日なしは登録日で判定）。
@@ -11432,8 +11411,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.407-20261211';
-    const APP_RELEASE_LABEL = '更新版 v3.407';
+    const APP_RELEASE_VERSION = '3.408-20261212';
+    const APP_RELEASE_LABEL = '更新版 v3.408';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
