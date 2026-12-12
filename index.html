@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.408</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.409</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -442,7 +442,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.408 · 2026/12/12</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.409 · 2026/12/12</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -1821,6 +1821,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // 起動時にlocalStorageからIndexedDBへ自動で引っ越しし、検証できたら旧データを消して容量を空ける。
     const IDB_DB_NAME = 'genome_lab_db', IDB_STORE_NAME = 'kv', RACE_IDB_KEY = 'races_v1', IDB_MARKER_KEY = 'kaimekun_idb_v1';
     let idbReady = false, idbWriting = false, idbPending = null;
+    // v3.409: 初回読み込み（hydrate）完了フラグ。完了前の保存は本データ上書き事故のもとなので禁止する
+    let idbHydrated = false;
     // v3.162 複数タブ上書きガード: 保存の世代番号をlocalStorageで共有し、他タブが先に保存していたら自分の古い状態で上書きしない
     let idbGen = 0, idbGenConflict = false;
     function readIdbGen() { try { return parseInt(localStorage.getItem('kaimekun_idb_gen') || '0', 10) || 0; } catch (e) { return 0; } }
@@ -1838,15 +1840,17 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         rq.onblocked = () => { clearTimeout(timer); done(reject, new Error('indexedDB blocked')); };
       });
     }
+    // v3.409: 読込失敗と「データなし」を区別する厳密版（失敗時は例外）。従来の idbGet は失敗を null に丸める
+    async function idbGetStrict(key) {
+      const db = await idbOpen();
+      return await new Promise((resolve, reject) => {
+        const rq = db.transaction(IDB_STORE_NAME, 'readonly').objectStore(IDB_STORE_NAME).get(key);
+        rq.onsuccess = () => resolve(rq.result || null);
+        rq.onerror = () => reject(rq.error);
+      });
+    }
     async function idbGet(key) {
-      try {
-        const db = await idbOpen();
-        return await new Promise((resolve, reject) => {
-          const rq = db.transaction(IDB_STORE_NAME, 'readonly').objectStore(IDB_STORE_NAME).get(key);
-          rq.onsuccess = () => resolve(rq.result || null);
-          rq.onerror = () => reject(rq.error);
-        });
-      } catch (e) { return null; }
+      try { return await idbGetStrict(key); } catch (e) { return null; }
     }
     async function idbSet(key, val) {
       try {
@@ -1859,6 +1863,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) { return false; }
     }
     function scheduleIdbWrite() {
+      if (!idbHydrated) return; // v3.409: 読み込み完了前の書き込み禁止（上書き事故防止）
       try { idbPending = JSON.stringify(allRaces); } catch (e) { return; }
       if (idbWriting) return;
       idbWriting = true;
@@ -1877,40 +1882,62 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         }
       })();
     }
+    // v3.409: 読み込み失敗を「空」と誤認して保存で上書きしないよう、失敗時はリトライし、
+    // 最終的に失敗したらトーストで知らせて保存を停止したままにする（idbHydrated=false）
     async function hydrateRaceStorage() {
-      if (DEMO_MODE) return;
+      if (DEMO_MODE) { idbHydrated = true; return; }
       idbGen = readIdbGen();
-      try {
-        const raw = await idbGet(RACE_IDB_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) { allRaces = parsed; idbReady = true; }
-        }
-        if (!idbReady) {
+      idbHydrated = false;
+      if (!('indexedDB' in window)) { idbHydrated = true; return; } // localStorage方式で継続
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const raw = await idbGetStrict(RACE_IDB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) throw new Error('保存データ形式が不正');
+            if (parsed.length) { allRaces = parsed; idbReady = true; idbHydrated = true; break; }
+            // 空配列が保存されている場合は意図的に空。ただしlocalStorage側に旧データが残っていれば引っ越しを優先する
+          }
           const ls = loadSavedRaces();
           if (ls && ls.length) {
             const ok = await idbSet(RACE_IDB_KEY, JSON.stringify(ls));
-            if (ok) {
-              const back = await idbGet(RACE_IDB_KEY);
-              let backLen = -1;
-              try { backLen = JSON.parse(back).length; } catch (e) {}
-              if (backLen === ls.length) {
-                idbReady = true; bumpIdbGen();
-                try { localStorage.setItem(IDB_MARKER_KEY, '1'); localStorage.removeItem(RACE_STORAGE_KEY); } catch (e) {}
-              }
-            }
+            if (!ok) throw new Error('IndexedDBへの移行保存に失敗');
+            const back = await idbGetStrict(RACE_IDB_KEY);
+            let backLen = -1;
+            try { backLen = JSON.parse(back).length; } catch (e) {}
+            if (backLen !== ls.length) throw new Error('移行検証に失敗');
+            allRaces = ls; idbReady = true; idbHydrated = true; bumpIdbGen();
+            try { localStorage.setItem(IDB_MARKER_KEY, '1'); localStorage.removeItem(RACE_STORAGE_KEY); } catch (e) {}
+            break;
           }
+          // IndexedDBにもlocalStorageにもデータなし＝本当に空
+          idbReady = true; idbHydrated = true;
+          break;
+        } catch (e) {
+          console.warn('保存データ読込失敗（試行 ' + (attempt + 1) + '/3）', e);
+          if (attempt < 2) await new Promise(r => setTimeout(r, 600));
         }
-        if (idbReady && navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
-      } catch (e) { console.warn('保存先の引っ越しに失敗（従来方式で継続）', e); }
+      }
+      if (!idbHydrated) {
+        showToast('⚠️ 保存データの読み込みに失敗しました。上書き防止のため保存を停止しています。ページを再読み込みしてください');
+        return;
+      }
+      if (idbReady && navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
     }
     window.addEventListener('pagehide', () => { if (idbReady) scheduleIdbWrite(); });
     let __racesDataVersion = 0;
+    let __persistBlockedToastAt = 0;
     function persistRaces() {
       __racesDataVersion++;
       if (DEMO_MODE) return true;
+      if (!idbHydrated) {
+        // v3.409: 読み込み完了前の保存は禁止（空・サンプル状態での本データ上書き事故の根治）
+        const now = Date.now();
+        if (now - __persistBlockedToastAt > 5000) { __persistBlockedToastAt = now; showToast('⚠️ 保存データ未読込のため保存を停止しています。ページを再読み込みしてください'); }
+        return false;
+      }
       try { scheduleManshaNoteSync(); } catch (e) {}
-      if (idbReady || ('indexedDB' in window)) { scheduleIdbWrite(); return true; }
+      if ('indexedDB' in window) { scheduleIdbWrite(); return true; }
       try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(allRaces)); return true; }
       catch (err) { console.error('レース保存失敗', err); showToast('⚠️ 保存容量またはブラウザ設定を確認してください'); return false; }
     }
@@ -2744,14 +2771,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
 
     function deleteRaceByIndex(idx) {
-      if (allRaces.length <= 1) {
-        showToast('⚠️ 最低1レースは残す必要があります');
-        return;
-      }
+      // v3.409: 最後の1レースも削除可（0件まで）。空状態の表示は各描画側でガード済み
+      if (!allRaces[idx]) return;
       const deletedName = allRaces[idx].id;
       allRaces.splice(idx, 1);
       persistRaces();
-      if (currentRaceIdx >= allRaces.length) currentRaceIdx = allRaces.length - 1;
+      currentRaceIdx = Math.max(0, Math.min(currentRaceIdx, allRaces.length - 1));
       populateRaceSelector();
       updateBatchStats();
       renderCurrentRace();
@@ -2768,6 +2793,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         document.getElementById('editingTargetRaceName').textContent = currentRace.id;
         document.getElementById('lateResultOrderInput').value = currentRace.resultOrder || '';
         document.getElementById('lateResultPayoutInput').value = currentRace.payout || '';
+      } else {
+        document.getElementById('editingTargetRaceName').textContent = 'レース未登録';
+        document.getElementById('lateResultOrderInput').value = '';
+        document.getElementById('lateResultPayoutInput').value = '';
       }
       const start = Math.max(0, currentRaceIdx - 20), end = Math.min(allRaces.length, start + 80);
       let html = '';
@@ -2857,10 +2886,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const analyzed = allRaces.map(r => analyzeRace(r)).filter(a => !a.isGirlsRace);
       document.getElementById('totalRacesCount').textContent = analyzed.length.toLocaleString();
       document.getElementById('baselineStatusLabel').textContent = `📌 適用中の基準値ソース: ${activeBaseline.sourceName}`;
-      const avgDis = analyzed.reduce((a, b) => a + b.dissonance, 0) / analyzed.length;
-      const avgChaos = analyzed.reduce((a, b) => a + b.chaosIndex, 0) / analyzed.length;
-      const coupRateNow = (analyzed.filter(a => a.coupScore > 0).length / analyzed.length) * 100;
-      const avgBias = analyzed.reduce((a, b) => a + b.gravityBias, 0) / analyzed.length;
+      const statN = analyzed.length || 1; // v3.409: 0件時のNaN表示防止
+      const avgDis = analyzed.reduce((a, b) => a + b.dissonance, 0) / statN;
+      const avgChaos = analyzed.reduce((a, b) => a + b.chaosIndex, 0) / statN;
+      const coupRateNow = (analyzed.filter(a => a.coupScore > 0).length / statN) * 100;
+      const avgBias = analyzed.reduce((a, b) => a + b.gravityBias, 0) / statN;
       const dnaMap = {};
       analyzed.forEach(a => { dnaMap[a.raceDna] = (dnaMap[a.raceDna] || 0) + 1; });
       const topDnaEntry = Object.entries(dnaMap).sort((a, b) => b[1] - a[1])[0];
@@ -5336,6 +5366,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     function populateRaceSelector() {
       const sel = document.getElementById('raceSelector'), limit = allRaces.length;
       sel.innerHTML = '';
+      if (!limit) { const opt = document.createElement('option'); opt.value = 0; opt.textContent = 'レース未登録'; sel.appendChild(opt); }
       for (let i = 0; i < limit; i++) {
         const opt = document.createElement('option'); opt.value = i; const r0 = allRaces[i]; const dateTxt = r0.eventDate ? `（開催 ${r0.eventDate}）` : (r0.dataEntryDate ? `（入力 ${r0.dataEntryDate}）` : ''); opt.textContent = `[${i + 1}/${allRaces.length}] ${r0.id}${r0.startTime ? ' 発走' + r0.startTime : ''}${dateTxt}`; sel.appendChild(opt);
       }
@@ -5391,7 +5422,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const targetIdx = [];
       allRaces.forEach((r, i) => { if ((r.eventDate || '') === d || (!r.eventDate && (r.dataEntryDate || '') === d)) targetIdx.push(i); });
       if (!targetIdx.length) { showToast(`その日（${d}）のレースはありません`); return; }
-      if (targetIdx.length >= allRaces.length) { showToast('⚠️ 最低1レースは残す必要があります'); return; }
       if (!confirm(`${d} のレース ${targetIdx.length}件を全て削除しますか？この操作は元に戻せません。`)) return;
       const cur = allRaces[currentRaceIdx];
       targetIdx.sort((a, b) => b - a).forEach(i => allRaces.splice(i, 1));
@@ -6328,6 +6358,11 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
                 };
               }).filter(race => race.entries.length >= 5 && race.lines.length > 0);
               if (wideRaces.length > 0) {
+                // v3.409: 全置換のため確認ダイアログ（バックアップ読込と同等）
+                if (!confirm(`${wideRaces.length.toLocaleString()}レースを読み込みます。現在の記録（${allRaces.length.toLocaleString()}レース）は置き換わります。続行しますか？`)) {
+                  document.getElementById('dataFileReadStatus').textContent = `${file.name} / 読込をキャンセルしました`;
+                  return;
+                }
                 allRaces = wideRaces;
                 currentRaceIdx = 0;
                 persistRaces();
@@ -6360,7 +6395,14 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               cur.entries.push({ car, name: nameCol && row[nameCol] ? row[nameCol] : `選手${car}`, rawMark: row[markCol] || '無' });
             });
             if (cur && cur.entries.length >= 5) grouped.push(cur);
-            if (grouped.length > 0) { allRaces = grouped; currentRaceIdx = 0; persistRaces(); populateRaceSelector(); updateBatchStats(); calibrateToMansha70(true); renderCurrentRace(); refreshVerticalStockList(); document.getElementById('dataFileReadStatus').textContent = `${file.name} / ${text.length.toLocaleString()}文字 / ${grouped.length}レース`; showToast(`✅ ${grouped.length.toLocaleString()}レース読込＆実績キャリブレーション完了！`); }
+            if (grouped.length > 0) {
+              // v3.409: 全置換のため確認ダイアログ（バックアップ読込と同等）
+              if (!confirm(`${grouped.length.toLocaleString()}レースを読み込みます。現在の記録（${allRaces.length.toLocaleString()}レース）は置き換わります。続行しますか？`)) {
+                document.getElementById('dataFileReadStatus').textContent = `${file.name} / 読込をキャンセルしました`;
+                return;
+              }
+              allRaces = grouped; currentRaceIdx = 0; persistRaces(); populateRaceSelector(); updateBatchStats(); calibrateToMansha70(true); renderCurrentRace(); refreshVerticalStockList(); document.getElementById('dataFileReadStatus').textContent = `${file.name} / ${text.length.toLocaleString()}文字 / ${grouped.length}レース`; showToast(`✅ ${grouped.length.toLocaleString()}レース読込＆実績キャリブレーション完了！`);
+            }
             else { document.getElementById('dataFileReadStatus').textContent = `${file.name} / 認識できるレースなし`; showToast('⚠️ CSVの車番・レース区切りを確認してください'); }
           }
         });
@@ -10533,7 +10575,6 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         if (del) del.addEventListener('click', () => {
           const idxs = [...pendingSelected].filter(i => i >= 0 && i < allRaces.length);
           if (!idxs.length) return;
-          if (idxs.length >= allRaces.length) { showToast('⚠️ 最低1レースは残す必要があります'); return; }
           if (!confirm('選択した ' + idxs.length + '件のレースを削除しますか？この操作は元に戻せません。')) return;
           const cur = allRaces[currentRaceIdx];
           idxs.sort((a, b) => b - a).forEach(i => allRaces.splice(i, 1));
@@ -11411,8 +11452,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.408-20261212';
-    const APP_RELEASE_LABEL = '更新版 v3.408';
+    const APP_RELEASE_VERSION = '3.409-20261212';
+    const APP_RELEASE_LABEL = '更新版 v3.409';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -12032,7 +12073,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     });
 
     window.addEventListener('load', async () => { await hydrateRaceStorage();
-        try { let changedG = false; allRaces.forEach(r => { const n = normalizeGirlsTitle(r.id); if (n !== r.id) { r.id = n; changedG = true; } }); if (changedG && !DEMO_MODE) persistRaces(); } catch (e) {} initUpdateBadge(); if (!document.getElementById('builderEntryDate').value) document.getElementById('builderEntryDate').value = new Date().toISOString().slice(0,10); allRaces.forEach(r=>{ if(!r.autoTickets && r.resultRecordedAt) ensureRaceTickets(r); }); allRaces.forEach(r=>learnAdaptiveReasonPoints(r)); persistRaces(); renderBuilderRows(); populateRaceSelector(); updateBatchStats(); renderCurrentRace(); refreshVerticalStockList(); renderBetLab(); });
+        try { let changedG = false; allRaces.forEach(r => { const n = normalizeGirlsTitle(r.id); if (n !== r.id) { r.id = n; changedG = true; } }); if (changedG && !DEMO_MODE) persistRaces(); } catch (e) {} initUpdateBadge(); if (!document.getElementById('builderEntryDate').value) document.getElementById('builderEntryDate').value = new Date().toISOString().slice(0,10); allRaces.forEach(r=>{ if(!r.autoTickets && r.resultRecordedAt) ensureRaceTickets(r); }); allRaces.forEach(r=>learnAdaptiveReasonPoints(r)); if (idbHydrated) persistRaces(); renderBuilderRows(); populateRaceSelector(); updateBatchStats(); renderCurrentRace(); refreshVerticalStockList(); renderBetLab(); });
     window.addEventListener('resize', () => renderCurrentRace());
   </script>
 <script>
