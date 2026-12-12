@@ -382,7 +382,8 @@
     #bootCushion .card{max-width:520px;width:100%;border-radius:14px;padding:22px 20px 18px;text-align:center}
     #bootCushion .ctitle{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.34em;color:#00ff9d}
     #bootCushion .chead{font-size:20px;font-weight:800;letter-spacing:.18em;margin:8px 0 4px;color:#f0fdf4;text-shadow:0 0 14px rgba(0,255,157,.7)}
-    #bootCushion .cline{font-size:clamp(14px,4.4vw,19px);font-weight:700;letter-spacing:.06em;line-height:1.9;color:#f0fdf4;white-space:nowrap}
+    /* v3.417: 並びはラインごとに1行＋折り返し可（スマホ幅で右にはみ出して切れていた修正）。 */
+    #bootCushion .cline{font-size:clamp(14px,4.2vw,18px);font-weight:700;letter-spacing:.06em;line-height:1.9;color:#f0fdf4;white-space:normal;overflow-wrap:anywhere}
     #bootCushion .cnote{font-size:12px;letter-spacing:.14em;color:rgba(240,253,244,.75);margin-top:6px}
     #bootCushion .cslots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
     #bootCushion .cslot{width:56px;height:56px;border-radius:12px;border:2px dashed rgba(0,255,157,.55);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#f0fdf4;background:rgba(0,255,157,.06)}
@@ -437,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.416</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.417</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -478,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.416 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.417 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11518,8 +11519,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.416-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.416';
+    const APP_RELEASE_VERSION = '3.417-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.417';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -12166,7 +12167,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     // cushionSolved=正解/降参済み（読み込み完了待ち）、sndOffTapUsed=SOUND OFF 表示中の
     // 音再試行タップを1回消費済み（2回目はスキップに戻す）。
     var cushionActive = false, cushionTimer = null, cushionPoll = null, cushionShownAt = 0, sndOffTapUsed = false;
-    var cushionQ = null, cushionPick = [], cushionSolved = false;
+    var cushionQ = null, cushionPick = [], cushionSolved = false, cushionMisses = 0;
     var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
     // v3.399: ラボCMフェーズの状態。cmPrimed=開始タップで音声アンロック済み、cmPhase=CM再生区間に入った、
     // bgmDone=連結動画の終了時にBGMのフェードアウトを開始済み（入場時の二重フェード防止）。
@@ -12659,9 +12660,13 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     // ゲートにして読み込み時間を稼ぐ。問題は答え確定済みの実レース2問からランダム。
     // 車番ボタンを1-2-3着の順にタップして回答。不正解はやり直し、正解/降参で次へ進む。
     // 解けた時点で読み込み未完了なら短いLOADING表示の後に開始（15秒で強制開始）。
+    // v3.417: 並びはラインごとに1行（スマホ幅のはみ出し修正）。ヒントは最初は難しく
+    // （遠回し）、間違えるたびに易しくなる段階設計（カレッタ指示「最初は難しいヒントで」）。
     var CUSHION_QS = [
-      { lines: ['《潜行①》[3☆ 6★]　《差分身②》[5◯ 4◎ 1⑳]', '《連穴③》[2✕ 7△]'], cars: [1,2,3,4,5,6,7], answer: [1,5,2] },
-      { lines: ['《差分身①》[4◯ 1◎ 6⑳]　《独穴②》[2△]', '《潜行③》[3☆ 7★]　《独下④》[5✕]'], cars: [1,2,3,4,5,6,7], answer: [7,2,1] }
+      { lines: ['《潜行①》[3☆ 6★]', '《差分身②》[5◯ 4◎ 1⑳]', '《連穴③》[2✕ 7△]'], cars: [1,2,3,4,5,6,7], answer: [1,5,2],
+        hints: ['ヒント：1着は先頭を走ってた車じゃないよ', 'ヒント：1着は《差分身②》の車だよ', 'ヒント：1着は1番車。あとは2-3着だね', 'ヒント：2着も《差分身②》の車だよ', 'ヒント：2着は5番車。3着は《連穴③》だよ', 'ヒント：3着は2番車。…もう答えだね笑'] },
+      { lines: ['《差分身①》[4◯ 1◎ 6⑳]', '《独穴②》[2△]', '《潜行③》[3☆ 7★]', '《独下④》[5✕]'], cars: [1,2,3,4,5,6,7], answer: [7,2,1],
+        hints: ['ヒント：1着は◎のラインじゃないよ', 'ヒント：1着は《潜行③》の車だよ', 'ヒント：1着は7番車。あとは2-3着だね', 'ヒント：2着は単騎の車だよ', 'ヒント：2着は2番車。3着は《差分身①》だよ', 'ヒント：3着は1番車。…もう答えだね笑'] }
     ];
     var CUSHION_CAR_COLORS = { 1:['#ffffff','#000'], 2:['#1e293b','#fff'], 3:['#ef4444','#fff'], 4:['#3b82f6','#fff'], 5:['#eab308','#000'], 6:['#22c55e','#fff'], 7:['#f97316','#fff'], 8:['#ec4899','#fff'], 9:['#a855f7','#fff'] };
     function mediaReady() {
@@ -12707,7 +12712,10 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         setCushionMsg('正解！ ' + ans.join('-'), true);
         solveCushion();
       } else {
-        setCushionMsg('はずれ… もう一度読んでみて', false);
+        cushionMisses++;
+        var hints = cushionQ.hints || [];
+        var hint = hints.length ? hints[Math.min(cushionMisses - 1, hints.length - 1)] : 'もう一度読んでみて';
+        setCushionMsg('はずれ… ' + hint, false);
         setTimeout(function(){ if (cushionActive && !cushionSolved) { cushionPick = []; renderCushion(); } }, 900);
       }
     }
@@ -12731,7 +12739,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     }
     function waitReadyThenWarp() {
       if (done) return;
-      cushionActive = true; cushionSolved = false; cushionPick = []; cushionShownAt = Date.now();
+      cushionActive = true; cushionSolved = false; cushionPick = []; cushionMisses = 0; cushionShownAt = Date.now();
       cushionQ = CUSHION_QS[Math.floor(Math.random() * CUSHION_QS.length)];
       renderCushion();
       setCushionMsg('', false);
