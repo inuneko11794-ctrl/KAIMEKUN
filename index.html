@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.409</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.410</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -442,7 +442,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.409 · 2026/12/12</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.410 · 2026/12/12</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11452,8 +11452,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.409-20261212';
-    const APP_RELEASE_LABEL = '更新版 v3.409';
+    const APP_RELEASE_VERSION = '3.410-20261212';
+    const APP_RELEASE_LABEL = '更新版 v3.410';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -12102,6 +12102,10 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     // v3.400: スキップ用の状態。videoPhase=連結動画の再生区間（ワープ等の遷移中は false）。
     // スキップはこのフラグが立っている区間でのみ発火し、遷移中のタップは従来どおり飲み込む。
     var videoPhase = false;
+    // v3.410: Opening音ズレ修正。BGMは開始タップのジェスチャ内で音量0で開始し（v3.386無音対策の
+    // 原則維持）、動画開始の瞬間に頭へ戻して音量を復帰させる。bgmSyncPending=同期待ち（無音中）、
+    // openingSyncAt=動画（またはブート演出）開始時刻で、遅れて鳴り始めた場合の位置合わせ基準。
+    var bgmSyncPending = false, openingSyncAt = 0;
     function setSkipHint(on) { if (skipHint) skipHint.style.display = on ? 'block' : 'none'; }
     var cmWdTimer = null, cmWdPrevCT = -1, cmWdLastProgress = 0, cmWdPhaseStart = 0, cmWdRetried = false, cmWdEverPlayed = false;
     function stopCmWatchdog() { if (cmWdTimer) { clearInterval(cmWdTimer); cmWdTimer = null; } }
@@ -12301,7 +12305,41 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     function setBgmOn(mode) {
       if (mode === 'element' && bgmMode === 'webaudio') stopWebAudioBgm();
       bgmMode = mode;
-      setSndStatus(true);
+      // v3.410: 同期待ちの無音中はまだ「SOUND ON」と言わない（音量復帰時に releaseBgmSync が出す）。
+      if (!bgmSyncPending) setSndStatus(true);
+    }
+    // v3.410: 動画開始からの経過秒。遅れて鳴り始めるBGMを映像位置へ合わせるための基準。
+    function bgmSyncOffset() {
+      return openingSyncAt ? Math.max(0, (Date.now() - openingSyncAt) / 1000) : 0;
+    }
+    // v3.410: WebAudio経路の再生開始（offset秒位置から）。同期待ち中はゲイン0で開始する。
+    function playWebAudioFrom(offset) {
+      var ctx = bgmCtx; if (!ctx || !bgmBuf) return false;
+      try {
+        stopWebAudioBgm();
+        bgmSrc = ctx.createBufferSource();
+        bgmSrc.buffer = bgmBuf; bgmSrc.loop = true;
+        // v3.387: 入場後のフェードアウトに使うため、ゲインノードを挟む。
+        bgmGain = ctx.createGain(); bgmGain.gain.value = bgmSyncPending ? 0 : 1;
+        bgmSrc.connect(bgmGain); bgmGain.connect(ctx.destination);
+        var dur = bgmBuf.duration || 0;
+        bgmSrc.start(0, dur > 0 ? (offset % dur) : 0);
+        return true;
+      } catch (e) { return false; }
+    }
+    // v3.410: 動画開始の瞬間に呼ぶ。無音で先行していたBGMを頭へ戻して音量を復帰させ、
+    // 映像と音の開始位置を揃える（音量0の間のシークなので継ぎ目は聞こえない）。
+    function releaseBgmSync() {
+      openingSyncAt = Date.now();
+      if (!bgmSyncPending) return;
+      bgmSyncPending = false;
+      if (bgmMode === 'webaudio' && bgmBuf) {
+        // バッファ再生はシークできないため、頭から鳴らし直して位置を揃える。
+        if (playWebAudioFrom(0)) { setSndStatus(true); } else { setSndStatus(false); }
+        return;
+      }
+      try { if (bgm) { bgm.currentTime = 0; bgm.volume = 1; } } catch (e) {}
+      if (bgmMode !== 'none') setSndStatus(true);
     }
     function startWebAudioBgm() {
       if (done || bgmMode !== 'none') return;
@@ -12310,16 +12348,9 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       var begin = function() {
         if (done || bgmMode !== 'none' || !bgmBuf) return;
         if (ctx.state !== 'running') { setSndStatus(false); return; }
-        try {
-          stopWebAudioBgm();
-          bgmSrc = ctx.createBufferSource();
-          bgmSrc.buffer = bgmBuf; bgmSrc.loop = true;
-          // v3.387: 入場後のフェードアウトに使うため、ゲインノードを挟む。
-          bgmGain = ctx.createGain(); bgmGain.gain.value = 1;
-          bgmSrc.connect(bgmGain); bgmGain.connect(ctx.destination);
-          bgmSrc.start(0);
-          setBgmOn('webaudio');
-        } catch (e) { setSndStatus(false); }
+        // v3.410: fetch/decode の間に動画が進んでいる分だけ、開始位置を映像へ合わせる。
+        if (playWebAudioFrom(bgmSyncOffset())) setBgmOn('webaudio');
+        else setSndStatus(false);
       };
       if (bgmBuf) { begin(); return; }
       try {
@@ -12348,6 +12379,16 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       lastBgmTry = now;
       // 前回の読み込みがエラーで終わっていたら、再試行の前に読み直す（音声要素だけの操作）。
       try { if (bgm.error || bgm.networkState === 3) bgm.load(); } catch (e) {}
+      // v3.410: 動画開始前は音量0で開始して同期待ちにする（ジェスチャ内playの原則は維持し、
+      // 音量復帰は動画開始時の releaseBgmSync）。動画開始後に遅れて鳴らす場合は、
+      // 動画の経過位置へ合わせてから再生する（セリフと口の動きのズレを残さない）。
+      try {
+        if (!openingSyncAt) { bgm.volume = 0; bgmSyncPending = true; }
+        else if (bgm.paused && bgm.duration && isFinite(bgm.duration) && bgm.duration > 0) {
+          bgm.currentTime = bgmSyncOffset() % bgm.duration;
+          bgm.volume = 1;
+        }
+      } catch (e) {}
       try {
         var p = bgm.play();
         if (p && p.catch) p.catch(function(){ if (bgmMode === 'none') setSndStatus(false); });
@@ -12356,9 +12397,10 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       bgmCheckTimer = setTimeout(verifyBgm, 1500);
     }
     function stopBgmNow() {
+      bgmSyncPending = false; // v3.410: 同期待ちのまま止める場合も音量0を残さない
       if (bgmFadeTimer) { clearInterval(bgmFadeTimer); bgmFadeTimer = null; }
       stopWebAudioBgm();
-      try { if (bgm) bgm.pause(); } catch (e) {}
+      try { if (bgm) { bgm.pause(); bgm.volume = 1; } } catch (e) {}
     }
     /* v3.387: 入場後もBGMは止めない。トップページが現れてから ms かけて線形にフェードアウトし、
        最後に止めて要素を片付ける。要素経路は volume、WebAudio 経路は bgmGain を使う。 */
@@ -12381,6 +12423,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       }, 100);
     }
 
+    /* ===== Flow (v3.410): Opening音ズレ修正（カレッタ指摘・承認）。診断：動画・音声ファイル同士はラグ0で合っているが、コードはタップ直後にBGMを即時再生し0.8秒ワープ後に動画を開始するため、音が約0.66秒先行してセリフが口の動きより早く聞こえていた。修正はコード側のみ（音声資産は不変更）：BGMは開始タップのジェスチャ内で音量0で開始し（v3.386無音対策の原則維持）、動画開始の瞬間に currentTime=0 へ戻して音量を復帰させる（releaseBgmSync）。遅れて鳴り始めた場合（再試行タップ・WebAudioフォールバックのfetch/decode遅延）も、動画開始からの経過位置へ開始位置を合わせる。ワープ・シャッター・CM・タップスキップ・BGMフェードアウト（動画ended基準）の既存挙動は不変。 ===== */
     /* ===== Flow (v3.400): v3.399 flow + TAP-TO-SKIP (Karetta-approved). A tap DURING the combined-video segment runs the exact same transition as 'ended' (skipVideo -> startCmTransition); a tap DURING the CM segment stops the CM watchdog, seeks to the final title frame, pauses (audio stops) and runs the exact same post-processing as CM 'ended' (skipCm -> onCmEnded). The skip is a dedicated state-machine advance, NOT a poke at playback state: double-firing with the real 'ended' handlers is impossible because startCmTransition is guarded by `waiting` and onCmEnded by `enterReady`. Taps during transitions (warp / whiteout / swaps) are swallowed exactly as before and never queued; taps on the CM fallback boot stage are not skips (cmPhase is false there). A small "TAP TO SKIP" hint shows only while a video segment is playing. ===== */
     /* ===== Flow (v3.399): START GATE + WARP-IN -> combined video (muted, BGM separate) -> video end: BGM fades out over the SLOW WHITEOUT (about 1.4s) -> swap to the LAB CM video under the white -> white clears as the shutters open and the CM plays WITH ITS OWN SOUND (unmuted; the CM element was primed inside the TAP TO START gesture: muted play -> pause, so programmatic unmuted playback is unlocked) -> CM end: the final KAIMEKUN title frame is held and TAP TO ENTER appears over it (the old boot-stage emergence is replaced by the CM) -> entry tap: gate synth + FAST WHITEOUT -> PULL-IN -> top page. If the CM can never play, the flow falls back to the v3.387 boot stage (startBootPhase). Taps during CM playback never touch playback state (start-gate structure preserved). ===== */
     /* ===== Flow (v3.387): START GATE + WARP-IN -> ... -> video end: SLOW WHITEOUT (about 1.4s) -> swap to boot stage under the white -> white clears and the boot page emerges as the shutters open -> TAP TO ENTER -> entry tap: gate synth + FAST WHITEOUT (about 0.55s) -> PULL-IN (white scales inward with warp lines, about 0.9s) -> top page revealed; the BGM is NOT stopped at entry — the <audio> element is reparented to <body> before the overlay is removed, and the BGM fades out over about 3.5s after the top page appears (element volume or WebAudio gain). The safety-timer path (finish(false)) still closes instantly and stops the BGM immediately. ===== */
@@ -12441,7 +12484,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       if (!video || videoBroken) {
         // 動画がない場合もワープだけ見せてからブート演出へ。
         show.classList.add('warping');
-        later(function(){ show.classList.remove('warping'); startBootPhase(); }, 800);
+        later(function(){ show.classList.remove('warping'); releaseBgmSync(); startBootPhase(); }, 800);
         return;
       }
       // 吸い込みワープ（0.8秒）：シャッターが少し割れ、ポスターが奥へ吸い込まれるように拡大し、
@@ -12451,6 +12494,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       later(function(){
         show.classList.remove('warping');
         try { video.muted = true; var vp = video.play(); if (vp && vp.catch) vp.catch(function(){}); } catch (e) {}
+        // v3.410: 動画開始のこの瞬間に、無音で先行していたBGMを頭へ戻して音量を復帰させる。
+        releaseBgmSync();
         show.classList.add('shutter-open');
         // v3.400: ここから連結動画の再生区間（スキップ受付開始＋ヒント表示）。ワープ中は videoPhase=false のまま。
         videoPhase = true;
