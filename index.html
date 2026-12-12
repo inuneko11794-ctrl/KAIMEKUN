@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.411</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.412</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -442,7 +442,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.411 · 2026/12/12</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.412 · 2026/12/12</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10984,13 +10984,13 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       const retroCount = eligibleNormal.filter(r => r.autoTickets.generatedAfterResult).length;
       document.getElementById('betStatsSummary').textContent = '買い目を固定して集計: ' + Math.max(...rows.map(x=>x.n),0) + 'R / 1点100円' + (retroCount ? `（うち遡及生成 ${retroCount}R）` : '');
       document.getElementById('betStatsRows').innerHTML = rows.map(x=>'<tr class="border-b border-slate-800"><td class="py-2">'+x.label+'</td><td>'+x.n+'</td><td>'+x.hits+'</td><td>'+x.rate.toFixed(2)+'%</td><td>'+(x.investment==null?'—':x.investment.toLocaleString()+'円')+'</td><td>'+(x.roi==null?'—':x.roi.toFixed(2)+'%')+'</td></tr>').join('');
-      // 帯別集計（v3.292、カレッタ指示）: 的中率・回収率は車立て（帯67＝6・7車／帯89＝8・9車）で分けて表示する
+      // 帯別集計（v3.292、カレッタ指示）: 的中率・回収率は車立て（帯67＝6・7車／帯89＝8・9車）で分けて表示する。v3.412で表示は帯67のみに変更（カレッタ指示、集計自体は不変）
       const bandEl = document.getElementById('bandStatsRows');
       if (bandEl) {
         const __bandCache = new Map();
         const bandOfStats = r => { if (!__bandCache.has(r)) { let b = ''; try { const n = (analyzeRace(r).entries || []).length; b = n >= 8 ? '89' : (n >= 6 ? '67' : ''); } catch (e) {} __bandCache.set(r, b); } return __bandCache.get(r); };
         const bandHtml = [];
-        [['67', '帯67（6・7車）'], ['89', '帯89（8・9車）']].forEach(([b, bl]) => {
+        [['67', '帯67（6・7車）']].forEach(([b, bl]) => {
           calcRows(eligibleNormal.filter(r => bandOfStats(r) === b)).forEach(x => bandHtml.push('<tr class="border-b border-slate-800"><td class="py-2">' + bl + '・' + x.label + '</td><td>' + x.n + '</td><td>' + x.hits + '</td><td>' + x.rate.toFixed(2) + '%</td><td>' + (x.investment == null ? '—' : x.investment.toLocaleString() + '円') + '</td><td>' + (x.roi == null ? '—' : x.roi.toFixed(2) + '%') + '</td></tr>'));
         });
         bandEl.innerHTML = bandHtml.join('');
@@ -11026,11 +11026,11 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
           ta.win.pts += winT390.length;
           if (winT390.map(Number).includes(Number(fin[0]))) ta.win.hits++;
         }
-        starEl.innerHTML = [3, 2, 1].map(s => { const a = starAgg[s]; const bal = a.ret - a.inv; return '<tr class="border-b border-slate-800"><td class="py-2">星' + s + '</td><td>' + a.n + '</td><td>' + a.any + '</td><td>' + (a.n ? (a.any / a.n * 100).toFixed(1) : '0.0') + '%</td><td>' + a.inv.toLocaleString() + '円</td><td>' + (a.inv ? (a.ret / a.inv * 100).toFixed(1) : '0.0') + '%</td><td>' + (a.n ? Math.round(bal / a.n).toLocaleString() : '0') + '円</td></tr>'; }).join('');
+        starEl.innerHTML = [3, 2, 1].map(s => { const a = starAgg[s]; const bal = a.ret - a.inv; return '<tr class="border-b border-slate-800"><td class="py-2">' + s + '</td><td>' + a.n + '</td><td>' + a.any + '</td><td>' + (a.n ? (a.any / a.n * 100).toFixed(1) : '0.0') + '%</td><td>' + a.inv.toLocaleString() + '円</td><td>' + (a.inv ? (a.ret / a.inv * 100).toFixed(1) : '0.0') + '%</td><td>' + (a.n ? Math.round(bal / a.n).toLocaleString() : '0') + '円</td></tr>'; }).join('');
         const starTypeEl = document.getElementById('starTypeStatsRows');
         if (starTypeEl) {
-          const moneyRow390 = (s, label, d) => { const inv = d.pts * 100; const bal = d.ret - inv; return '<tr class="border-b border-slate-800"><td class="py-2">星' + s + '</td><td>' + label + '</td><td>' + d.hits + '</td><td>' + d.pts.toLocaleString() + '</td><td>' + inv.toLocaleString() + '円</td><td>' + d.ret.toLocaleString() + '円</td><td>' + bal.toLocaleString() + '円</td><td>' + (inv ? (d.ret / inv * 100).toFixed(1) : '0.0') + '%</td></tr>'; };
-          const liteRow390 = (s, label, d) => '<tr class="border-b border-slate-800 text-slate-400"><td class="py-2">星' + s + '</td><td>' + label + '</td><td>' + d.hits + '</td><td>' + d.pts.toLocaleString() + '</td><td>' + (d.pts * 100).toLocaleString() + '円</td><td>—</td><td>—</td><td>—</td></tr>';
+          const moneyRow390 = (s, label, d) => { const inv = d.pts * 100; const bal = d.ret - inv; return '<tr class="border-b border-slate-800"><td class="py-2">' + s + '</td><td>' + label + '</td><td>' + d.hits + '</td><td>' + d.pts.toLocaleString() + '</td><td>' + inv.toLocaleString() + '円</td><td>' + d.ret.toLocaleString() + '円</td><td>' + bal.toLocaleString() + '円</td><td>' + (inv ? (d.ret / inv * 100).toFixed(1) : '0.0') + '%</td></tr>'; };
+          const liteRow390 = (s, label, d) => '<tr class="border-b border-slate-800 text-slate-400"><td class="py-2">' + s + '</td><td>' + label + '</td><td>' + d.hits + '</td><td>' + d.pts.toLocaleString() + '</td><td>' + (d.pts * 100).toLocaleString() + '円</td><td>—</td><td>—</td><td>—</td></tr>';
           starTypeEl.innerHTML = [3, 2, 1].map(s => { const ta = starTypeAgg[s]; return moneyRow390(s, '2車単', ta.exa) + moneyRow390(s, '3連単', ta.tri) + liteRow390(s, '3連複', ta.trio) + liteRow390(s, '単勝', ta.win); }).join('');
         }
         const starSum = document.getElementById('starStatsSummary');
@@ -11481,8 +11481,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.411-20261212';
-    const APP_RELEASE_LABEL = '更新版 v3.411';
+    const APP_RELEASE_VERSION = '3.412-20261212';
+    const APP_RELEASE_LABEL = '更新版 v3.412';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
