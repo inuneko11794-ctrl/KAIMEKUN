@@ -375,14 +375,27 @@
     /* v3.388: 正しいロゴのタイトルカード。動画末尾に焼き込まれたAI文字化けロゴ（「カリイミくなん」）が
        判読できる形になる前にホワイトアウトへ入り、白のピーク〜晴れ始めにこのカードを短く出してから
        ブート画面へつなぐ。動画の金×シアンのネオン調に合わせた HTML/CSS レンダリング。 */
-    /* v3.415: 読み込み待ちワンクッション（詰競輪ミニ問題）。TAP TO START 後、BGMと動画の
-       canplay が揃うまでシャッターの上に問題カードを出して待つ（カレッタ提案）。 */
-    #bootCushion{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:none}
+    /* v3.416: 詰競輪ゲート（カレッタ指示「問題出して解けるか降参ボタン押すまでは進まない」）。
+       v3.415 の読み込み待ちクッションを、解くまで進まないゲートに変更。解いている間に
+       BGM・動画の読み込みを進め、最初の音が出るまでの時間を稼ぐ。 */
+    #bootCushion{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:auto}
     #bootCushion .card{max-width:520px;width:100%;border-radius:14px;padding:22px 20px 18px;text-align:center}
     #bootCushion .ctitle{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.34em;color:#00ff9d}
     #bootCushion .chead{font-size:20px;font-weight:800;letter-spacing:.18em;margin:8px 0 4px;color:#f0fdf4;text-shadow:0 0 14px rgba(0,255,157,.7)}
     #bootCushion .cline{font-size:clamp(14px,4.4vw,19px);font-weight:700;letter-spacing:.06em;line-height:1.9;color:#f0fdf4;white-space:nowrap}
     #bootCushion .cnote{font-size:12px;letter-spacing:.14em;color:rgba(240,253,244,.75);margin-top:6px}
+    #bootCushion .cslots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+    #bootCushion .cslot{width:56px;height:56px;border-radius:12px;border:2px dashed rgba(0,255,157,.55);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#f0fdf4;background:rgba(0,255,157,.06)}
+    #bootCushion .cslot.filled{border-style:solid;border-color:#00ff9d;background:rgba(0,255,157,.16)}
+    #bootCushion .cslot small{font-size:10px;font-weight:700;letter-spacing:.1em;color:rgba(240,253,244,.6)}
+    #bootCushion .ccars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 2px}
+    #bootCushion .ccar{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.75);font-size:20px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    #bootCushion .ccar.used{opacity:.25;pointer-events:none}
+    #bootCushion .cmsg{min-height:22px;font-size:14px;font-weight:800;letter-spacing:.12em;color:#fbbf24;margin-top:10px}
+    #bootCushion .cmsg.ok{color:#00ff9d}
+    #bootCushion .cbtns{display:flex;gap:10px;justify-content:center;margin-top:8px}
+    #bootCushion .cbtn{padding:10px 18px;border-radius:999px;border:1px solid rgba(240,253,244,.45);background:rgba(240,253,244,.08);color:#f0fdf4;font-size:13px;font-weight:700;letter-spacing:.14em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    #bootCushion .cbtn.giveup{border-color:rgba(251,191,36,.6);color:#fbbf24}
     #bootCushion .cload{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.3em;color:rgba(125,211,252,.85);margin-top:14px;animation:bootTapPulse 1.6s ease-in-out infinite}
     /* v3.386: BGM の状態表示（鳴らない失敗を無言にしないための小さな表示。右下） */
     #bootSndStatus{position:absolute;right:14px;bottom:12px;font-size:10px;letter-spacing:.22em;font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40;pointer-events:none;display:none;text-shadow:0 0 10px rgba(0,0,0,.85)}
@@ -424,15 +437,21 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.415</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.416</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
-    <div class="ctitle">GENOME LAB // LOADING</div>
+    <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
     <div class="chead">詰競輪</div>
-    <div class="cline">《潜行①》[3☆ 6★]　《差分身②》[5◯ 4◎ 1⑳]</div>
-    <div class="cline">《連穴③》[2✕ 7△]</div>
-    <div class="cnote">決着を読み切れるか？</div>
-    <div class="cload" id="bootCushionLoad">LOADING // 読み込み中…（タップで開始）</div>
+    <div id="bootCushionLines"></div>
+    <div class="cnote">決着（1-2-3着）を読み切れ。解けるか降参するまで扉は開かない。</div>
+    <div class="cslots" id="bootCushionSlots"></div>
+    <div class="ccars" id="bootCushionCars"></div>
+    <div class="cmsg" id="bootCushionMsg"></div>
+    <div class="cbtns">
+      <button type="button" class="cbtn" id="bootCushionClear">やり直し</button>
+      <button type="button" class="cbtn giveup" id="bootCushionGiveUp">降参</button>
+    </div>
+    <div class="cload" id="bootCushionLoad">LOADING // 読み込み中…</div>
   </div></div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -459,7 +478,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.415 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.416 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11499,8 +11518,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.415-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.415';
+    const APP_RELEASE_VERSION = '3.416-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.416';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -12143,9 +12162,11 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     var skipHint = document.getElementById('bootSkipHint');
     var sndStatus = document.getElementById('bootSndStatus');
     var cushion = document.getElementById('bootCushion');
-    // v3.415: ワンクッション状態。cushionActive=読み込み待ち表示中（タップで強制開始）、
-    // sndOffTapUsed=SOUND OFF 表示中の音再試行タップを1回消費済み（2回目はスキップに戻す）。
+    // v3.416: 詰競輪ゲート状態。cushionActive=問題表示中（解くか降参するまで進まない）、
+    // cushionSolved=正解/降参済み（読み込み完了待ち）、sndOffTapUsed=SOUND OFF 表示中の
+    // 音再試行タップを1回消費済み（2回目はスキップに戻す）。
     var cushionActive = false, cushionTimer = null, cushionPoll = null, cushionShownAt = 0, sndOffTapUsed = false;
+    var cushionQ = null, cushionPick = [], cushionSolved = false;
     var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
     // v3.399: ラボCMフェーズの状態。cmPrimed=開始タップで音声アンロック済み、cmPhase=CM再生区間に入った、
     // bgmDone=連結動画の終了時にBGMのフェードアウトを開始済み（入場時の二重フェード防止）。
@@ -12486,6 +12507,11 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     function verifyBgm() {
       bgmCheckTimer = null;
       if (done || bgmDone) return;
+      // v3.416: 詰競輪ゲート中はWebAudio再fetch（帯域を奪う）を始めず、要素再生の猶予を延ばす。
+      if (cushionActive && !cushionSolved && bgmMode === 'none') {
+        bgmCheckTimer = setTimeout(verifyBgm, 4000);
+        return;
+      }
       // v3.414 (B): モード確定後も「同期待ちでないのに音量0／ゲイン0」の無音状態を
       // 検知して戻す（従来は bgmMode 確定後は早期returnで自己修復経路が無かった）。
       if (bgmMode === 'element') {
@@ -12628,28 +12654,90 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       safetyTimer = setTimeout(function(){ finish(false); }, 60000);
       waitReadyThenWarp();
     }
-    // v3.415: ワンクッション（カレッタ提案「問題集とかをワンクッション挟んでその間に読み込む」）。
-    // TAP TO START 後、BGMと動画の canplay（readyState>=3）が揃うまで詰競輪のミニ問題を
-    // 表示して待つ。既に読み込み済みなら表示せず即ワープ。タップで強制開始、15秒で強制開始。
+    // v3.416: 詰競輪ゲート（カレッタ指示「問題出して解けるか降参ボタン押すまでは進まない」）。
+    // v3.415 の読み込み待ちクッションでも実機で最初の音が出なかったため、解くまで進まない
+    // ゲートにして読み込み時間を稼ぐ。問題は答え確定済みの実レース2問からランダム。
+    // 車番ボタンを1-2-3着の順にタップして回答。不正解はやり直し、正解/降参で次へ進む。
+    // 解けた時点で読み込み未完了なら短いLOADING表示の後に開始（15秒で強制開始）。
+    var CUSHION_QS = [
+      { lines: ['《潜行①》[3☆ 6★]　《差分身②》[5◯ 4◎ 1⑳]', '《連穴③》[2✕ 7△]'], cars: [1,2,3,4,5,6,7], answer: [1,5,2] },
+      { lines: ['《差分身①》[4◯ 1◎ 6⑳]　《独穴②》[2△]', '《潜行③》[3☆ 7★]　《独下④》[5✕]'], cars: [1,2,3,4,5,6,7], answer: [7,2,1] }
+    ];
+    var CUSHION_CAR_COLORS = { 1:['#ffffff','#000'], 2:['#1e293b','#fff'], 3:['#ef4444','#fff'], 4:['#3b82f6','#fff'], 5:['#eab308','#000'], 6:['#22c55e','#fff'], 7:['#f97316','#fff'], 8:['#ec4899','#fff'], 9:['#a855f7','#fff'] };
     function mediaReady() {
       var vOk = (!video || videoBroken) || video.readyState >= 3;
       var bOk = !bgm || bgm.readyState >= 3 || bgmMode === 'webaudio';
       return vOk && bOk;
     }
+    function cushionEl(id) { return document.getElementById(id); }
+    function renderCushion() {
+      var linesEl = cushionEl('bootCushionLines'), slotsEl = cushionEl('bootCushionSlots'), carsEl = cushionEl('bootCushionCars');
+      if (!linesEl || !slotsEl || !carsEl || !cushionQ) return;
+      linesEl.innerHTML = cushionQ.lines.map(function(l){ return '<div class="cline">' + l + '</div>'; }).join('');
+      var labels = ['1着','2着','3着'];
+      slotsEl.innerHTML = labels.map(function(lb, i){
+        var v = cushionPick[i];
+        return '<div class="cslot' + (v ? ' filled' : '') + '">' + (v ? v : '<small>' + lb + '</small>') + '</div>';
+      }).join('');
+      carsEl.innerHTML = cushionQ.cars.map(function(c){
+        var col = CUSHION_CAR_COLORS[c] || ['#334155','#fff'];
+        var used = cushionPick.indexOf(c) >= 0;
+        return '<button type="button" class="ccar' + (used ? ' used' : '') + '" data-car="' + c + '" style="background:' + col[0] + ';color:' + col[1] + '">' + c + '</button>';
+      }).join('');
+      var btns = carsEl.querySelectorAll('.ccar');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('pointerdown', function(e){
+          e.preventDefault(); e.stopPropagation();
+          pickCushionCar(Number(this.getAttribute('data-car')));
+        });
+      }
+    }
+    function setCushionMsg(text, ok) {
+      var m = cushionEl('bootCushionMsg');
+      if (m) { m.textContent = text; m.className = 'cmsg' + (ok ? ' ok' : ''); }
+    }
+    function pickCushionCar(car) {
+      if (!cushionActive || cushionSolved || done) return;
+      if (cushionPick.length >= 3 || cushionPick.indexOf(car) >= 0) return;
+      cushionPick.push(car);
+      renderCushion();
+      if (cushionPick.length < 3) return;
+      var ans = cushionQ.answer;
+      if (cushionPick[0] === ans[0] && cushionPick[1] === ans[1] && cushionPick[2] === ans[2]) {
+        setCushionMsg('正解！ ' + ans.join('-'), true);
+        solveCushion();
+      } else {
+        setCushionMsg('はずれ… もう一度読んでみて', false);
+        setTimeout(function(){ if (cushionActive && !cushionSolved) { cushionPick = []; renderCushion(); } }, 900);
+      }
+    }
+    function solveCushion() {
+      cushionSolved = true;
+      // 正解/降参の表示を一瞬見せてから、読み込み完了を待って開始する。
+      setTimeout(function(){
+        if (!cushionActive || done) return;
+        if (mediaReady()) { endCushion(); return; }
+        var load = cushionEl('bootCushionLoad');
+        if (load) load.textContent = 'LOADING // 読み込み中…';
+        var check = function(){
+          if (!cushionActive || done) return;
+          if (mediaReady()) endCushion();
+        };
+        cushionPoll = setInterval(check, 200);
+        if (video) video.addEventListener('canplay', check);
+        if (bgm) bgm.addEventListener('canplay', check);
+        cushionTimer = setTimeout(endCushion, 15000);
+      }, 1100);
+    }
     function waitReadyThenWarp() {
       if (done) return;
-      if (mediaReady()) { beginWarp(); return; }
-      cushionActive = true; cushionShownAt = Date.now();
+      cushionActive = true; cushionSolved = false; cushionPick = []; cushionShownAt = Date.now();
+      cushionQ = CUSHION_QS[Math.floor(Math.random() * CUSHION_QS.length)];
+      renderCushion();
+      setCushionMsg('', false);
+      var load = cushionEl('bootCushionLoad');
+      if (load) load.textContent = mediaReady() ? 'READY // 準備完了' : 'LOADING // 読み込み中…';
       if (cushion) cushion.style.display = 'flex';
-      var check = function(){
-        if (!cushionActive || done) return;
-        // 一瞬で消えるとチラつくため、表示したら最低0.9秒は見せる。
-        if (mediaReady() && Date.now() - cushionShownAt >= 900) { endCushion(); }
-      };
-      cushionPoll = setInterval(check, 200);
-      if (video) video.addEventListener('canplay', check);
-      if (bgm) bgm.addEventListener('canplay', check);
-      cushionTimer = setTimeout(endCushion, 15000);
     }
     function endCushion() {
       if (!cushionActive) return;
@@ -12657,8 +12745,28 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       if (cushionPoll) { clearInterval(cushionPoll); cushionPoll = null; }
       if (cushionTimer) { clearTimeout(cushionTimer); cushionTimer = null; }
       if (cushion) cushion.style.display = 'none';
+      // v3.416: ゲートで長考した分、セーフティ期限はワープ開始から数え直す。
+      if (safetyTimer) clearTimeout(safetyTimer);
+      safetyTimer = setTimeout(function(){ finish(false); }, 60000);
       if (!done) beginWarp();
     }
+    // やり直し／降参ボタン。pointerdown で受けて全体タップ処理へ流さない。
+    (function(){
+      var clearBtn = cushionEl('bootCushionClear'), giveBtn = cushionEl('bootCushionGiveUp');
+      if (clearBtn) clearBtn.addEventListener('pointerdown', function(e){
+        e.preventDefault(); e.stopPropagation();
+        if (!cushionActive || cushionSolved) return;
+        cushionPick = []; setCushionMsg('', false); renderCushion();
+      });
+      if (giveBtn) giveBtn.addEventListener('pointerdown', function(e){
+        e.preventDefault(); e.stopPropagation();
+        if (!cushionActive || cushionSolved || !cushionQ) return;
+        cushionPick = cushionQ.answer.slice();
+        renderCushion();
+        setCushionMsg('答えは ' + cushionQ.answer.join('-') + ' でした', true);
+        solveCushion();
+      });
+    })();
     function startCmPreload() {
       // v3.415: 連結動画が始まったらCMの読み込みを開始する（本番まで約20秒の猶予がある）。
       if (cm && !cmPhase) { try { cm.preload = 'auto'; } catch (e) {} }
@@ -12989,8 +13097,9 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       // 最初のタップ＝開始ジェスチャ：BGM の play() を含む開始処理を、preventDefault より先に
       // 同期的に走らせる（ユーザーアクティベーションを失効させないため）。
       if (awaitingStart) { startOpening(); e.preventDefault(); e.stopPropagation(); return; }
-      // v3.415: ワンクッション表示中のタップは読み込み待ちを打ち切って開始する。
-      if (cushionActive) { e.preventDefault(); e.stopPropagation(); endCushion(); return; }
+      // v3.416: 詰競輪ゲート表示中のタップは進めない（車番・降参ボタンが個別に受ける）。
+      // BGMがまだ鳴っていなければジェスチャとして音だけ再試行する。
+      if (cushionActive) { e.preventDefault(); e.stopPropagation(); if (!bgmDone) startBgm(); return; }
       e.preventDefault();
       e.stopPropagation();
       // 入場タップが有効なのは「TAP TO ENTER」表示後だけ（動画→ブート演出→表示、の正規フロー）。
