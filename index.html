@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.417</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.418</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.417 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.418 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -933,8 +933,8 @@
       <div class="glass-panel rounded-2xl p-4 lg:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div class="flex-1">
           <label class="block text-xs font-mono-code text-cyan-300 mb-1">TARGET RACE // 解析対象レース選択</label>
-          <div class="flex items-center gap-2 mb-2">
-            <input id="raceSearchInput" type="text" placeholder="🔍 手入力で検索（会場名・レース番号・開催日）→ Enterで移動" class="min-w-0 flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <input id="raceSearchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 検索（会場名・レース番号・クラス・開催日）候補をタップで移動" class="min-w-0 basis-full sm:basis-auto flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
             <span id="raceSearchCount" class="text-xs text-slate-400 shrink-0"></span>
             <button id="raceNoResultBtn" type="button" class="shrink-0 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs">着順未入力のみ</button>
             <button id="raceManshaBtn" type="button" class="shrink-0 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs">🔥万車券のみ</button>
@@ -951,6 +951,7 @@
             </select>
             <button id="deleteTargetRaceBtn" type="button" class="shrink-0 px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">🗑️ 削除</button>
           </div>
+          <div id="raceSearchResults" class="hidden mt-2 max-h-64 overflow-y-auto rounded-xl border border-cyan-400/30 bg-slate-950/80 divide-y divide-slate-800"></div>
         </div>
         <div class="flex items-center gap-2">
           <button id="prevRaceBtn" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm">◀ 前</button>
@@ -6490,20 +6491,27 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       sortTierCache.set(race, rank);
       return rank;
     }
+    // v3.418: 検索修正。従来は<option>のdisplay:noneで絞っていたが、Androidの
+    // ネイティブ選択ピッカーでは無視されて候補が減らず「検索に使えない」状態だった。
+    // 候補をタップできるリストとして検索欄の下に出す方式に変更（上限50件描画）。
+    let raceSearchSortKey = '';
+    function normalizeRaceQuery(str) {
+      return String(str || '').replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ').toLowerCase();
+    }
+    function raceSearchHay(r) {
+      const dates = [r.eventDate || '', r.dataEntryDate || ''].filter(Boolean);
+      const dateVars = dates.flatMap(d => [d, d.replace(/[-/]/g, ''), d.replace(/-/g, '/'), d.slice(5), d.slice(5).replace(/[-/]/g, ''), d.slice(5).replace(/-/g, '/')]);
+      return normalizeRaceQuery([r.id || '', r.startTime || '', ...dateVars].join(' '));
+    }
     function applyRaceSearch() {
       const input = document.getElementById('raceSearchInput'), sel = document.getElementById('raceSelector'), cnt = document.getElementById('raceSearchCount');
       if (!input || !sel) return -1;
-      const q = input.value.trim();
-      let hits = 0, first = -1;
-      [...sel.options].forEach(o => {
-        const r = allRaces[parseInt(o.value, 10)] || {};
-        const hay = (r.id || '') + ' ' + (r.eventDate || '') + ' ' + (r.dataEntryDate || '');
-        const ok = (!q || hay.includes(q)) && (!raceNoResultOnly || !r.resultOrder) && (!raceManshaOnly || Number(r.payout) >= 10000);
-        o.style.display = ok ? '' : 'none';
-        if (ok) { hits++; if (first < 0) first = parseInt(o.value, 10); }
-      });
-      if (cnt) cnt.textContent = (q || raceNoResultOnly || raceManshaOnly) ? (hits ? hits + '件' : '該当なし') : '';
-      {
+      const terms = normalizeRaceQuery(input.value).split(/\s+/).filter(Boolean);
+      const filtering = terms.length > 0 || raceNoResultOnly || raceManshaOnly;
+      // 並び替えは条件が変わった時だけ（入力のたびに2,205件を付け替えない）
+      const sortKey = raceSortMode + '|' + (raceNoResultOnly ? 1 : 0) + '|' + sel.options.length;
+      if (sortKey !== raceSearchSortKey) {
+        raceSearchSortKey = sortKey;
         const curVal = sel.value;
         const opts = [...sel.options];
         const idxOf = o => parseInt(o.value, 10);
@@ -6523,6 +6531,53 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         if (cmp) opts.sort(cmp).forEach(o => sel.appendChild(o));
         else opts.sort((a, b) => idxOf(a) - idxOf(b)).forEach(o => sel.appendChild(o));
         sel.value = curVal;
+      }
+      let hits = 0, first = -1;
+      const hitOpts = [];
+      [...sel.options].forEach(o => {
+        const r = allRaces[parseInt(o.value, 10)] || {};
+        const hay = raceSearchHay(r);
+        const ok = terms.every(t => hay.includes(t)) && (!raceNoResultOnly || !r.resultOrder) && (!raceManshaOnly || Number(r.payout) >= 10000);
+        o.hidden = !ok;
+        o.style.display = ok ? '' : 'none';
+        if (ok) { hits++; if (first < 0) first = parseInt(o.value, 10); if (hitOpts.length < 50) hitOpts.push(o); }
+      });
+      if (cnt) cnt.textContent = filtering ? (hits ? hits + '件' : '該当なし') : '';
+      const box = document.getElementById('raceSearchResults');
+      if (box) {
+        if (!filtering) { box.classList.add('hidden'); box.innerHTML = ''; }
+        else {
+          box.classList.remove('hidden');
+          const frag = document.createDocumentFragment();
+          if (!hits) {
+            const d = document.createElement('div');
+            d.className = 'px-3 py-2.5 text-sm text-slate-400';
+            d.textContent = '該当するレースがありません';
+            frag.appendChild(d);
+          }
+          hitOpts.forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'block w-full text-left px-3 py-2.5 text-sm text-slate-100 hover:bg-cyan-500/15 active:bg-cyan-500/25';
+            b.textContent = o.textContent;
+            b.addEventListener('click', () => {
+              sel.value = o.value;
+              sel.dispatchEvent(new Event('change'));
+              box.classList.add('hidden');
+              const inp = document.getElementById('raceSearchInput');
+              if (inp) inp.blur();
+            });
+            frag.appendChild(b);
+          });
+          if (hits > hitOpts.length) {
+            const d = document.createElement('div');
+            d.className = 'px-3 py-2 text-xs text-slate-400';
+            d.textContent = '他 ' + (hits - hitOpts.length) + ' 件 — 検索語を足して絞ってね';
+            frag.appendChild(d);
+          }
+          box.innerHTML = '';
+          box.appendChild(frag);
+        }
       }
       return first;
     }
@@ -6550,7 +6605,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     });
     const raceSearchInputEl = document.getElementById('raceSearchInput');
     if (raceSearchInputEl) {
-      raceSearchInputEl.addEventListener('input', () => applyRaceSearch());
+      let raceSearchTimer = null;
+      raceSearchInputEl.addEventListener('input', () => { clearTimeout(raceSearchTimer); raceSearchTimer = setTimeout(() => applyRaceSearch(), 100); });
+      raceSearchInputEl.addEventListener('focus', () => { if (raceSearchInputEl.value.trim()) applyRaceSearch(); });
       raceSearchInputEl.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
         const first = applyRaceSearch();
@@ -11519,8 +11576,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.417-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.417';
+    const APP_RELEASE_VERSION = '3.418-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.418';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
