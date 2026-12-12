@@ -375,6 +375,15 @@
     /* v3.388: 正しいロゴのタイトルカード。動画末尾に焼き込まれたAI文字化けロゴ（「カリイミくなん」）が
        判読できる形になる前にホワイトアウトへ入り、白のピーク〜晴れ始めにこのカードを短く出してから
        ブート画面へつなぐ。動画の金×シアンのネオン調に合わせた HTML/CSS レンダリング。 */
+    /* v3.415: 読み込み待ちワンクッション（詰競輪ミニ問題）。TAP TO START 後、BGMと動画の
+       canplay が揃うまでシャッターの上に問題カードを出して待つ（カレッタ提案）。 */
+    #bootCushion{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:20px;pointer-events:none}
+    #bootCushion .card{max-width:520px;width:100%;border-radius:14px;padding:22px 20px 18px;text-align:center}
+    #bootCushion .ctitle{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.34em;color:#00ff9d}
+    #bootCushion .chead{font-size:20px;font-weight:800;letter-spacing:.18em;margin:8px 0 4px;color:#f0fdf4;text-shadow:0 0 14px rgba(0,255,157,.7)}
+    #bootCushion .cline{font-size:clamp(14px,4.4vw,19px);font-weight:700;letter-spacing:.06em;line-height:1.9;color:#f0fdf4;white-space:nowrap}
+    #bootCushion .cnote{font-size:12px;letter-spacing:.14em;color:rgba(240,253,244,.75);margin-top:6px}
+    #bootCushion .cload{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.3em;color:rgba(125,211,252,.85);margin-top:14px;animation:bootTapPulse 1.6s ease-in-out infinite}
     /* v3.386: BGM の状態表示（鳴らない失敗を無言にしないための小さな表示。右下） */
     #bootSndStatus{position:absolute;right:14px;bottom:12px;font-size:10px;letter-spacing:.22em;font-family:'JetBrains Mono',ui-monospace,monospace;z-index:40;pointer-events:none;display:none;text-shadow:0 0 10px rgba(0,0,0,.85)}
     #bootSndStatus.on{color:#00ff9d}
@@ -391,7 +400,7 @@
     <video id="bootVideo" src="assets/opening_2026.mp4" poster="assets/opening_2026_poster.webp" preload="auto" playsinline muted></video>
   </div>
   <div id="bootCmWrap" aria-hidden="true">
-    <video id="bootCm" src="assets/cm_lab_2026.mp4" preload="auto" playsinline></video>
+    <video id="bootCm" src="assets/cm_lab_2026.mp4" preload="none" playsinline></video>
   </div>
   <audio id="bootBgm" src="assets/opening_full_audio.mp3" preload="auto" loop></audio>
   <div id="bootStage" style="display:none">
@@ -415,8 +424,16 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.414</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.415</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
+  <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
+    <div class="ctitle">GENOME LAB // LOADING</div>
+    <div class="chead">詰競輪</div>
+    <div class="cline">《潜行①》[3☆ 6★]　《差分身②》[5◯ 4◎ 1⑳]</div>
+    <div class="cline">《連穴③》[2✕ 7△]</div>
+    <div class="cnote">決着を読み切れるか？</div>
+    <div class="cload" id="bootCushionLoad">LOADING // 読み込み中…（タップで開始）</div>
+  </div></div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
   <div id="bootWhite" aria-hidden="true"></div>
@@ -442,7 +459,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.414 · 2026/12/12</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.415 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11482,8 +11499,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.414-20261212';
-    const APP_RELEASE_LABEL = '更新版 v3.414';
+    const APP_RELEASE_VERSION = '3.415-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.415';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
@@ -12125,6 +12142,10 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     var tapHint = document.getElementById('bootTapHint');
     var skipHint = document.getElementById('bootSkipHint');
     var sndStatus = document.getElementById('bootSndStatus');
+    var cushion = document.getElementById('bootCushion');
+    // v3.415: ワンクッション状態。cushionActive=読み込み待ち表示中（タップで強制開始）、
+    // sndOffTapUsed=SOUND OFF 表示中の音再試行タップを1回消費済み（2回目はスキップに戻す）。
+    var cushionActive = false, cushionTimer = null, cushionPoll = null, cushionShownAt = 0, sndOffTapUsed = false;
     var done = false, started = false, awaitingStart = true, videoBroken = false, waiting = false, enterReady = false;
     // v3.399: ラボCMフェーズの状態。cmPrimed=開始タップで音声アンロック済み、cmPhase=CM再生区間に入った、
     // bgmDone=連結動画の終了時にBGMのフェードアウトを開始済み（入場時の二重フェード防止）。
@@ -12361,7 +12382,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     function setSndStatus(on) {
       if (!sndStatus) return;
       sndStatus.style.display = 'block';
-      if (on) { sndStatus.textContent = '♪ SOUND ON'; sndStatus.className = 'on'; }
+      if (on) { sndOffTapUsed = false; sndStatus.textContent = '♪ SOUND ON'; sndStatus.className = 'on'; }
       else { sndStatus.textContent = 'SOUND OFF — TAP FOR SOUND // タップでサウンドON'; sndStatus.className = 'off'; }
     }
     function ensureBgmCtx() {
@@ -12512,7 +12533,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         if (p && p.catch) p.catch(function(){ if (bgmMode === 'none') setSndStatus(false); });
       } catch (e) { setSndStatus(false); }
       if (bgmCheckTimer) clearTimeout(bgmCheckTimer);
-      bgmCheckTimer = setTimeout(verifyBgm, 1500);
+      // v3.415: WebAudio 再fetch は動画の帯域を奪うため、要素再生の猶予を 1.5秒→4秒に延ばす。
+      bgmCheckTimer = setTimeout(verifyBgm, 4000);
     }
     function stopBgmNow() {
       bgmSyncPending = false; // v3.410: 同期待ちのまま止める場合も音量0を残さない
@@ -12575,8 +12597,9 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       if (startHint) startHint.style.display = 'block';
       // BGM は待機中から preload しておく（開始タップの瞬間に鳴らせるように）。
       if (bgm) { try { bgm.preload = 'auto'; bgm.load(); } catch (e) {} }
-      // CM動画も待機中から preload しておく（本番再生で頭から詰まらないように）。
-      if (cm) { try { cm.preload = 'auto'; cm.load(); } catch (e) {} }
+      // v3.415: CM動画は待機中は読み込まない（preload=none）。動画・BGM・CM計16.3MBの
+      // 同時読み込み競合がBGM無音と動画カクカクの主因だったため、CMの読み込みは
+      // 連結動画の再生開始後（startCmPreload）まで遅らせ、初期はBGM＋動画に帯域を集中させる。
     }
     function primeCm() {
       // v3.399: CM は本番で「音声ありのプログラム再生」をする。モバイル WebView ではジェスチャ外の
@@ -12587,7 +12610,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       try {
         cm.muted = true;
         var p = cm.play();
-        var pauseIt = function(){ if (cmPhase) return; try { cm.pause(); cm.currentTime = 0; } catch (e) {} };
+        var pauseIt = function(){ if (cmPhase) return; try { cm.pause(); cm.currentTime = 0; cm.preload = 'none'; } catch (e) {} };
         if (p && p.then) p.then(pauseIt, function(){});
         else if (p && p.catch) p.catch(function(){});
         setTimeout(pauseIt, 600);
@@ -12603,10 +12626,48 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       if (startHint) startHint.style.display = 'none';
       // v3.399: CM（約15秒）が加わった尺に合わせ、セーフティは 45秒→60秒。
       safetyTimer = setTimeout(function(){ finish(false); }, 60000);
+      waitReadyThenWarp();
+    }
+    // v3.415: ワンクッション（カレッタ提案「問題集とかをワンクッション挟んでその間に読み込む」）。
+    // TAP TO START 後、BGMと動画の canplay（readyState>=3）が揃うまで詰競輪のミニ問題を
+    // 表示して待つ。既に読み込み済みなら表示せず即ワープ。タップで強制開始、15秒で強制開始。
+    function mediaReady() {
+      var vOk = (!video || videoBroken) || video.readyState >= 3;
+      var bOk = !bgm || bgm.readyState >= 3 || bgmMode === 'webaudio';
+      return vOk && bOk;
+    }
+    function waitReadyThenWarp() {
+      if (done) return;
+      if (mediaReady()) { beginWarp(); return; }
+      cushionActive = true; cushionShownAt = Date.now();
+      if (cushion) cushion.style.display = 'flex';
+      var check = function(){
+        if (!cushionActive || done) return;
+        // 一瞬で消えるとチラつくため、表示したら最低0.9秒は見せる。
+        if (mediaReady() && Date.now() - cushionShownAt >= 900) { endCushion(); }
+      };
+      cushionPoll = setInterval(check, 200);
+      if (video) video.addEventListener('canplay', check);
+      if (bgm) bgm.addEventListener('canplay', check);
+      cushionTimer = setTimeout(endCushion, 15000);
+    }
+    function endCushion() {
+      if (!cushionActive) return;
+      cushionActive = false;
+      if (cushionPoll) { clearInterval(cushionPoll); cushionPoll = null; }
+      if (cushionTimer) { clearTimeout(cushionTimer); cushionTimer = null; }
+      if (cushion) cushion.style.display = 'none';
+      if (!done) beginWarp();
+    }
+    function startCmPreload() {
+      // v3.415: 連結動画が始まったらCMの読み込みを開始する（本番まで約20秒の猶予がある）。
+      if (cm && !cmPhase) { try { cm.preload = 'auto'; } catch (e) {} }
+    }
+    function beginWarp() {
       if (!video || videoBroken) {
         // 動画がない場合もワープだけ見せてからブート演出へ。
         show.classList.add('warping');
-        later(function(){ show.classList.remove('warping'); releaseBgmSync(); startBootPhase(); }, 800);
+        later(function(){ show.classList.remove('warping'); releaseBgmSync(); startCmPreload(); startBootPhase(); }, 800);
         return;
       }
       // 吸い込みワープ（0.8秒）：シャッターが少し割れ、ポスターが奥へ吸い込まれるように拡大し、
@@ -12616,6 +12677,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       later(function(){
         show.classList.remove('warping');
         try { video.muted = true; var vp = video.play(); if (vp && vp.catch) vp.catch(function(){}); } catch (e) {}
+        startCmPreload();
         // v3.410: 動画開始のこの瞬間に、無音で先行していたBGMを頭へ戻して音量を復帰させる。
         releaseBgmSync();
         show.classList.add('shutter-open');
@@ -12874,6 +12936,10 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       stopCanvas();
       if (bgmCheckTimer) { clearTimeout(bgmCheckTimer); bgmCheckTimer = null; }
+      cushionActive = false;
+      if (cushionPoll) { clearInterval(cushionPoll); cushionPoll = null; }
+      if (cushionTimer) { clearTimeout(cushionTimer); cushionTimer = null; }
+      if (cushion) cushion.style.display = 'none';
       stopBgmWatchdog(); // v3.414: 入場・保険終了後は自己修復を回さない（入場フェードは fadeOutBgm 側でも停止済み）
       if (!show.classList.contains('go')) { stopBgmNow(); if (show.parentNode) show.parentNode.removeChild(show); return; }
       try { if (video) video.pause(); } catch (e) {}
@@ -12923,6 +12989,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       // 最初のタップ＝開始ジェスチャ：BGM の play() を含む開始処理を、preventDefault より先に
       // 同期的に走らせる（ユーザーアクティベーションを失効させないため）。
       if (awaitingStart) { startOpening(); e.preventDefault(); e.stopPropagation(); return; }
+      // v3.415: ワンクッション表示中のタップは読み込み待ちを打ち切って開始する。
+      if (cushionActive) { e.preventDefault(); e.stopPropagation(); endCushion(); return; }
       e.preventDefault();
       e.stopPropagation();
       // 入場タップが有効なのは「TAP TO ENTER」表示後だけ（動画→ブート演出→表示、の正規フロー）。
@@ -12930,6 +12998,11 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       // v3.400: 再生中タップ＝スキップ（カレッタ承認）。再生状態を直接触るのではなく、専用
       // ハンドラが状態機械を正規の遷移へ進める。区間外（遷移中・フォールバック表示中）は
       // フラグが立っていないため、従来どおり飲み込むだけになる（キューもしない）。
+      // v3.415: SOUND OFF 表示中は最初のタップを音の再試行に使い、スキップは2回目から
+      // （従来は再試行タップがスキップに吸われ、音の再試行経路が実質封鎖されていた）。
+      if ((videoPhase || cmPhase) && !bgmDone && !sndOffTapUsed && sndStatus && sndStatus.className === 'off') {
+        sndOffTapUsed = true; startBgm(); return;
+      }
       if (videoPhase) { skipVideo(); return; }
       if (cmPhase) { skipCm(); return; }
       // それ以外のタップ（ブート演出中など）は飲み込むだけ。ただし BGM がまだ鳴って
