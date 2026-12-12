@@ -415,7 +415,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.410</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.411</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootTapHint">TAP TO ENTER // タップで入場</div>
   <div id="bootSkipHint">TAP TO SKIP ▸ // タップでスキップ</div>
@@ -442,7 +442,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.410 · 2026/12/12</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.411 · 2026/12/12</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -1823,6 +1823,26 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     let idbReady = false, idbWriting = false, idbPending = null;
     // v3.409: 初回読み込み（hydrate）完了フラグ。完了前の保存は本データ上書き事故のもとなので禁止する
     let idbHydrated = false;
+    // v3.411: 保存失敗（容量不足等）を黙って握り潰さず、連打にならない間隔で知らせる
+    let __persistFailureToastAt = 0, __storagePersistRequested = false;
+    function notifyPersistFailure(err) {
+      console.error('レース保存失敗', err);
+      const now = Date.now();
+      if (now - __persistFailureToastAt > 30000) {
+        __persistFailureToastAt = now;
+        showToast('⚠️ 保存に失敗しました。端末の空き容量を確認してください');
+      }
+    }
+    function requestPersistentStorage() {
+      if (__storagePersistRequested) return;
+      __storagePersistRequested = true;
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          const result = navigator.storage.persist();
+          if (result && result.catch) result.catch(() => {});
+        }
+      } catch (e) {}
+    }
     // v3.162 複数タブ上書きガード: 保存の世代番号をlocalStorageで共有し、他タブが先に保存していたら自分の古い状態で上書きしない
     let idbGen = 0, idbGenConflict = false;
     function readIdbGen() { try { return parseInt(localStorage.getItem('kaimekun_idb_gen') || '0', 10) || 0; } catch (e) { return 0; } }
@@ -1852,28 +1872,37 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     async function idbGet(key) {
       try { return await idbGetStrict(key); } catch (e) { return null; }
     }
+    async function idbSetStrict(key, val) {
+      const db = await idbOpen();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+        const rq = tx.objectStore(IDB_STORE_NAME).put(val, key);
+        let settled = false;
+        const fail = err => { if (!settled) { settled = true; reject(err || new Error('IndexedDB保存失敗')); } };
+        rq.onerror = () => fail(rq.error);
+        tx.onerror = () => fail(tx.error);
+        tx.onabort = () => fail(tx.error);
+        tx.oncomplete = () => { if (!settled) { settled = true; resolve(true); } };
+      });
+    }
     async function idbSet(key, val) {
-      try {
-        const db = await idbOpen();
-        return await new Promise((resolve, reject) => {
-          const rq = db.transaction(IDB_STORE_NAME, 'readwrite').objectStore(IDB_STORE_NAME).put(val, key);
-          rq.onsuccess = () => resolve(true);
-          rq.onerror = () => reject(rq.error);
-        });
-      } catch (e) { return false; }
+      try { return await idbSetStrict(key, val); } catch (e) { return false; }
     }
     function scheduleIdbWrite() {
       if (!idbHydrated) return; // v3.409: 読み込み完了前の書き込み禁止（上書き事故防止）
-      try { idbPending = JSON.stringify(allRaces); } catch (e) { return; }
+      try { idbPending = JSON.stringify(allRaces); } catch (e) { notifyPersistFailure(e); return; }
       if (idbWriting) return;
       idbWriting = true;
       (async () => {
         while (idbPending) {
           const s = idbPending; idbPending = null;
           if (readIdbGen() !== idbGen) { idbGenConflict = true; break; }
-          const ok = await idbSet(RACE_IDB_KEY, s);
-          if (ok) { idbReady = true; bumpIdbGen(); }
-          else { idbReady = false; console.error('IndexedDB保存失敗'); showToast('⚠️ 保存に失敗しました。バックアップ書き出しをお願いします'); break; }
+          try {
+            await idbSetStrict(RACE_IDB_KEY, s);
+            idbReady = true; __persistFailureToastAt = 0; bumpIdbGen();
+          } catch (e) {
+            idbReady = false; notifyPersistFailure(e); break;
+          }
         }
         idbWriting = false;
         if (idbGenConflict) {
@@ -1886,6 +1915,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     // 最終的に失敗したらトーストで知らせて保存を停止したままにする（idbHydrated=false）
     async function hydrateRaceStorage() {
       if (DEMO_MODE) { idbHydrated = true; return; }
+      requestPersistentStorage(); // v3.411: 起動時に永続化をリクエスト（失敗しても無視）
       idbGen = readIdbGen();
       idbHydrated = false;
       if (!('indexedDB' in window)) { idbHydrated = true; return; } // localStorage方式で継続
@@ -1922,7 +1952,6 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         showToast('⚠️ 保存データの読み込みに失敗しました。上書き防止のため保存を停止しています。ページを再読み込みしてください');
         return;
       }
-      if (idbReady && navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
     }
     window.addEventListener('pagehide', () => { if (idbReady) scheduleIdbWrite(); });
     let __racesDataVersion = 0;
@@ -1938,8 +1967,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       }
       try { scheduleManshaNoteSync(); } catch (e) {}
       if ('indexedDB' in window) { scheduleIdbWrite(); return true; }
-      try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(allRaces)); return true; }
-      catch (err) { console.error('レース保存失敗', err); showToast('⚠️ 保存容量またはブラウザ設定を確認してください'); return false; }
+      try { localStorage.setItem(RACE_STORAGE_KEY, JSON.stringify(allRaces)); __persistFailureToastAt = 0; return true; }
+      catch (err) { notifyPersistFailure(err); return false; }
     }
     let allRaces = (DEMO_MODE && DEMO_RACES) || loadSavedRaces() || [];
     let currentRaceIdx = 0, gravityParticles = [], gravityAnimId = null;
@@ -11452,8 +11481,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.410-20261212';
-    const APP_RELEASE_LABEL = '更新版 v3.410';
+    const APP_RELEASE_VERSION = '3.411-20261212';
+    const APP_RELEASE_LABEL = '更新版 v3.411';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
