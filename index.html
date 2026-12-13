@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.421</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.422</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.421 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.422 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10555,7 +10555,10 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     // 前期テーブル→後期検証（帯67）: 星3 57.1%・星2 42.0%・星1 32.2%（何か当たる率）、収支/Rも +45/+20/−50円と単調に分離。
     const STAR_PROB = {"67": {"exa": {"◯→△": 0.05, "◎→☆": 0.027, "☆→◎": 0.018, "✕→◯": 0.027, "◯→◎": 0.126, "✕→◎": 0.035, "◎→△": 0.089, "◎→✖": 0.033, "◎→◯": 0.301, "☆→★": 0.019, "✕→⑳": 0.011, "◎→✕": 0.062, "△→◎": 0.051, "◎→★": 0.024, "◎→●": 0.025, "✕→☆": 0.003, "✕→★": 0.01, "△→▲": 0.046, "△→◯": 0.034, "△→✕": 0.012, "▲→△": 0.03, "◯→✕": 0.042, "◎→▲": 0.025, "◎→⑳": 0.069, "◯→●": 0.048, "✕→✖": 0.032, "✕→△": 0.018, "△→⑳": 0.005, "△→●": 0, "✖→✕": 0.018, "T→◎": 0.013, "◯→✖": 0.013, "✖→◯": 0.009, "△→☆": 0.012, "△→★": 0.008, "✕→●": 0.012, "☆→◯": 0.025}, "tri": {"☆→★→◎": 0.006, "◎→☆→★": 0.015, "△→◎→★": 0.006, "◎→✖→◯": 0.012, "◎→✖→△": 0.007, "◎→✖→✕": 0.016, "◎→✖→★": 0.003, "◎→◯→☆": 0.025, "◎→◯→△": 0.085, "T→◎→◯": 0.005, "✕→✖→◎": 0.013, "☆→◎→◯": 0.005, "✖→✕→◎": 0.008, "✖→✕→◯": 0.005, "✕→✖→☆": 0.007, "★→☆→△": 0.004, "★→◎→☆": 0.003, "◎→★→◯": 0.007, "◯→△→✕": 0.016, "☆→◎→★": 0.004, "◯→△→★": 0.01, "★→☆→星": 0.008, "◯→△→◎": 0.028, "△→◯→◎": 0.021, "✖→✕→★": 0.001, "◎→☆→◯": 0.007, "◎→★→✕": 0, "◯→✕→◎": 0.024, "◯→✕→★": 0.008, "◎→☆→●": 0.002, "◎→☆→△": 0.005, "◯→●→◎": 0.02, "◯→●→☆": 0.02, "◯→✕→●": 0.032, "◯→✕→△": 0.014, "◯→✕→☆": 0.007, "◯→△→●": 0.02, "◎→◯→✕": 0.046, "◯→◎→✕": 0.027, "◎→△→◯": 0.047, "◯→◎→☆": 0.012, "△→▲→◎": 0.014, "▲→△→◎": 0.013, "▲→△→◯": 0.009, "△→▲→★": 0.003, "△→▲→☆": 0.011, "◎→△→⑳": 0.021, "◎→△→▲": 0.022, "◯→△→✖": 0.006, "◯→△→▲": 0.014, "△→◎→✖": 0.015, "△→◎→▲": 0.019, "△→◎→⑳": 0.021, "✕→◎→✖": 0.013, "✕→◎→△": 0.011, "✕→◎→▲": 0.004, "✖→✕→△": 0.007, "✖→✕→⑳": 0.005, "✕→△→◎": 0.01, "◎→◯→▲": 0.033, "✕→✖→△": 0.013, "✕→✖→▲": 0.006, "△→▲→◯": 0.016, "△→▲→✕": 0.012, "△→✕→◎": 0.012, "✕→◯→◎": 0.014, "✕→△→▲": 0.032, "△→✕→▲": 0.033, "△→◎→✕": 0.02, "◎→☆→⑳": 0.009, "◎→✕→☆": 0.015, "◎→✕→★": 0.022, "◯→◎→●": 0.03, "◎→◯→●": 0.069, "◎→◯→✖": 0.034, "◯→◎→△": 0.062, "◯→◎→▲": 0.015, "◎→△→✖": 0.013, "◎→△→●": 0.011, "◎→✕→◯": 0.025, "◎→✕→△": 0.025, "◎→✕→▲": 0.006, "◎→✕→✖": 0.017, "◎→✕→●": 0.003, "●→◯→◎": 0.014, "◎→△→✕": 0.04, "◎→△→T": 0.012, "△→◎→T": 0.01, "◎→✖→T": 0.003, "△→✖→◯": 0.003, "△→◯→T": 0.018, "△→◯→▲": 0.018, "✕→◯→✖": 0.007, "◎→▲→◯": 0.009, "◎→✖→▲": 0.005, "◎→▲→△": 0.012, "◯→△→☆": 0.005, "▲→△→☆": 0.01, "◯→●→✕": 0.018, "◯→●→△": 0.021, "☆→△→◎": 0.017, "△→✕→✖": 0.044, "◎→⑳→◯": 0.014, "◎→⑳→✕": 0.023, "△→▲→●": 0.037, "●→◯→✕": 0.004, "◎→★→●": 0.01, "◎→T→△": 0.012, "✕→◎→T": 0.012, "✕→◎→●": 0.003, "▲→△→⑳": 0.012, "◯→⑳→✕": 0.008, "✕→✖→⑳": 0.009, "✖→✕→☆": 0.011, "△→◯→●": 0.047, "◎→✕→T": 0.03, "△→◯→✕": 0.02, "●→◯→△": 0.007, "◯→✕→T": 0.018, "◯→✕→✖": 0.041, "◎→✕→⑳": 0.032, "◎→T→✕": 0.019, "◎→✖→⑳": 0.019, "✕→▲→△": 0.01, "◎→△→★": 0.009, "◎→●→◯": 0.006, "◎→⑳→T": 0.022, "△→◎→◯": 0.03, "△→☆→★": 0.003, "✕→✖→◯": 0.014, "✕→◎→◯": 0.018, "◎→☆→星": 0.007, "☆→★→星": 0.008, "✕→▲→◯": 0.005, "☆→△→★": 0.01, "△→◯→☆": 0.008, "◎→△→☆": 0.009, "✕→✖→★": 0.008, "✕→◯→△": 0.02, "△→◯→★": 0.006, "◯→●→▲": 0.006}}, "89": {"exa": {"☆→★": 0.01, "★→◎": 0.007, "★→☽": 0.012, "☽→◎": 0.007, "☽→◯": 0.004, "☽→☾": 0.009, "☾→◎": 0.005, "☾→☽": 0.008, "★→☆": 0.005, "◎→★": 0.021, "◎→☆": 0.025, "☆→◎": 0.009, "△→▲": 0.051, "◎→◯": 0.198, "T→◎": 0.014, "◎→△": 0.052, "●→◯": 0.008, "◯→△": 0.028, "✕→✖": 0.037, "✕→◯": 0.018, "△→◯": 0.032, "◎→✖": 0.027, "◯→✕": 0.022, "◎→⑳": 0.048, "◎→T": 0.031, "◎→●": 0.021, "✕→◎": 0.022, "◎→▲": 0.024, "✖→✕": 0.054, "◯→☆": 0.068, "△→◎": 0.025, "⑳→◎": 0.033, "✕→△": 0.039, "◯→●": 0}, "tri": {"★→☆→△": 0.005, "◎→✕→★": 0.016, "◎→✕→☽": 0.011, "◎→★→☽": 0.006, "◎→△→▲": 0.028, "◎→△→☆": 0.012, "◎→△→◯": 0.033, "◎→☆→△": 0.005, "◎→☆→☽": 0.007, "◎→◯→✕": 0.04, "◎→◯→△": 0.082, "◎→◯→☆": 0.02, "◯→△→☆": 0.011, "◯→◎→△": 0.042, "☆→◎→★": 0.005, "◎→◯→●": 0.05, "☆→★→◎": 0.017, "◎→◯→✖": 0.02, "◎→◯→▲": 0.029, "◎→◯→★": 0.021, "◎→☆→✕": 0.013, "◎→✖→▲": 0.01, "◎→★→△": 0.007, "◎→✕→◯": 0.014, "◎→✕→△": 0.02, "◯→△→◎": 0.016, "◯→△→✕": 0.008, "◯→◎→●": 0.023, "◯→●→◎": 0.019, "◯→●→✕": 0.014, "◯→✕→●": 0.011, "◎→✕→⑳": 0.024, "◎→☆→T": 0.008, "◎→△→T": 0.02, "◎→△→⑳": 0.033, "◎→T→△": 0.015, "◎→★→⑳": 0.014, "◯→△→●": 0.031, "◯→●→△": 0.023, "◎→◯→⑳": 0.03, "◎→⑳→☆": 0.022, "◎→●→◯": 0.01, "◎→●→✕": 0.009, "◎→△→✕": 0.033, "◎→☆→★": 0.017, "◯→◎→✕": 0.035, "✕→◎→★": 0.017, "◯→✕→★": 0.008, "◯→△→★": 0.009, "◎→★→☆": 0.009, "◎→▲→☆": 0.007, "◎→△→☽": 0.016, "◎→⑳→★": 0.006, "◎→⑳→✕": 0.03, "◯→✕→◎": 0.007, "△→◎→☆": 0.005, "△→◎→★": 0.006, "◯→◎→☆": 0.013, "◎→◯→☽": 0.018, "☆→◎→◯": 0.008, "✕→◎→◯": 0.018, "T→◎→△": 0.015, "◎→◯→T": 0.01, "◎→⑳→T": 0.023, "◎→✖→△": 0.023, "◎→△→★": 0.015, "T→◎→★": 0.01, "✕→✖→☆": 0.022, "◯→◎→★": 0.009, "◎→▲→△": 0.018, "◯→●→☆": 0.026, "◎→☆→☾": 0.009, "●→◯→◎": 0.018, "⑳→◎→◯": 0.014, "◎→✕→●": 0.009, "◯→●→★": 0.017, "◎→△→●": 0.006, "◎→●→T": 0.01, "◎→T→●": 0.008, "◎→✖→◯": 0.008, "△→▲→◎": 0.034, "◎→⑳→☽": 0.019}}};
     // 星スコア本体（v3.401で分離・表示専用）: カバー確率スコア p をそのまま返す。星が付かない場合（ガールズ・買い目なし）は null。
-    // starForRace はこのスコアを 0.55/0.35 で星1〜3に変換する従来どおりの関数で、挙動は不変。
+    // starForRace はスコアを帯別閾値で星1〜3に変換する（v3.422で帯別再較正・表示専用・買い目不変）。
+    // 旧閾値0.55/0.35は痩身後に帯67星3が4.0%へ希少化し帯89と釣り合わなくなったため、
+    // 現行ブック全リプレイで帯67=0.40/0.25（星3/2/1=29.8/40.9/29.3%・的中45.6/34.2/18.5%）、
+    // 帯89=0.50/0.30（32.7/36.8/30.4%・的中51.7/36.1/27.4%）に再較正（前後半とも階段再現）。
     function starScoreForRace(res, t) {
       try {
         if (!res || res.isGirlsRace || !t) return null;
@@ -10580,10 +10583,15 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         return p;
       } catch (e) { return null; }
     }
-    function starForRace(res, t) {
-      const p = starScoreForRace(res, t);
+    const STAR_THRESHOLDS = { '67': [0.40, 0.25], '89': [0.50, 0.30] };
+    function starBandOf(res) { return ((res && res.entries) || []).length >= 8 ? '89' : '67'; }
+    function starFromScore(p, band) {
       if (p === null || p === undefined) return null;
-      return p >= 0.55 ? 3 : p >= 0.35 ? 2 : 1;
+      const th = STAR_THRESHOLDS[band] || STAR_THRESHOLDS['67'];
+      return p >= th[0] ? 3 : p >= th[1] ? 2 : 1;
+    }
+    function starForRace(res, t) {
+      return starFromScore(starScoreForRace(res, t), starBandOf(res));
     }
     let ticketSheetText = '';
     let ticketSheetSortMode = 'num';
@@ -10873,9 +10881,9 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         const baseCmpSb = (a, b) => cmpS(dateOf(a.r), dateOf(b.r)) || cmpS(timeOf(a.r), timeOf(b.r)) || cmpS(venueOf(a.r), venueOf(b.r)) || numOf(a.r) - numOf(b.r) || a.i - b.i;
         const sItems = list.map(({ r, i }) => {
           let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
-          let sc = null;
-          if (t) { try { sc = starScoreForRace(analyzeRace(r), t); } catch (e) {} }
-          return { r, i, t, sc };
+          let sc = null, sBand = '67';
+          if (t) { try { const sRes = analyzeRace(r); sc = starScoreForRace(sRes, t); sBand = starBandOf(sRes); } catch (e) {} }
+          return { r, i, t, sc, sBand };
         });
         sItems.sort((a, b) => {
           if (a.sc === null && b.sc === null) return baseCmpSb(a, b);
@@ -10885,12 +10893,12 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         });
         const fmtSb = (arr, kind) => compactTicketTokens(arr, kind).join('　');
         const rowSb = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
-        const bucketOfSb = sc => sc === null ? 0 : sc >= 0.55 ? 3 : sc >= 0.35 ? 2 : 1;
+        const bucketOfSb = (sc, band) => sc === null ? 0 : starFromScore(sc, band);
         const stexts = [];
         let sHtml = '', sBucket = null;
-        for (const { r, i, t, sc } of sItems) {
+        for (const { r, i, t, sc, sBand } of sItems) {
           if (!t) continue;
-          const bk = bucketOfSb(sc);
+          const bk = bucketOfSb(sc, sBand);
           if (bk !== sBucket) {
             sBucket = bk;
             const gLabel = bk === 0 ? '星なし（対象外・買い目なし）' : '⭐ 星' + bk;
@@ -11593,8 +11601,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.421-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.421';
+    const APP_RELEASE_VERSION = '3.422-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.422';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
