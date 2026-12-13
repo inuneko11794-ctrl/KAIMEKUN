@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.422</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.423</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.422 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.423 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -8565,6 +8565,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // v3.272（帯67版）と同じ仕組みを帯89にも入れる。本線3連単が頭ペアを持っていないレースにだけ、
       // ☆>◎・☆>★・★>☆・★>◎・●>◯・T>◎ を本線2車単へ足す（厳選2車単が持つペアは足さない）。
       // 帯89の☆★ペア外し（本線2車単）より後段に置くため、☆>★・★>☆は純補いの形でのみ戻る。
+      // ※ v3.423: ☆>★・★>☆はv3.398第1段が同一呼び出し内で必ず消す死にルールだったため、監査指摘でPAT281から削除（買い目不変を全リプレイで確認）。
       // 実測（帯89・2,435R、事前シミュレーション）: 点数+5.6点/R・全ハズレ228→180件・トントン555→529件
       // （カレッタ判断: 89はトントン率が浅めでよい、全ハズレ減を取る）。3連単・厳選・単勝には触れない。
       // v3.285: 対象を月の列まで拡張（★>☽・☽>◎・☽>◯・☽>☾・☾>◎・☾>☽ を追加）。
@@ -8580,7 +8581,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           (res.entries || []).forEach(e => { carByMark281[e.mark] = Number(e.car); });
           const triHeads281 = new Set((selected || []).map(t => Number(t[0]) + '-' + Number(t[1])));
           const haveExa281 = new Set([...(exacta || []), ...(selectExacta || [])].map(t => Number(t[0]) + '-' + Number(t[1])));
-          const PAT281 = [['☆', '◎'], ['☆', '★'], ['★', '☆'], ['★', '◎'], ['●', '◯'], ['T', '◎'],
+          const PAT281 = [['☆', '◎'], ['★', '◎'], ['●', '◯'], ['T', '◎'],
             ['★', '☽'], ['☽', '◎'], ['☽', '◯'], ['☽', '☾'], ['☾', '◎'], ['☾', '☽']];
           for (const pair281 of PAT281) {
             const hc281 = carByMark281[pair281[0]], sc281 = carByMark281[pair281[1]];
@@ -11601,8 +11602,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.422-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.422';
+    const APP_RELEASE_VERSION = '3.423-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.423';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
