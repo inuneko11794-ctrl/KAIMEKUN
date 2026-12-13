@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.426</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.427</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.426 · 2026/12/14</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.427 · 2026/12/14</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10070,6 +10070,35 @@ for (let i = (exacta || []).length - 1; i >= 0; i--) if (is426(exacta[i])) exact
 for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (is426(selectExacta[i])) selectExacta.splice(i, 1);
 }
 } catch (e) {}
+// 来ない組み合わせ9セルカット（v3.427、カレッタ承認「切っていいよー」・DNA #122）:
+// 印ペア×ライン関係で両半とも100円/点未満のセルを本線＋厳選2車単から除去。
+// 帯67: ✖→✕同ライン逆(212点・的中0)・◎→☆別ライン・✕→△別ライン・✕→✖同ライン逆・✕→◯同ライン逆
+// 帯89: T→◎単騎→ライン・◯→△別ライン・◎→△別ライン・△→◯別ライン
+// 測定: 帯67差し引き+132,810円・帯89+93,000円（両半プラス）。3連単・ガールズ不触。
+try {
+if (!res.isGirlsRace) {
+const n427 = (res.entries || []).length;
+const cells427 = n427 >= 8
+  ? [['T','◎','単騎→ライン'],['◯','△','別ライン'],['◎','△','別ライン'],['△','◯','別ライン']]
+  : [['✖','✕','同ライン逆'],['◎','☆','別ライン'],['✕','△','別ライン'],['✕','✖','同ライン逆'],['✕','◯','同ライン逆']];
+const mark427 = {}, line427 = {}, pos427 = {}, size427 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) mark427[Number(e.car)] = e.mark; });
+(res.lineSummaryList || []).forEach((g, gi) => { const ms = g.members || []; size427[gi] = ms.length; ms.forEach((m, pi) => { const car = Number((m && m.car !== undefined) ? m.car : m); line427[car] = gi; pos427[car] = pi; }); });
+const rel427 = (a, b) => {
+  const la = line427[a], lb = line427[b];
+  if (la === undefined || lb === undefined) return '';
+  if (size427[la] === 1 && size427[lb] === 1) return '単騎同士';
+  if (size427[la] === 1) return '単騎→ライン';
+  if (size427[lb] === 1) return 'ライン→単騎';
+  if (la === lb) return pos427[a] < pos427[b] ? '同ライン順' : '同ライン逆';
+  return '別ライン';
+};
+const is427 = t => { const a = Array.isArray(t) ? t : String(t).split('-'); const x = Number(a[0]), y = Number(a[1]);
+  return cells427.some(c => mark427[x] === c[0] && mark427[y] === c[1] && rel427(x, y) === c[2]); };
+for (let i = (exacta || []).length - 1; i >= 0; i--) if (is427(exacta[i])) exacta.splice(i, 1);
+for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (is427(selectExacta[i])) selectExacta.splice(i, 1);
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11641,8 +11670,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (is426(selectExact
     })();
 
 
-    const APP_RELEASE_VERSION = '3.426-20261214';
-    const APP_RELEASE_LABEL = '更新版 v3.426';
+    const APP_RELEASE_VERSION = '3.427-20261214';
+    const APP_RELEASE_LABEL = '更新版 v3.427';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
