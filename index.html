@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.423</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.424</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.423 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.424 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11088,12 +11088,13 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       // 通常集計はガールズを除外する（ガールズは専用欄でのみ集計）。
       const eligibleNormal = eligible.filter(r => !isGirlsSavedRace(r));
       const configs = [
-        {key:'win',label:'単勝',rateOnly:true,payout:'winPayout',hit:r=>(r.autoTickets.win||[]).includes(parseFinish(r)[0])},
+        {key:'win',label:'単勝',rateOnly:true,tickets:r=>(r.autoTickets.win||[]).length,payout:'winPayout',hit:r=>(r.autoTickets.win||[]).includes(parseFinish(r)[0])},
         {key:'exacta',label:'2車単',tickets:r=>(r.autoTickets.exacta||[]).length,payout:'exactaPayout',hit:r=>r.autoTickets.exacta.some(t=>t[0]===parseFinish(r)[0]&&t[1]===parseFinish(r)[1])},
         {key:'trifecta',label:'3連単',tickets:r=>(r.autoTickets.trifecta||[]).length,payout:'payout',hit:r=>r.autoTickets.trifecta.some(t=>t.join('-')===parseFinish(r).join('-'))}
       ];
+      // v3.424（カレッタ指摘）: 対象券種の買い目が0点のレースは対象R（的中率の分母）から除外する。星別・将棋盤集計と揃える。
       const calcRows = pool => configs.map(c => {
-        const data = c.rateOnly ? pool : pool.filter(r => Number.isFinite(Number(r[c.payout])) && Number(r[c.payout]) > 0);
+        const data = (c.rateOnly ? pool : pool.filter(r => Number.isFinite(Number(r[c.payout])) && Number(r[c.payout]) > 0)).filter(r => Number(c.tickets(r)||0) > 0);
         const hits = data.filter(c.hit).length;
         if (c.rateOnly) return {label:c.label,n:data.length,hits,rate:data.length?hits/data.length*100:0,investment:null,roi:null};
         const investment = data.reduce((sum,r)=>sum+Number(c.tickets(r)||0)*100,0);
@@ -11205,7 +11206,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       const byVenue={};
       eligibleNormal.forEach(r=>{const v=venueOf(r);(byVenue[v]=byVenue[v]||[]).push(r);});
       const venueCalc=(rs,payoutKey,ticketsOf,hitOf)=>{
-        const data=rs.filter(r=>Number(r[payoutKey])>0);
+        const data=rs.filter(r=>Number(r[payoutKey])>0&&Number(ticketsOf(r)||0)>0); // v3.424: 0点レースは分母から除外
         const hits=data.filter(hitOf).length;
         const inv=data.reduce((s,r)=>s+Number(ticketsOf(r)||0)*100,0);
         const ret=data.filter(hitOf).reduce((s,r)=>s+Number(r[payoutKey]),0);
@@ -11224,7 +11225,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
       if(selTarget){
         const selTicketsOf=(r,kind)=>{ const saved=r.autoTickets[kind]; if(Array.isArray(saved)) return saved; try { const res=analyzeRace(r); return kind==='selectExacta'?buildSelectExacta(res):buildSelectTrifecta(res); } catch(e) { return []; } };
         const selRow=(label,kind,payoutKey,len)=>{
-          const data=eligibleNormal.filter(r=>Number(r[payoutKey])>0);
+          const data=eligibleNormal.filter(r=>Number(r[payoutKey])>0&&selTicketsOf(r,kind).length>0); // v3.424: 0点レースは分母から除外
           const hitOf=r=>selTicketsOf(r,kind).some(t=>t.slice(0,len).every((v,i)=>Number(v)===parseFinish(r)[i]));
           const hits=data.filter(hitOf).length;
           const inv=data.reduce((s,r)=>s+selTicketsOf(r,kind).length*100,0);
@@ -11241,7 +11242,7 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         const TIER_DEFS=[{tier:-1,label:'💎 超堅'},{tier:0,label:'🛡️ T0 堅め'},{tier:1,label:'🎯 T1 印集中・◎頭長'},{tier:2,label:'🌊 T2 荒れ'},{tier:3,label:'🔥 T3 荒れ強'}];
         const tierSelOf=(r,kind)=>{ const saved=r.autoTickets[kind]; if(Array.isArray(saved)) return saved; try { const res=analyzeRace(r); return kind==='selectExacta'?buildSelectExacta(res):buildSelectTrifecta(res); } catch(e) { return []; } };
         const tierCalc=(rs,payoutKey,ticketsOf,len)=>{
-          const data=rs.filter(r=>Number(r[payoutKey])>0);
+          const data=rs.filter(r=>Number(r[payoutKey])>0&&ticketsOf(r).length>0); // v3.424: 0点レースは分母から除外
           const hitOf=r=>ticketsOf(r).some(t=>t.slice(0,len).every((v,i)=>Number(v)===parseFinish(r)[i]));
           const hits=data.filter(hitOf).length;
           const inv=data.reduce((s,r)=>s+ticketsOf(r).length*100,0);
@@ -11283,7 +11284,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
         const girlsSelOf=(r,kind)=>{ const saved=r.autoTickets[kind]; if(Array.isArray(saved)) return saved; try { const res=analyzeRace(r); return kind==='selectExacta'?buildSelectExacta(res):buildSelectTrifecta(res); } catch(e) { return []; } };
         const hitLen=(list,r,len)=>{ const fin=parseFinish(r); return (list||[]).some(t=>t.slice(0,len).every((v,i)=>Number(v)===fin[i])); };
         const trioSetsOf=r=>[...new Set((r.autoTickets.trifecta||[]).map(t=>t.map(Number).slice(0,3).sort((a,b)=>a-b).join('-')))];
-        const girlsRow=(label,data,hitOf,pointsOf,payoutKey)=>{
+        const girlsRow=(label,data0,hitOf,pointsOf,payoutKey)=>{
+          const data=data0.filter(r=>pointsOf(r)>0); // v3.424: 0点レースは分母から除外
           const hits=data.filter(hitOf).length;
           const points=data.reduce((s,r)=>s+pointsOf(r),0);
           const returned=payoutKey?data.filter(hitOf).reduce((s,r)=>s+Number(r[payoutKey]),0):null;
@@ -11602,8 +11604,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.423-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.423';
+    const APP_RELEASE_VERSION = '3.424-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.424';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
