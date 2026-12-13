@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.419</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.420</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.419 · 2026/12/13</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.420 · 2026/12/13</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -9938,7 +9938,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           for (let i = 0; i < ord406.length; i++) for (let j = 0; j < ord406.length; j++) {
             if (i === j || ord406[i].seq === ord406[j].seq) continue;
             const s406 = share406(ord406[i].seq, ord406[j].seq);
-            if (s406 !== null && s406 > 50) ord406[i].cop++;
+            if (s406 !== null && s406 + 3 * (ord406[j].posi - ord406[i].posi) > 50) ord406[i].cop++; // v3.420 位置調整（DNA #119）: ライン位置が前なほど直接対決シェアに+3pt/段
           }
           ord406.sort((a, b) => (b.cop - a.cop) || ((TRIO_SIDE_RANK406[a.seq] ?? 9999) - (TRIO_SIDE_RANK406[b.seq] ?? 9999)) || (((TRIO_SIDE_GST406[b.seq] || [0])[0]) - ((TRIO_SIDE_GST406[a.seq] || [0])[0])) || (a.posi - b.posi));
           const side406 = new Set();
@@ -10025,7 +10025,7 @@ const ord407 = units407.map(u => ({ cars: u.cars, seq: u.seq, posi: u.posi, cop:
 for (let i = 0; i < ord407.length; i++) for (let j = 0; j < ord407.length; j++) {
 if (i === j || ord407[i].seq === ord407[j].seq) continue;
 const s407 = share407(ord407[i].seq, ord407[j].seq);
-if (s407!== null && s407 > 50) ord407[i].cop++;
+if (s407!== null && s407 + 3 * (ord407[j].posi - ord407[i].posi) > 50) ord407[i].cop++; // v3.420 位置調整（DNA #119）: #117と同一
 }
 ord407.sort((a, b) => (b.cop - a.cop) || ((TRIO_SIDE_RANK406[a.seq]?? 9999) - (TRIO_SIDE_RANK406[b.seq]?? 9999)) || (((TRIO_SIDE_GST406[b.seq] || [0])[0]) - ((TRIO_SIDE_GST406[a.seq] || [0])[0])) || (a.posi - b.posi));
 const side407 = new Set();
@@ -11576,8 +11576,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (!side407.has(part
     })();
 
 
-    const APP_RELEASE_VERSION = '3.419-20261213';
-    const APP_RELEASE_LABEL = '更新版 v3.419';
+    const APP_RELEASE_VERSION = '3.420-20261213';
+    const APP_RELEASE_LABEL = '更新版 v3.420';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
