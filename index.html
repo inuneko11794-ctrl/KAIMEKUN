@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.428</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.429</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.428 · 2026/12/14</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.429 · 2026/12/14</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -7128,7 +7128,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       return { tier: 2, label: '🌊 T2 荒れ 🐒サル', rec: ['exa', 'sTri'], detail: '印ユニット' + units + '・単騎なし' };
     }
     // T0サブ帯（v3.341、表示・集計専用、買い目差分なし）: T0（帯67の64.5%）を理由ごとに2,000件規模へ分散する分類。
-    // 軸は構造のみ: ◯鎖（同鎖/別鎖）→◎位置（頭長/先頭2車/番手以降）→無印ライン・形・候補台数。
+    // 軸は構造のみ: ◯鎖（同鎖/別鎖）→◎位置（頭長/先頭2車/番手以降）→潜行ライン・形・候補台数。
     // 実測マップ: T0内10群・実物中央値2,120→4,630円の階段（2026-12-07、rows339基準）
     function t0SubOf(res) {
       try {
@@ -7152,9 +7152,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         groups.forEach(g => { const ms = g.members || []; ms.forEach((m, i) => { const seat = ms.length === 1 ? 1.5 : i === 0 ? 2 : i === 1 ? 1 : 0; scores.push((CS[markOf[Number(m.car)]] || 0) + seat); }); });
         scores.sort((a, b) => b - a);
         const cand = scores.length ? scores.filter(v => scores[0] - v <= 2.0).length : 0;
-        if (!sameChain) return noMarkLine ? 'T0・別鎖・無印あり' : 'T0・別鎖・無印なし';
+        if (!sameChain) return noMarkLine ? 'T0・別鎖・潜行ラインあり' : 'T0・別鎖・潜行ラインなし';
         if (honIdx === 0 && honLen >= 3) {
-          if (!noMarkLine) return 'T0・同鎖・頭長・無印なし';
+          if (!noMarkLine) return 'T0・同鎖・頭長・潜行ラインなし';
           return shape3 ? 'T0・同鎖・頭長・三分' : 'T0・同鎖・頭長・二分';
         }
         if (honIdx === 0 && honLen === 2) return 'T0・同鎖・先頭2車';
@@ -9418,21 +9418,21 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       } catch (e) {}
       // T0サブ帯2車単カット（v3.342、帯67・T0のみ・ガールズ対象外・カレッタ決行）: T0（14,852件）は中身が混ざりすぎて当たらない、という読みから
       // v3.341で10サブ帯に割り、各帯を診断して「3連単は触らず、出血している2車単ペアだけを帯ごとに切る」処方をカレッタが1帯ずつ承認したもの。
-      // 3連単は全帯で黒字〜トントン（先頭2車+294,670円・別鎖無印あり+264,070円・候補2+140,240円など）で、出血は2車単側に集中していた。
+      // 3連単は全帯で黒字〜トントン（先頭2車+294,670円・別鎖潜行ラインあり+264,070円・候補2+140,240円など）で、出血は2車単側に集中していた。
       // 現状維持3帯（同鎖・頭長・二分／同鎖・番手・候補2／同鎖・先頭2車＝目標形）はキーを持たない。単勝・3連単・3連複・他帯・帯89は不変。
-      // 実測（v3.341ブック・帯67・盤面）: 合計+1,028,150円＝頭長三分+216,180／頭長無印なし+151,520／番手候補3二分+59,380（カレッタ指示で今後注目）／
-      // 別鎖無印なし+158,090／番手候補3三分+119,840／番手候補4〜+70,280／別鎖無印あり+252,860。
+      // 実測（v3.341ブック・帯67・盤面）: 合計+1,028,150円＝頭長三分+216,180／頭長潜行ラインなし+151,520／番手候補3二分+59,380（カレッタ指示で今後注目）／
+      // 別鎖潜行ラインなし+158,090／番手候補3三分+119,840／番手候補4〜+70,280／別鎖潜行ラインあり+252,860。
       try {
         if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
           const sub342 = t0SubOf(res);
           const CUT342 = {
             'T0・同鎖・頭長・三分': ['◯→◎', '◎→△', '✕→◎'],
-            'T0・同鎖・頭長・無印なし': ['◎→△', '◯→◎', '△→◎'],
+            'T0・同鎖・頭長・潜行ラインなし': ['◎→△', '◯→◎', '△→◎'],
             'T0・同鎖・番手・候補3二分': ['◎→△', '◯→◎'],
-            'T0・別鎖・無印なし': ['◎→◯', '◎→✕', '△→◎'],
+            'T0・別鎖・潜行ラインなし': ['◎→◯', '◎→✕', '△→◎'],
             'T0・同鎖・番手・候補3三分': ['☆→★', '☆→◎', '✕→△'],
             'T0・同鎖・番手・候補4〜': ['△→◎', '◎→△', '✕→◯'],
-            'T0・別鎖・無印あり': ['◎→✕', '◎→△', '◎→◯', '☆→★']
+            'T0・別鎖・潜行ラインあり': ['◎→✕', '◎→△', '◎→◯', '☆→★']
           };
           if (sub342 && CUT342[sub342]) {
             const markByCar342 = {};
@@ -9722,7 +9722,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
         }
       } catch (e) {}
-      // T0サブ帯「同鎖・頭長・無印なし」の出血3連単2件の処理（v3.396、帯67・T0の当該サブ帯のみ・ガールズ対象外・カレッタ決行）: この帯は盤面−310,070円（T0最大の赤字帯）。
+      // T0サブ帯「同鎖・頭長・潜行ラインなし」の出血3連単2件の処理（v3.396、帯67・T0の当該サブ帯のみ・ガールズ対象外・カレッタ決行）: この帯は盤面−310,070円（T0最大の赤字帯）。
       // 3連単 ☆→◎→◯（817点・的中0件・差し引き−81,700円）は、この帯では決着自体が2,379Rで0回の純脂肪（他帯では大物パターンだが、帯の分類が正しい限りこの帯の支出は実らない）。
       // 3連単 △→▲→◎（856点・的中5件・払戻35,820円・差し引き−49,780円）もほぼ同質（的中5件中、万車級1件だけが唯一の受け）。
       // 2車単2種（△→▲・◯→△）は的中のほぼ全件が単独受け（保険）なので様子見で触らない。
@@ -9732,7 +9732,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
           let tier396 = null;
           try { tier396 = chaosTierOf(res).tier; } catch (e) {}
-          if (tier396 === 0 && t0SubOf(res) === 'T0・同鎖・頭長・無印なし') {
+          if (tier396 === 0 && t0SubOf(res) === 'T0・同鎖・頭長・潜行ラインなし') {
             const markByCar396 = {};
             (res.entries || []).forEach(e => { if (e && e.mark) markByCar396[Number(e.car)] = e.mark; });
             const pat3396 = t => (markByCar396[Number(t[0])] || '') + '→' + (markByCar396[Number(t[1])] || '') + '→' + (markByCar396[Number(t[2])] || '');
@@ -9750,9 +9750,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       // ・同鎖・番手・候補3二分（1,684R・盤面−181,820円）: 3連単 ✖→✕→◯（275点・的中0件・決着自体0回・−27,500円）、◯→◎→✕（662点・的中24口は全件が唯一の受けだが最大5,160円・−28,100円）、◎→◯→△（590点・的中71口・中央値380円の極端な安さ・−23,140円）、2車単 ◎→☆（388点・的中4口・−24,350円）。全部まとめ +103,090円（全ハズレ +86・トントン −26 が代償）。
       // ・同鎖・番手・候補4〜（1,076R・盤面−66,400円）: 3連単 △→◎→★（254点・的中0件・−25,400円）のみ除去。T→◎→◯（的中2件あり・候補2の同名と顔が違う）は残す。単独 +25,400円。
       // ・同鎖・番手・候補3三分（1,384R・盤面−247,840円・補い率62.3%）: 3連単ファミリー ✖→✕ 全形（1,460点・的中5口・−102,910円）と ファミリー △→▲ 全形（1,419点・的中16口・−66,500円）を除去。補いは2車単側の働きで別レイヤーのため、ファミリー2種まとめでも補い率62.3%不変・盤面 −247,840→−78,430円（+169,410円）。☆→★→◎（的中8口の全件が唯一の受け・大物3件）は死にパターンではないので残す。
-      // ・別鎖・無印あり（2,244R・盤面+13,890円）: 3連単 ◯→△→✕（1,949点・的中25口あるが唯一の受け0件・−65,210円）と ◯→△→◎（1,959点・的中55口・中央値1,600円の当たるが安い型・−60,750円）の2形のみ除去（2形まとめ +125,960円）。ファミリー内の ★3着は +65,630円の大物レーンなので残し、△→◯→◎（的中26件の全件が唯一の受け）も残す。ファミリー丸ごとではない。
-      // ・別鎖・無印なし（1,559R・盤面−26,040円）: 3連単ファミリー ◯→✕ 全形（2,235点・的中59口・大物は1件のみ・−65,920円）を除去。単独 +65,920円（的中59口中35件が唯一の受けで全ハズレ +35 が代償）。
-      // 触らないもの: 先頭2車 △→◎→★（帯67全体では +134,100円の大物パターンで当帯でも決着2回・符号が大物1件依存）、頭長・二分の3候補（307Rと母数が薄く決着も実際に起きている）、頭長・無印なしの2車単残り（△→▲・◯→△、単独受けの保険）、上記以外の全て。
+      // ・別鎖・潜行ラインあり（2,244R・盤面+13,890円）: 3連単 ◯→△→✕（1,949点・的中25口あるが唯一の受け0件・−65,210円）と ◯→△→◎（1,959点・的中55口・中央値1,600円の当たるが安い型・−60,750円）の2形のみ除去（2形まとめ +125,960円）。ファミリー内の ★3着は +65,630円の大物レーンなので残し、△→◯→◎（的中26件の全件が唯一の受け）も残す。ファミリー丸ごとではない。
+      // ・別鎖・潜行ラインなし（1,559R・盤面−26,040円）: 3連単ファミリー ◯→✕ 全形（2,235点・的中59口・大物は1件のみ・−65,920円）を除去。単独 +65,920円（的中59口中35件が唯一の受けで全ハズレ +35 が代償）。
+      // 触らないもの: 先頭2車 △→◎→★（帯67全体では +134,100円の大物パターンで当帯でも決着2回・符号が大物1件依存）、頭長・二分の3候補（307Rと母数が薄く決着も実際に起きている）、頭長・潜行ラインなしの2車単残り（△→▲・◯→△、単独受けの保険）、上記以外の全て。
       // 実測の期待値（v3.396ブック・項目別）: 合計の目安 +746,280円前後（T0全体 −358,830円→プラス圏）。単勝・3連複・帯89・他セルには触らない。
       // 本線の対象券種が空になる場合は復元するゼロ化ガード付き（最終形ガード、v3.395/396の置き方。厳選群はガード対象外）。
       try {
@@ -9767,8 +9767,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               'T0・同鎖・番手・候補3二分': { exa: ['◎→☆'], tri: ['✖→✕→◯', '◯→◎→✕', '◎→◯→△'], fam: [] },
               'T0・同鎖・番手・候補4〜': { exa: [], tri: ['△→◎→★'], fam: [] },
               'T0・同鎖・番手・候補3三分': { exa: [], tri: [], fam: ['✖→✕', '△→▲'] },
-              'T0・別鎖・無印あり': { exa: [], tri: ['◯→△→✕', '◯→△→◎'], fam: [] },
-              'T0・別鎖・無印なし': { exa: [], tri: [], fam: ['◯→✕'] }
+              'T0・別鎖・潜行ラインあり': { exa: [], tri: ['◯→△→✕', '◯→△→◎'], fam: [] },
+              'T0・別鎖・潜行ラインなし': { exa: [], tri: [], fam: ['◯→✕'] }
             };
             const def397 = sub397 ? DEF397[sub397] : null;
             if (def397) {
@@ -10100,11 +10100,11 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (is427(selectExact
 }
 } catch (e) {}
 // T0出血区分の安い4ペアカット（v3.428、カレッタ決定「切る」・DNA #123）:
-// 帯67・T0・同鎖・頭長・無印なし区分で、本線＋厳選2車単から
+// 帯67・T0・同鎖・頭長・潜行ラインなし区分で、本線＋厳選2車単から
 // ◯→△・◎→▲・◎→△・△→▲ を除去。測定（v3.427ブック）: 削減1,341点・
 // 差し引き+68,250円（前半+33,870/後半+34,380）。3連単・他区分・帯89・ガールズ不触。
 try {
-if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && chaosTierOf(res).tier === 0 && t0SubOf(res) === 'T0・同鎖・頭長・無印なし') {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && chaosTierOf(res).tier === 0 && t0SubOf(res) === 'T0・同鎖・頭長・潜行ラインなし') {
 const pairs428 = [['◯','△'],['◎','▲'],['◎','△'],['△','▲']];
 const mark428 = {};
 (res.entries || []).forEach(e => { if (e && e.mark) mark428[Number(e.car)] = e.mark; });
@@ -11685,8 +11685,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (is428(selectExact
     })();
 
 
-    const APP_RELEASE_VERSION = '3.428-20261214';
-    const APP_RELEASE_LABEL = '更新版 v3.428';
+    const APP_RELEASE_VERSION = '3.429-20261214';
+    const APP_RELEASE_LABEL = '更新版 v3.429';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
