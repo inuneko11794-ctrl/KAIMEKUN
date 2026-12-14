@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.435</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.436</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.435 · 2026/12/14</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.436 · 2026/12/14</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10238,6 +10238,34 @@ for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (is435(selectTri
 }
 }
 } catch (e) {}
+// 帯89 T2別鎖・潜行ラインありの◎-◯頭カット（v3.436、カレッタ決定「3まで切ろう」・DNA #130）:
+// 帯89・非ガールズ・T2・別鎖・潜行ラインあり区分で、本線＋厳選3連単から
+// ◎-◯頭（1着◎・2着◯の全トリプル）を除去。区分の同定は t0SubOf の目を一般化した
+// 構造判定（◎と◯が別ライン・潜行ラインあり）。
+// 測定（v3.433ブック・tier_bleed_each_work、86R・盤面−62,460円・35.1点/R）:
+// ◎-◯頭は496点・的中1件・失う10,000円・20円/点・差し引き+39,600円で
+// 区分の赤字の6割（前半+25,900/後半+13,700、両半プラス）、実戦+3,100円、
+// トントン19→20。86R・実戦5Rと薄い留保あり（「◎-◯頭に5.8点/R払って的中1回」
+// という構造の重さで判断）。2車単・3連複・単勝・他区分・帯67・ガールズは不触。
+// ゼロ化ガードなし。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 8 && chaosTierOf(res).tier === 2) {
+const mark436 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) mark436[Number(e.car)] = e.mark; });
+const hon436 = Number(((res.entries || []).find(e => e.mark === '◎') || {}).car);
+const maru436 = Number(((res.entries || []).find(e => e.mark === '◯') || {}).car);
+const groups436 = res.lineSummaryList || [];
+let honG436 = null, maruG436 = null;
+groups436.forEach((g, gi) => { (g.members || []).forEach(m => { if (Number(m.car) === hon436) honG436 = gi; if (Number(m.car) === maru436) maruG436 = gi; }); });
+const senkou436 = groups436.some(g => !g.isTanki && (g.members || []).length >= 2 && (g.members || []).every(m => ['☆', '★', '星', 'T'].includes(mark436[Number(m.car)])));
+if (honG436 !== null && maruG436 !== null && honG436 !== maruG436 && senkou436) {
+const is436 = t => { const a = Array.isArray(t) ? t : String(t).split('-');
+  return mark436[Number(a[0])] === '◎' && mark436[Number(a[1])] === '◯'; };
+for (let i = (selected || []).length - 1; i >= 0; i--) if (is436(selected[i])) selected.splice(i, 1);
+for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (is436(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+}
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11809,8 +11837,8 @@ for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (is435(selectTri
     })();
 
 
-    const APP_RELEASE_VERSION = '3.435-20261214';
-    const APP_RELEASE_LABEL = '更新版 v3.435';
+    const APP_RELEASE_VERSION = '3.436-20261214';
+    const APP_RELEASE_LABEL = '更新版 v3.436';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
