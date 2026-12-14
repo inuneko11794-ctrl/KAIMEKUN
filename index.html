@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.430</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.431</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.430 · 2026/12/14</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.431 · 2026/12/14</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10130,6 +10130,24 @@ selectExacta.splice(0, selectExacta.length);
 }
 }
 } catch (e) {}
+// 万車0件トリプルカット（v3.431、カレッタ決定「切ろう」・DNA #125）:
+// 帯67・非ガールズ・T1以上で、本線＋厳選3連単から ◎-◯-△ と ◎-◯-✕ を除去。
+// 根拠：帯67で万車（3連単1万円以上）0件の決着トリプルはこの2つだけ
+// （◎◯△ 決着2,269件・中央値440円／◎◯✕ 決着1,269件・中央値930円）。
+// 測定（v3.430ブック・mansha_zero_triple_work）: T1以上で発動1,896R・削減2,452点・
+// 失う69件/154,680円・差し引き+90,520円（前半+53,120/後半+37,400、両半プラス）、
+// トントン−25・全ハズレ+69、実戦+8,420円。効果はほぼT1の◎◯✕切除で、
+// T2・T3ではほぼ買っていない。帯89・超堅・T0・2車単・3連複・単勝・ガールズは不触。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && chaosTierOf(res).tier >= 1) {
+const mark431 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) mark431[Number(e.car)] = e.mark; });
+const is431 = t => { const a = Array.isArray(t) ? t : String(t).split('-');
+  return mark431[Number(a[0])] === '◎' && mark431[Number(a[1])] === '◯' && (mark431[Number(a[2])] === '△' || mark431[Number(a[2])] === '✕'); };
+for (let i = (selected || []).length - 1; i >= 0; i--) if (is431(selected[i])) selected.splice(i, 1);
+for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (is431(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11701,8 +11719,8 @@ selectExacta.splice(0, selectExacta.length);
     })();
 
 
-    const APP_RELEASE_VERSION = '3.430-20261214';
-    const APP_RELEASE_LABEL = '更新版 v3.430';
+    const APP_RELEASE_VERSION = '3.431-20261214';
+    const APP_RELEASE_LABEL = '更新版 v3.431';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
