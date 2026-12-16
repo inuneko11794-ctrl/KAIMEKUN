@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.443</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.444</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.443 · 2026/12/16</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.444 · 2026/12/16</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10452,6 +10452,31 @@ for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (mainTri443.has(
 for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (mainExa443.has(key443(selectExacta[i]))) selectExacta.splice(i, 1);
 }
 } catch (e) {}
+// 帯67・1点買い3連単の複合カット（v3.444、カレッタ決定「おけ！完璧任せる♪」・DNA #137）:
+// 帯67・非ガールズで本線＋厳選3連単がちょうど1点のレースに限り、その1点が
+// 「②-①-①」（頭だけライン②、2・3着ライン①）または「3着がライン先頭」の形なら除去する。
+// ライン位置は並びのライン順（単騎も1ラインとして数える）、ライン先頭はライン内位置0。
+// 測定（v3.443ブック・one_point_split_work、帯67の1点買い1,560R・82.5円/点）:
+// 複合は発動700R・的中3件・9.3円/点・差し引き+63,460円（前半+28,140/後半+35,320と
+// 両半プラス）・トントン+17・全ハズレ+2。残る860Rは142.1円/点で、万車53,670円と
+// 高熱4件が全部残る。②-①-①単独は267R・的中0、3着ライン先頭単独は493R・的中3件・
+// 13.3円/点・トントン+16。走査で見つけた分割のため釣り色の留保あり。
+// 3連複専用枠の生成後に切るため3連複は痩せない。2車単・単勝・帯89・ガールズは不触。
+// ゼロ化ガードなし（切ったレースの3連単は0点になるのが設計）。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7
+    && (selected || []).length + (selectTrifecta || []).length === 1) {
+const lineOf444 = {}, posOf444 = {};
+(res.lineSummaryList || []).forEach((g, gi) => (g.members || []).forEach((m, pi) => {
+  lineOf444[Number(m.car)] = gi; posOf444[Number(m.car)] = pi;
+}));
+const arr444 = (selected || []).length === 1 ? selected : selectTrifecta;
+const t444 = (Array.isArray(arr444[0]) ? arr444[0] : String(arr444[0]).split('-')).map(Number);
+if (t444.length === 3
+    && ((lineOf444[t444[0]] === 1 && lineOf444[t444[1]] === 0 && lineOf444[t444[2]] === 0)
+        || posOf444[t444[2]] === 0)) arr444.splice(0, 1);
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12023,8 +12048,8 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (mainExa443.has(ke
     })();
 
 
-    const APP_RELEASE_VERSION = '3.443-20261216';
-    const APP_RELEASE_LABEL = '更新版 v3.443';
+    const APP_RELEASE_VERSION = '3.444-20261216';
+    const APP_RELEASE_LABEL = '更新版 v3.444';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
