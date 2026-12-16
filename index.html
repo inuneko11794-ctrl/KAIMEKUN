@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.457</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.458</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.457 · 2026/12/17</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.458 · 2026/12/17</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11086,6 +11086,67 @@ if (thirds457.length) {
 }
 }
 } catch (e) {}
+// 両半プラス本命10件一括組み込み（v3.458、カレッタ決定
+// 「本命10件全部組み込んで、専門監視員も雇って♪」・DNA #151）:
+// 走査20,426件から「前後半とも差し引きプラス・的中10件以上・
+// 最大1件除き100円/点超え」で絞った10件（payout_band_5k_work/
+// report_both_halves_candidates.md、v3.456ブック・25,477R）。
+// ①帯67 T0 △-✕-▲ ②帯67 T1 既存ペア×3着✖
+// ③帯89 T3 ◯-△ペア×既存3着集合 ④帯67 T3・三分 既存ペア×3着⑳
+// ⑤帯67 T0 ⑳-◯-◎ ⑥帯67 T3 ◎-☆-◯
+// ⑦帯67 超堅 ◎-✖ペア×既存3着集合 ⑧帯67 T3 ◎-⑳-✕
+// ⑨帯67 T1 △-▲-◎ ⑩帯67 T1 ◎-△-▲
+// 既存ペア・既存3着集合は本ブロック開始時点の現行3連単
+// （本線＋厳選）のスナップショットで、追加同士が連鎖して
+// 膨らまないようにする。重複点は除く。厳選には入れず本線のみ。
+// 三分は2車以上ラインが3本。留保: 走査最大値級で釣り色が強く、
+// 合算の過去成績は未来の期待値として読めない。今後の方式として
+// 組み込み監視員が合体のたび累計・比率で見張り、効かなくなったら
+// 外す・増えたら追加する。2車単・単勝・3連複・ガールズ・
+// 対象外の帯/荒れ度は不触。
+try {
+if (!res.isGirlsRace) {
+const n458 = (res.entries || []).length;
+const tier458 = chaosTierOf(res).tier;
+const band67_458 = n458 >= 6 && n458 <= 7;
+const band89_458 = n458 >= 8;
+const byMark458 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) (byMark458[e.mark] = byMark458[e.mark] || []).push(Number(e.car)); });
+const have458 = new Set(), pairs458 = [], thirds458 = [];
+[selected, selectTrifecta].forEach(arr => (arr || []).forEach(t => {
+  const a = (Array.isArray(t) ? t : String(t).split('-')).map(Number);
+  if (a.length >= 3) {
+    have458.add(a.slice(0, 3).join('-'));
+    const pk = a[0] + '-' + a[1];
+    if (!pairs458.includes(pk)) pairs458.push(pk);
+    if (!thirds458.includes(a[2])) thirds458.push(a[2]);
+  }
+}));
+const add458 = (a, b, c) => {
+  if (a === b || b === c || a === c) return;
+  const k = a + '-' + b + '-' + c;
+  if (!have458.has(k)) { have458.add(k); selected.push([a, b, c]); }
+};
+const triple458 = (m1, m2, m3) => {
+  (byMark458[m1] || []).forEach(a => (byMark458[m2] || []).forEach(b => (byMark458[m3] || []).forEach(c => add458(a, b, c))));
+};
+const pairThirds458 = (m1, m2) => {
+  (byMark458[m1] || []).forEach(a => (byMark458[m2] || []).forEach(b => thirds458.forEach(c => add458(a, b, c))));
+};
+const pairsMark458 = m3 => {
+  pairs458.forEach(pk => { const [a, b] = pk.split('-').map(Number); (byMark458[m3] || []).forEach(c => add458(a, b, c)); });
+};
+if (band67_458 && tier458 === 0) { triple458('△', '✕', '▲'); triple458('⑳', '◯', '◎'); }
+if (band67_458 && tier458 === 1) { pairsMark458('✖'); triple458('△', '▲', '◎'); triple458('◎', '△', '▲'); }
+if (band89_458 && tier458 === 3) { pairThirds458('◯', '△'); }
+if (band67_458 && tier458 === 3) {
+  const multi458 = (res.lines || []).filter(g => (g || []).length >= 2).length;
+  if (multi458 === 3) pairsMark458('⑳');
+  triple458('◎', '☆', '◯'); triple458('◎', '⑳', '✕');
+}
+if (band67_458 && tier458 === -1) { pairThirds458('◎', '✖'); }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12657,8 +12718,8 @@ if (thirds457.length) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.457-20261217';
-    const APP_RELEASE_LABEL = '更新版 v3.457';
+    const APP_RELEASE_VERSION = '3.458-20261217';
+    const APP_RELEASE_LABEL = '更新版 v3.458';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
