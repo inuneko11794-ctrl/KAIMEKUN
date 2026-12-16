@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.452</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.453</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.452 · 2026/12/16</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.453 · 2026/12/16</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10760,6 +10760,130 @@ if (n452 <= 7 && lineup452.length >= 5 && mark452[lineup452[4]] === '☆') {
 }
 }
 } catch (e) {}
+// ◎なしワイド変形の芽3件を組み込み（v3.453、カレッタ決定
+// 「芽3つ全部、買い目に組み込んで」「その点数増量なら入れたほうが得だと思う」・DNA #146）:
+// ◎なしワイド2点を3連複・2車単に形を変えて◎着外時に補えるかの測定
+// （wide_ticket_work/report_transform.md、v3.452ブック・全リプレイ25,477R）で、
+// 全レース形はどれも盤面Δを払い過ぎ、条件付き走査（帯67 2,974件・帯89 2,793件＋
+// 1点変形）で両半プラス・最大除きでも残った芽3件を、監視ではなく即組み込む。
+// ワイド辺の定義は測定と同一: A=◎を含まない同ライン辺を
+// （本線＋厳選2車単ペアに含まれる辺優先→印ランク合計小→車番順）で並べた上位2本、
+// I=A1辺目と◯△・◯✕系（◎なし印上位3車の1-2・1-3辺）の重複潰し上位2本。
+// 印ランクは◎0◯1△2✕3⑳4●5▲6✖7☆8★9T10星11（帯89の☽8☾9）。
+// 芽1（帯67・T3×◎◯別ライン）: A2辺の和集合から強い3車（ランク小さい順）の
+//   3連複1点を専用枠へ未購入分だけ追加。発動1,051R・追加1,051点・的中52件・
+//   133.6円/点・Δ+35,310円（前半+21,610/後半+13,700、最大除き+23,800円、
+//   表示集合判定でも+29,180円）・トントン+28・全ハズレ−38。
+//   T2/T3からT3へ絞った後付け形で四半期は2/4マイナス。
+// 芽2（帯89・◎が①ライン以外）: A1辺目を番手順（ライン内位置の後ろ側を頭）
+//   2車単1点を本線2車単へ未購入分だけ追加。発動805R・追加805点・的中55件・
+//   169.8円/点・Δ+56,160円（前半+36,090/後半+20,070、最大除き+21,970円）・
+//   トントン+10・全ハズレ−34。条件は後付け。出荷形では2車単頭の単勝補充が
+//   増えるレースがあり得る（単勝払戻はリプレイに無く盤面測定対象外）。
+// 芽3（帯67・潜行ラインなし）: I2辺の和集合が4車のとき、ランク合計8以上の
+//   3車組を専用枠へ未購入分だけ追加。発動313R・追加855点・的中25件・
+//   132.2円/点・Δ+27,490円（前半+22,260/後半+5,230、四半期全部プラス、
+//   最大除き+6,330円、表示判定でも+27,550円）・トントン+6・全ハズレ−15。
+//   発動が薄く走査最大値級。
+// 留保: 3件とも条件や形を同じデータで選んだ走査結果で釣り色が強く、
+// 過去の円/点は未来の期待値として読めない。◎着外の全ハズレ救済率は芽でも
+// 1割前後で、保険として補い切れる形ではない。
+// 3連複の追加は専用枠（trioSpecial）への未購入分のみで、追加組がtrioDropに
+// あれば外して買える形にする（測定盤面Bの定義に合わせる）。厳選には入れない。
+// 3連単・単勝・ガールズは不触。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 9) {
+const n453 = (res.entries || []).length;
+const tier453 = chaosTierOf(res).tier;
+const mark453 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) mark453[Number(e.car)] = e.mark; });
+const RANK453 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'☽':8,'☾':9};
+const rank453 = c => (RANK453[mark453[c]] ?? 9);
+const cars453 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
+const carOf453 = m => { const cs = cars453.filter(c => mark453[c] === m); return cs.length ? cs[0] : null; };
+const maru453 = carOf453('◎'), om453 = carOf453('◯');
+const pos453 = {}, lineId453 = {};
+(res.lines || []).forEach((g, gi) => { (g || []).forEach((c, pi) => { pos453[Number(c)] = [gi, pi]; lineId453[Number(c)] = gi; }); });
+const pk453 = (a, b) => a < b ? [a, b] : [b, a];
+const exaPairs453 = new Set(), exaHave453 = new Set();
+[...(exacta || []), ...(selectExacta || [])].forEach(t => {
+  const a = (Array.isArray(t) ? t : String(t).split('-')).map(Number);
+  if (a.length >= 2) { exaPairs453.add(pk453(a[0], a[1]).join('-')); exaHave453.add(a[0] + '-' + a[1]); }
+});
+const sameEdges453 = [];
+(res.lines || []).forEach(g => {
+  const ms = (g || []).map(Number);
+  for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
+    if (ms[i] === maru453 || ms[j] === maru453) continue;
+    sameEdges453.push(pk453(ms[i], ms[j]));
+  }
+});
+sameEdges453.sort((e1, e2) => {
+  const in1 = exaPairs453.has(e1.join('-')) ? 1 : 0, in2 = exaPairs453.has(e2.join('-')) ? 1 : 0;
+  if (in1 !== in2) return in2 - in1;
+  const s1 = rank453(e1[0]) + rank453(e1[1]), s2 = rank453(e2[0]) + rank453(e2[1]);
+  if (s1 !== s2) return s1 - s2;
+  return e1[0] - e2[0] || e1[1] - e2[1];
+});
+const edgesA453 = sameEdges453.slice(0, 2);
+let edgesI453 = [];
+if (om453 !== null && carOf453('△') !== null && carOf453('✕') !== null) {
+  const byRank453 = cars453.filter(c => c !== maru453).sort((a, b) =>
+    rank453(a) - rank453(b)
+    || ((pos453[a] || [9, 9])[0] - (pos453[b] || [9, 9])[0])
+    || ((pos453[a] || [9, 9])[1] - (pos453[b] || [9, 9])[1])
+    || a - b);
+  const t453 = byRank453.slice(0, 3);
+  const cand453 = [...edgesA453.slice(0, 1)];
+  if (t453.length >= 3) { cand453.push(pk453(t453[0], t453[1])); cand453.push(pk453(t453[0], t453[2])); }
+  const seen453 = new Set();
+  cand453.forEach(e => { const k = e.join('-'); if (!seen453.has(k)) { seen453.add(k); edgesI453.push(e); } });
+  edgesI453 = edgesI453.slice(0, 2);
+}
+const union453 = es => es.length === 2 ? [...new Set([...es[0], ...es[1]])].sort((a, b) => a - b) : [];
+const trioHave453 = new Set((trioSpecial282 || []).map(t =>
+  (Array.isArray(t) ? t : String(t).split('-')).map(Number).slice(0, 3).sort((a, b) => a - b).join('-')));
+const addTrio453 = cs => {
+  const s = [...cs].sort((a, b) => a - b), k = s.join('-');
+  if (trioHave453.has(k)) return;
+  trioHave453.add(k);
+  trioSpecial282.push(s);
+  for (let i = trioDrop406.length - 1; i >= 0; i--) if (trioDrop406[i] === k) trioDrop406.splice(i, 1);
+};
+// 芽1: 帯67・T3×◎◯別ライン、A和集合・強い3車
+if (n453 <= 7 && tier453 === 3 && maru453 !== null && om453 !== null
+    && lineId453[maru453] !== lineId453[om453]) {
+  const u = union453(edgesA453);
+  if (u.length >= 3) {
+    const strong = [...u].sort((a, b) => rank453(a) - rank453(b)).slice(0, 3);
+    addTrio453(strong);
+  }
+}
+// 芽3: 帯67・潜行なし、I和集合4車・ランク合計≧8
+if (n453 <= 7) {
+  const senkou453 = (res.lines || []).some(g => (g || []).length >= 2
+    && (g || []).every(c => ['☆', '★', '星', 'T'].includes(mark453[Number(c)])));
+  if (!senkou453) {
+    const u = union453(edgesI453);
+    if (u.length === 4) {
+      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) for (let k = j + 1; k < 4; k++) {
+        const t = [u[i], u[j], u[k]];
+        if (t.reduce((sum, c) => sum + rank453(c), 0) >= 8) addTrio453(t);
+      }
+    }
+  }
+}
+// 芽2: 帯89・◎①ライン以外、A1辺目・番手順2車単
+if (n453 >= 8 && maru453 !== null && lineId453[maru453] >= 1 && edgesA453.length) {
+  const e = edgesA453[0];
+  const ordered = [...e].sort((a, b) =>
+    ((pos453[b] || [9, 9])[1] - (pos453[a] || [9, 9])[1])
+    || rank453(a) - rank453(b) || a - b);
+  const k = ordered.join('-');
+  if (!exaHave453.has(k)) { exaHave453.add(k); exacta.push(ordered); }
+}
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12331,8 +12455,8 @@ if (n452 <= 7 && lineup452.length >= 5 && mark452[lineup452[4]] === '☆') {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.452-20261216';
-    const APP_RELEASE_LABEL = '更新版 v3.452';
+    const APP_RELEASE_VERSION = '3.453-20261216';
+    const APP_RELEASE_LABEL = '更新版 v3.453';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
