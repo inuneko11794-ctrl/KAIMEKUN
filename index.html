@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.446</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.447</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.446 · 2026/12/16</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.447 · 2026/12/16</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10506,66 +10506,80 @@ for (let i = (selectExacta || []).length - 1; i >= 0; i--) if (is445(selectExact
 }
 }
 } catch (e) {}
-// ワイド→3連複昇格ハイブリッド（v3.446、カレッタ決定「やりましょう」・DNA #139）:
-// 両帯・非ガールズで3連複専用枠（trioSpecial）を「同ライン辺優先・上位1点」＋
-// 「現行枠はT2/T3だけ残す」形に置換する。上位1点は全3連複候補を
-// （同ライン辺の数→本線＋厳選2車単ペア辺の数→印の強さ）で並べた1点で、
-// 実態は87%が同ライン3台の△閉包（ワイドの辺が3本閉じる3台）。
-// 測定（wide_trio_promote_work、v3.445ブック・盤面=本線＋厳選2車単・3連単＋
-// trioSpecial重複潰し集合）: 帯67は1.56点/R・的中5,656・79.1円/点・中央値270円、
-// 現行比Δ+1,113,100円（前半+606,680/後半+506,420と両半プラス）・トントン+251・
-// 全ハズレ−2,448。帯89は3.12点/R・的中430・95.7円/点・中央値590円、
-// Δ+256,410円（前半+133,100/後半+123,310）・トントン+73・全ハズレ−97。
-// 純置換（上位1点のみ）は帯67Δ+1,469,590円・帯89Δ+296,930円と収支は上だが、
-// カレッタは「当たらないよりはいい」でトントン・全ハズレ救済を買うハイブリッドを選択。
-// 辺スコアの並べ方は走査で作った形のため釣り色の留保あり。帯67の上位1点単独は
-// 82.9円/点で安い保険（中央値250円）、帯89は103.3円/点で全部削除をも上回る。
+// ワイド→3連複昇格ハイブリッド＋安くない上位1点（v3.446 DNA #139／v3.447 DNA #140、
+// カレッタ決定「やりましょう」「組み込もう」）:
+// 両帯・非ガールズで3連複専用枠（trioSpecial）を「安くない上位1点」＋
+// 「現行枠はT2/T3だけ残す」形に置換する。上位1点の候補は
+// 同ライン辺1本以上かつ印ランク合計（◎0◯1△2✕3⑳4●5▲6✖7☆8★9T10星11、
+// 帯89の☽8☾9）8以上の組に限り、その中を（同ライン辺の数→本線＋厳選2車単
+// ペア辺の数→印の強さ）で並べた1点。候補が無いレースは上位1点なし
+// （T2/T3の現行枠だけ残る）。
+// 経緯: v3.446の上位1点（全候補から同ライン辺優先）は帯67 82.9円/点・
+// 中央値250円の安い保険だった。カレッタ「ワイド深掘りたいね…安くない3連複も
+// 掘れたら完璧」「トントンは予想が当たらないうちの保険」「今は昔より点数低くて
+// しかも当たるんだからトントンの重要性は昔より減ってる」で、安い側を候補から
+// 外す形に組み替えた。
+// 測定（wide_trio_expensive_work、v3.445ブック・盤面=本線＋厳選2車単・3連単＋
+// trioSpecial重複潰し集合）: 安くない上位1点単独は帯67 1.00点/R・的中1,401・
+// 83.1円/点・中央値1,000円（前半85.0/後半81.3）、帯89 1.00点/R・的中125・
+// 98.5円/点・中央値1,480円（前半85.5/後半111.5と割れあり）。
+// ハイブリッド（安くない上位1点＋現行枠T2/T3）は帯67 1.56点/R・的中1,989・
+// 79.0円/点・中央値940円で、v3.446ハイブリッド比 盤面Δ−4,390円とほぼ同額、
+// トントン−178・全ハズレ+2,378（収支は同じで的中の置き場所が安い側から
+// 高い側へ移る交換）。帯89は3.13点/R・的中196・94.4円/点・中央値1,865円、
+// v3.446比 Δ−10,370円・トントン−37・全ハズレ+77。
+// 閾値8は走査で選んだ数字（7〜9はほぼ同じ姿で崖ではない）ため釣り色の留保あり。
 // 上位1点が trioDrop（v3.406残る側絞り）に入っていた場合はそこから外して買える形にする。
 // T2/T3で残す現行枠分の trioDrop は従来どおり（表示・コピーの3連複集合は
 // 3連単由来の組＋trioSpecial−trioDrop で、測定盤面とは定義が異なる点に注意）。
 // 2車単・3連単・単勝・ガールズは不触。
 try {
 if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 9) {
-const tier446 = chaosTierOf(res).tier;
-const mark446 = {};
-(res.entries || []).forEach(e => { if (e && e.mark) mark446[Number(e.car)] = e.mark; });
-const RANK446 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'☽':8,'☾':9};
-const pairKey446 = (a, b) => a < b ? a + '-' + b : b + '-' + a;
-const exaPairs446 = new Set();
+const tier447 = chaosTierOf(res).tier;
+const mark447 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) mark447[Number(e.car)] = e.mark; });
+const RANK447 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'☽':8,'☾':9};
+const pairKey447 = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+const exaPairs447 = new Set();
 [...(exacta || []), ...(selectExacta || [])].forEach(t => {
   const a = Array.isArray(t) ? t : String(t).split('-');
-  if (a.length >= 2) exaPairs446.add(pairKey446(Number(a[0]), Number(a[1])));
+  if (a.length >= 2) exaPairs447.add(pairKey447(Number(a[0]), Number(a[1])));
 });
-const samePairs446 = new Set();
+const samePairs447 = new Set();
 (res.lineSummaryList || []).forEach(g => {
   const ms = (g.members || []).map(m => Number(m.car));
-  for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) samePairs446.add(pairKey446(ms[i], ms[j]));
+  for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) samePairs447.add(pairKey447(ms[i], ms[j]));
 });
-const cars446 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
-let best446 = null, bestScore446 = null;
-for (let i = 0; i < cars446.length; i++) for (let j = i + 1; j < cars446.length; j++) for (let k = j + 1; k < cars446.length; k++) {
-  const t = [cars446[i], cars446[j], cars446[k]];
-  const es = [pairKey446(t[0], t[1]), pairKey446(t[0], t[2]), pairKey446(t[1], t[2])];
-  const score = [es.filter(e => samePairs446.has(e)).length,
-                 es.filter(e => exaPairs446.has(e)).length,
-                 -t.reduce((sum, c) => sum + (RANK446[mark446[c]] ?? 9), 0)];
-  if (!bestScore446 || score[0] > bestScore446[0]
-      || (score[0] === bestScore446[0] && (score[1] > bestScore446[1]
-      || (score[1] === bestScore446[1] && score[2] > bestScore446[2])))) {
-    best446 = t; bestScore446 = score;
+const cars447 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
+let best447 = null, bestScore447 = null;
+for (let i = 0; i < cars447.length; i++) for (let j = i + 1; j < cars447.length; j++) for (let k = j + 1; k < cars447.length; k++) {
+  const t = [cars447[i], cars447[j], cars447[k]];
+  const es = [pairKey447(t[0], t[1]), pairKey447(t[0], t[2]), pairKey447(t[1], t[2])];
+  const sameCount447 = es.filter(e => samePairs447.has(e)).length;
+  const rankSum447 = t.reduce((sum, c) => sum + (RANK447[mark447[c]] ?? 9), 0);
+  if (sameCount447 < 1 || rankSum447 < 8) continue;
+  const score = [sameCount447,
+                 es.filter(e => exaPairs447.has(e)).length,
+                 -rankSum447];
+  if (!bestScore447 || score[0] > bestScore447[0]
+      || (score[0] === bestScore447[0] && (score[1] > bestScore447[1]
+      || (score[1] === bestScore447[1] && score[2] > bestScore447[2])))) {
+    best447 = t; bestScore447 = score;
   }
 }
-if (best446) {
-  const keep446 = new Map();
-  const add446 = t => {
+{
+  const keep447 = new Map();
+  const add447 = t => {
     const cs = (Array.isArray(t) ? t : String(t).split('-')).map(Number).slice(0, 3).sort((a, b) => a - b);
-    if (cs.length === 3) keep446.set(cs.join('-'), cs);
+    if (cs.length === 3) keep447.set(cs.join('-'), cs);
   };
-  add446(best446);
-  if (tier446 >= 2) (trioSpecial282 || []).forEach(add446);
-  trioSpecial282 = [...keep446.values()];
-  const topKey446 = best446.join('-');
-  for (let i = trioDrop406.length - 1; i >= 0; i--) if (trioDrop406[i] === topKey446) trioDrop406.splice(i, 1);
+  if (best447) add447(best447);
+  if (tier447 >= 2) (trioSpecial282 || []).forEach(add447);
+  trioSpecial282 = [...keep447.values()];
+  if (best447) {
+    const topKey447 = best447.join('-');
+    for (let i = trioDrop406.length - 1; i >= 0; i--) if (trioDrop406[i] === topKey447) trioDrop406.splice(i, 1);
+  }
 }
 }
 } catch (e) {}
@@ -12140,8 +12154,8 @@ if (best446) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.446-20261216';
-    const APP_RELEASE_LABEL = '更新版 v3.446';
+    const APP_RELEASE_VERSION = '3.447-20261216';
+    const APP_RELEASE_LABEL = '更新版 v3.447';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
