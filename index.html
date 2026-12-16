@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.453</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.454</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.453 · 2026/12/16</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.454 · 2026/12/16</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10884,6 +10884,44 @@ if (n453 >= 8 && maru453 !== null && lineId453[maru453] >= 1 && edgesA453.length
 }
 }
 } catch (e) {}
+// 帯67・位置③以降の◎◯両含み3連単カット（v3.454、カレッタ決定「切ろう」・DNA #147）:
+// ◎先頭・◯番手の二車測定（maru_circle_pair_work/report.md、v3.453ブック・
+// 全リプレイ25,477R）で、◎◯ラインが位置③以降（帯67 1,403R）のときだけ
+// ◎◯両含み3連単（本線＋厳選）2,391点が的中57件・42.5円/点と薄く、
+// 切除で盤面Δ+137,510円（前半+87,130/後半+50,380と両半プラス）・
+// トントン−1・全ハズレ+46。位置①②の切除はΔ−374,600円と正反対で、
+// 中身はx-◎-◯（③のみ799点・的中1・9.3円/点）とx-◯-◎（157点・的中0）が中心。
+// 四半期・荒れ度・ライン長でも全部プラス、的中57件の最大11,120円で大物依存なし。
+// 帯89の③以降は122R・切除Δ−4,300円で割れるため帯67だけ。2車単・単勝・
+// 3連複・ガールズは不触。ゼロ化ガードなし（測定の定義どおり）。
+// 留保: 位置③以降という切り方は条件走査の中で見つけたもので、
+// 同じデータで測っている。過去の差し引きは未来の期待値として読めない。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+  const mark454 = {};
+  (res.entries || []).forEach(e => { if (e && e.mark) mark454[Number(e.car)] = e.mark; });
+  const carOf454 = m => {
+    const cs = Object.keys(mark454).map(Number).filter(c => mark454[c] === m).sort((a, b) => a - b);
+    return cs.length ? cs[0] : null;
+  };
+  const maru454 = carOf454('◎'), om454 = carOf454('◯');
+  const pos454 = {};
+  (res.lines || []).forEach((g, gi) => { (g || []).forEach((c, pi) => { pos454[Number(c)] = [gi, pi]; }); });
+  if (maru454 !== null && om454 !== null && pos454[maru454] && pos454[om454]
+      && pos454[maru454][1] === 0 && pos454[maru454][0] === pos454[om454][0]
+      && pos454[om454][1] === 1 && pos454[maru454][0] >= 2) {
+    const cut454 = arr => {
+      if (!Array.isArray(arr)) return;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        const a = (Array.isArray(arr[i]) ? arr[i] : String(arr[i]).split('-')).map(Number);
+        if (a.includes(maru454) && a.includes(om454)) arr.splice(i, 1);
+      }
+    };
+    cut454(selected);
+    cut454(selectTrifecta);
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12455,8 +12493,8 @@ if (n453 >= 8 && maru453 !== null && lineId453[maru453] >= 1 && edgesA453.length
     })();
 
 
-    const APP_RELEASE_VERSION = '3.453-20261216';
-    const APP_RELEASE_LABEL = '更新版 v3.453';
+    const APP_RELEASE_VERSION = '3.454-20261216';
+    const APP_RELEASE_LABEL = '更新版 v3.454';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
