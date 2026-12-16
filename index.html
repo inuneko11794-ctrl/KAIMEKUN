@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.448</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.449</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.448 · 2026/12/16</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.449 · 2026/12/16</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -10577,6 +10577,41 @@ for (let i = 0; i < cars447.length; i++) for (let j = i + 1; j < cars447.length;
 }
 }
 } catch (e) {}
+// 印組み合わせ3件カット（v3.449、カレッタ決定「切って次点も切ってもう１個行こう」・DNA #142）:
+// 帯67・非ガールズで、本線＋厳選3連単から荒れ度別の印トリプルを除去する。
+// T0: △-◯-◎／T2: ◯-△-▲／T3: ◎-△-☆。
+// 測定（mark_formation_cut_work、v3.448ブック・帯67 23,042R）: 印組み合わせの
+// 赤い所は弱印ではなく強い印同士の安い並び替え（SSC 97.8・SSS 100.9円/点）に集中。
+// △-◯-◎は2026-12-07に一括カットして巻き戻した「安い並び9種」の生き残りで、
+// 「1パターンずつ検証して再実施」の約束の対象。今回はまずT0だけ切る形で検証し、
+// 次点・もう1個もカレッタが続けて実施を決定した。
+// T0 △-◯-◎: 1,652点・的中43件・50.7円/点・中央値1,780円・差し引き+81,450円
+// （前半33/後半68円/点と両半プラス、トントン−23・全ハズレ+43）。
+// T2 ◯-△-▲: 1,061点・的中10件・56.5円/点・中央値6,080円・差し引き+46,160円
+// （前半66/後半46円/点、トントン+1・全ハズレ+4と姿が良い）。
+// T3 ◎-△-☆: 565点・的中6件・61.4円/点・中央値4,805円・差し引き+21,800円
+// （前半67/後半57円/点、トントン±0）。
+// 3件合算は除去3,278点・失う的中59件/178,390円・差し引き+149,410円。
+// 薄い組み合わせを束ねて切る試算（18種・Δ+602,880円・トントン−259）は
+// 走査選択の釣り色が強く物差し止まりで、今回は検証済みの3件だけ。
+// 2車単・3連複・単勝・他荒れ度・帯89・ガールズは不触。ゼロ化ガードなし。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+const tier449 = chaosTierOf(res).tier;
+const pat449 = tier449 === 0 ? ['△','◯','◎']
+  : tier449 === 2 ? ['◯','△','▲']
+  : tier449 === 3 ? ['◎','△','☆'] : null;
+if (pat449) {
+const mark449 = {};
+(res.entries || []).forEach(e => { if (e && e.mark) mark449[Number(e.car)] = e.mark; });
+const is449 = t => { const a = Array.isArray(t) ? t : String(t).split('-');
+  return a.length >= 3 && mark449[Number(a[0])] === pat449[0]
+    && mark449[Number(a[1])] === pat449[1] && mark449[Number(a[2])] === pat449[2]; };
+for (let i = (selected || []).length - 1; i >= 0; i--) if (is449(selected[i])) selected.splice(i, 1);
+for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (is449(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+}
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12148,8 +12183,8 @@ for (let i = 0; i < cars447.length; i++) for (let j = i + 1; j < cars447.length;
     })();
 
 
-    const APP_RELEASE_VERSION = '3.448-20261216';
-    const APP_RELEASE_LABEL = '更新版 v3.448';
+    const APP_RELEASE_VERSION = '3.449-20261216';
+    const APP_RELEASE_LABEL = '更新版 v3.449';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
