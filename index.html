@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.462</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.463</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.462 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.463 · 2026/12/18</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11876,6 +11876,23 @@ cut461(selectExacta);
     let pendingSelectMode = false;
     const pendingSelected = new Set();
     let pendingSuppressClickUntil = 0;
+    // 買わない推奨（v3.463・表示専用）: 対象レースに印だけ出す。買い目・判定・学習には触れない。
+    function noBuyMarkOf(r) {
+      try {
+        const n = (r.entries || []).length;
+        if (n < 6 || n > 7) return false;
+        const cs = chaosSummaryForRace(r);
+        if (!cs || cs.girls) return false;
+        const shape = (r.lines || []).map(g => g.length).sort((a, b) => b - a).join('-');
+        if (cs.tier === 0 && shape === '3-2-1-1') return true;
+        if (cs.tier === -1 && shape === '4-2-1') return true;
+        if (cs.tier === 0 && shape === '4-2-1') return true;
+        const hour = parseInt(String(r.startTime || '').slice(0, 2), 10);
+        if (cs.tier === 0 && hour >= 21 && String(r.id || '').includes('A級チ')) return true;
+        return false;
+      } catch (e) { return false; }
+    }
+    const NO_BUY_BADGE = ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-500/50">🚫 買わない推奨</span>';
     function renderTicketSheet() {
       const panel = document.getElementById('ticketSheetPanel');
       if (!panel) return;
@@ -11922,7 +11939,8 @@ cut461(selectExacta);
         let starN = null;
         try { starN = starForRace(analyzeRace(r), t); } catch (e) {}
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + '</div>';
+        const nb = noBuyMarkOf(r);
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (nb ? NO_BUY_BADGE : '') + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -11934,6 +11952,7 @@ cut461(selectExacta);
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) lines.push('星' + starN);
+        if (nb) lines.push('🚫買わない推奨');
         texts.push(lines.join('\n'));
         return h;
       }).join('');
@@ -12142,8 +12161,9 @@ cut461(selectExacta);
             if (cs.girls) face = '対象外';
             else { face = faces[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); }
           }
-          cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span></div>';
-          ctexts.push(r.id + ' ' + face);
+          const nbC = noBuyMarkOf(r);
+          cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span>' + (nbC ? NO_BUY_BADGE : '') + '</div>';
+          ctexts.push(r.id + ' ' + face + (nbC ? ' 🚫買わない推奨' : ''));
         }
         panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🌩️ 未入力 ' + list.length + '件（荒れ度順）</div>' + pendingModeBtnsHtml() + cHtml;
         wirePendingModeBtns(panel);
@@ -12183,7 +12203,8 @@ cut461(selectExacta);
             stexts.push('―― ' + gLabel + ' ――');
           }
           const trioSb = trioUnifiedTokens(t).map(x => x.str);
-          let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + '</div>';
+          const nbSb = noBuyMarkOf(r);
+          let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (nbSb ? NO_BUY_BADGE : '') + '</div>';
           h += rowSb('3連単', fmtSb(t.trifecta, 'tri'));
           h += rowSb('2車単', fmtSb(t.exacta, 'exa'));
           h += rowSb('3連複', trioSb.join('　'));
@@ -12196,6 +12217,7 @@ cut461(selectExacta);
           if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
           if (bk) lines.push('星' + bk);
+          if (nbSb) lines.push('🚫買わない推奨');
           stexts.push(lines.join('\n'));
         }
         panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">⭐ 未入力 ' + list.length + '件（星順一覧）</div>' + pendingModeBtnsHtml() + sHtml;
@@ -12216,7 +12238,8 @@ cut461(selectExacta);
         try { t = ensureRaceTickets(r); } catch (e) {}
         if (!t) continue;
         const trio = trioUnifiedTokens(t).map(x => x.str);
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + '</div>';
+        const nbP = noBuyMarkOf(r);
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (nbP ? NO_BUY_BADGE : '') + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -12231,6 +12254,7 @@ cut461(selectExacta);
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starP) lines.push('星' + starP);
+        if (nbP) lines.push('🚫買わない推奨');
         texts.push(lines.join('\n'));
       }
       panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🕐 未入力 ' + list.length + '件（発走時刻順）</div>' + pendingModeBtnsHtml() + htmlOut;
@@ -12950,8 +12974,8 @@ cut461(selectExacta);
     })();
 
 
-    const APP_RELEASE_VERSION = '3.462-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.462';
+    const APP_RELEASE_VERSION = '3.463-20261218';
+    const APP_RELEASE_LABEL = '更新版 v3.463';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
