@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.460</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.461</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.460 · 2026/12/17</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.461 · 2026/12/17</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11199,6 +11199,112 @@ if (prefKnown459) {
 }
 }
 } catch (e) {}
+// ガールズ点数削減（v3.461、カレッタ決定
+// 「薄ペア2種＋キャップ20＋最低4点保証で組み込もう♪」・DNA #154）:
+// ガールズ2車単の点数削減測定（girls_row6_work/report_slim.md・
+// report_cap20.md、合体分ガールズ200R・v3.460ブック、盤面=
+// 本線＋厳選2車単・3連単union 24.76点/R）で、①薄い印ペア2種
+// （◯→✕ 155点・的中1・11.7円/点／✕→◎ 156点・的中1・
+// 21.8円/点）を先に切り、②盤面キャップ20点（3連単は切らず
+// 2車単上限=20−3連単点数、残す順序は厳選優先→表示行順→
+// 生成順）に2車単最低4点保証を付けた形が一番交換が良く、
+// 20.02点/R・差し引き+68,850円（前半+33,350/後半+35,500と
+// 両半プラス）・トントン42→46・補い中央値1.40→1.32倍・
+// 全額カバー63.1→57.0%。交換条件は全ハズレ12→30件・
+// 2車単的中率94.0→83.5%で、保険が薄くなる。留保: 母集団
+// 200Rのみ、薄ペアの的中は各1件、キャップ20点は18点で崖が
+// ある際どい最適点（in-sample）で未来特大の入り方で数万円
+// 単位で動く。通常レース・帯89・3連単・単勝・3連複は不触。
+// 行順は表示関数（compactTicketTokens）に依存させず、
+// v3.461時点の行の作り方を生成側の明示的優先順位として
+// 下に凍結する（表示仕様変更で買い目が変わらないため）。
+// 組み込み監視員の累計監視対象（2026-12-17合体から）。
+try {
+if (res.isGirlsRace) {
+const mark461 = {};
+(res.entries || []).forEach(e => { mark461[Number(e.car)] = e.mark; });
+const key461 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
+const mainKeys461 = [...new Set((exacta || []).map(key461))];
+const selKeys461 = [...new Set((selectExacta || []).map(key461))];
+const selSet461 = new Set(selKeys461);
+// 行順の優先順位（生成側で固定）: 裏表合体→フォーメーション
+// 合体→残り単品を初出順に並べた行番号。本線2車単（重複潰し、
+// 薄ペアカット前の並び）に対して付ける。
+const row461 = new Map();
+{
+  const remaining461 = new Map();
+  mainKeys461.forEach((k, i) => {
+    const p = k.split('-').map(Number);
+    if (p.length === 2) remaining461.set(k, { a: p[0], b: p[1], idx: i });
+  });
+  const groups461 = [];
+  const revDone461 = new Set();
+  for (const p of [...remaining461.values()]) {
+    if (p.a === p.b) continue;
+    const q = remaining461.get(p.b + '-' + p.a);
+    if (!q) continue;
+    const lo = Math.min(p.a, p.b), hi = Math.max(p.a, p.b), pk = lo + '-' + hi;
+    if (revDone461.has(pk)) continue;
+    revDone461.add(pk);
+    groups461.push({ idx: Math.min(p.idx, q.idx), keys: [p.a + '-' + p.b, q.a + '-' + q.b] });
+    remaining461.delete(p.a + '-' + p.b);
+    remaining461.delete(q.a + '-' + q.b);
+  }
+  const digits461 = set => [...set].sort((x, y) => x - y).join('');
+  while (remaining461.size) {
+    const secs461 = new Map();
+    for (const p of remaining461.values()) {
+      if (!secs461.has(p.a)) secs461.set(p.a, new Set());
+      secs461.get(p.a).add(p.b);
+    }
+    const firsts461 = [...secs461.keys()].sort((x, y) => x - y);
+    let best461 = null;
+    for (let mask = 1; mask < (1 << firsts461.length); mask++) {
+      const A = firsts461.filter((_, i) => mask & (1 << i));
+      let inter = null;
+      for (const a of A) inter = inter === null ? new Set(secs461.get(a)) : new Set([...inter].filter(x => secs461.get(a).has(x)));
+      const B = [...inter].filter(x => !A.includes(x)).sort((x, y) => x - y);
+      if (!((A.length >= 1 && B.length >= 2) || (A.length >= 2 && B.length >= 1))) continue;
+      const consumed = [];
+      for (const a of A) for (const b of B) consumed.push(a + '-' + b);
+      const minIdx = Math.min(...consumed.map(k => remaining461.get(k).idx));
+      const tok = digits461(A) + '-' + digits461(B);
+      const cand = { cov: consumed.length, minIdx, size: A.length + B.length, tok, consumed };
+      if (!best461 || cand.cov > best461.cov || (cand.cov === best461.cov && (cand.minIdx < best461.minIdx || (cand.minIdx === best461.minIdx && (cand.size < best461.size || (cand.size === best461.size && cand.tok < best461.tok)))))) best461 = cand;
+    }
+    if (!best461) break;
+    for (const k of best461.consumed) remaining461.delete(k);
+    groups461.push({ idx: best461.minIdx, keys: best461.consumed });
+  }
+  for (const p of remaining461.values()) groups461.push({ idx: p.idx, keys: [p.a + '-' + p.b] });
+  groups461.sort((x, y) => x.idx - y.idx);
+  groups461.forEach((g, i) => { for (const k of g.keys) row461.set(k, i + 1); });
+}
+// 1) 薄ペア2種カット（本線＋厳選unionから除去）→
+// 2) 盤面キャップ20点（3連単は切らず2車単上限=
+// 20−3連単点数、最低4点保証）。残す順序は厳選優先→
+// 行順→生成順（本線の初出順）。
+const triCount461 = new Set([...(selected || []), ...(selectTrifecta || [])].map(key461)).size;
+const pool461 = [...new Set([...mainKeys461, ...selKeys461])].filter(k => {
+  const p = k.split('-').map(Number);
+  const pair = mark461[p[0]] + '→' + mark461[p[1]];
+  return pair !== '◯→✕' && pair !== '✕→◎';
+});
+pool461.sort((x, y) => {
+  const sx = selSet461.has(x) ? 0 : 1, sy = selSet461.has(y) ? 0 : 1;
+  if (sx !== sy) return sx - sy;
+  const rx = row461.get(x) ?? 99, ry = row461.get(y) ?? 99;
+  if (rx !== ry) return rx - ry;
+  return mainKeys461.indexOf(x) - mainKeys461.indexOf(y);
+});
+const keep461 = new Set(pool461.slice(0, Math.max(4, 20 - triCount461)));
+const cut461 = arr => {
+  for (let i = arr.length - 1; i >= 0; i--) if (!keep461.has(key461(arr[i]))) arr.splice(i, 1);
+};
+cut461(exacta);
+cut461(selectExacta);
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12770,8 +12876,8 @@ if (prefKnown459) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.460-20261217';
-    const APP_RELEASE_LABEL = '更新版 v3.460';
+    const APP_RELEASE_VERSION = '3.461-20261217';
+    const APP_RELEASE_LABEL = '更新版 v3.461';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
