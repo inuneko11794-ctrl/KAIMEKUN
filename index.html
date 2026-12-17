@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.463</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.464</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.463 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.464 · 2026/12/18</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11309,6 +11309,51 @@ cut461(exacta);
 cut461(selectExacta);
 }
 } catch (e) {}
+
+// 買わない候補セルは◎→◯1点だけ（v3.464、カレッタ決定
+// 「え？！入れない理由がある？？笑」・DNA #155）:
+// 「買わない」検証（no_buy_work/report.md・report_one_point.md、
+// リプレイ帯67 23,042R・v3.462ブック・盤面B=本線+厳選
+// 2車単・3連単＋3連複専用枠）で両半マイナスの4セル
+// （A3×ミッドナイト×T0 1,044R・80.3円/点／T0×形3-2-1-1
+// 1,756R・94.1／超堅×形4-2-1 695R・82.3／T0×形4-2-1
+// 255R・72.6、重なり除去で合算3,603R・現行収支
+// −292,250円）を0点ではなく2車単◎→◯1点だけに置き換える。
+// 保険料は合算91,270円（25.3円/R、74.7円/点・的中1,075件）
+// で、0点改善+292,250円の約69%を残して全レース参加を保ち、
+// 現行比では収支+200,980円・トントン+566件。残す1点は
+// 主印ペア12通りで一番濃い◎→◯（◯→◎は73.9円/点）。
+// 対象レースは本線2車単◎→◯1点のみで、厳選2車単・
+// 本線/厳選3連単・3連複専用枠・単勝は空にする（選択可能には
+// 残さない。盤面定義の全部を1点に置き換える形）。
+// A3判定はタイトルの「A級チ」＋発走21時以降で、タイトルに
+// クラス表記が無いレースでは発動しない。帯89・ガールズ不触。
+// 留保: セルは走査由来を含み前半fit→後半検証で改善がほぼ
+// 消える系統。組み込み監視（W-18〜W-21から移行）で累計監視。
+try {
+const n464 = (res.entries || []).length;
+const shape464 = (race.lines || []).map(g => g.length).sort((a, b) => b - a).join('-');
+const hour464 = parseInt(String(race.startTime || '').slice(0, 2), 10);
+const target464 = !res.isGirlsRace && n464 >= 6 && n464 <= 7 && (
+  (tierOfRace === 0 && shape464 === '3-2-1-1') ||
+  (tierOfRace === -1 && shape464 === '4-2-1') ||
+  (tierOfRace === 0 && shape464 === '4-2-1') ||
+  (tierOfRace === 0 && hour464 >= 21 && String(race.id || '').includes('A級チ'))
+);
+if (target464) {
+  const hon464 = carByMarkShared['◎'], tai464 = carByMarkShared['◯'];
+  if (hon464 && tai464 && hon464 !== tai464) {
+    exacta.length = 0; exacta.push([hon464, tai464]);
+    selectExacta.length = 0;
+    selected.length = 0;
+    selectTrifecta.length = 0;
+    trioSpecial282 = [];
+    trioDrop406 = [];
+    win = [];
+    rakushoPicks.length = 0;
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -11320,7 +11365,9 @@ cut461(selectExacta);
       const triBuild=buildAutoTickets(race,{adaptiveSnapshot:{...adaptiveReasonPoints.tri}});
       // 出荷する2車単（exaBuild側）の頭が単勝に欠けていれば補う（券種別スナップショットの差で頭集合がずれた場合も、2車単の頭は必ず単勝に入る）
       const win=[...(triBuild.win||[])],winReasons=[...(triBuild.winReasons||[])],haveWin=new Set(win.map(Number));
-      (exaBuild.exacta||[]).forEach(t=>{const h=Number(t[0]);if(!haveWin.has(h)){haveWin.add(h);win.push(h);const r=(exaBuild.winReasons||[]).find(x=>String(x.ticket)===String(h));if(r)winReasons.push(r);}});
+      const onePoint464 = (()=>{try{const r464=analyzeRace(race),t464=chaosTierOf(r464).tier,n464=(race.entries||[]).length,sh464=(race.lines||[]).map(g=>g.length).sort((a,b)=>b-a).join('-'),h464=parseInt(String(race.startTime||'').slice(0,2),10);return !r464.isGirlsRace&&n464>=6&&n464<=7&&((t464===0&&sh464==='3-2-1-1')||(t464===-1&&sh464==='4-2-1')||(t464===0&&sh464==='4-2-1')||(t464===0&&h464>=21&&String(race.id||'').includes('A級チ')));}catch(e){return false;}})();
+      if (onePoint464) { win.length=0; winReasons.length=0; }
+      (onePoint464?[]:(exaBuild.exacta||[])).forEach(t=>{const h=Number(t[0]);if(!haveWin.has(h)){haveWin.add(h);win.push(h);const r=(exaBuild.winReasons||[]).find(x=>String(x.ticket)===String(h));if(r)winReasons.push(r);}});
       // 超堅の単勝3台キャップ（v3.347）: 券種別生成の頭補充で3台を超えた場合も、理論順の上位3台に絞る（buildAutoTickets側のキャップと対）
       try {
         let tierCap347 = null;
@@ -11876,7 +11923,7 @@ cut461(selectExacta);
     let pendingSelectMode = false;
     const pendingSelected = new Set();
     let pendingSuppressClickUntil = 0;
-    // 買わない推奨（v3.463・表示専用）: 対象レースに印だけ出す。買い目・判定・学習には触れない。
+    // 1点だけ表示（v3.464）: 買わない候補セル（DNA #155で◎→◯1点化）の対象レースに印を出す。
     function noBuyMarkOf(r) {
       try {
         const n = (r.entries || []).length;
@@ -11892,7 +11939,7 @@ cut461(selectExacta);
         return false;
       } catch (e) { return false; }
     }
-    const NO_BUY_BADGE = ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-500/50">🚫 買わない推奨</span>';
+    const NO_BUY_BADGE = ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-500/50">🎯 1点だけ</span>';
     function renderTicketSheet() {
       const panel = document.getElementById('ticketSheetPanel');
       if (!panel) return;
@@ -11952,7 +11999,7 @@ cut461(selectExacta);
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) lines.push('星' + starN);
-        if (nb) lines.push('🚫買わない推奨');
+        if (nb) lines.push('🎯1点だけ');
         texts.push(lines.join('\n'));
         return h;
       }).join('');
@@ -12163,7 +12210,7 @@ cut461(selectExacta);
           }
           const nbC = noBuyMarkOf(r);
           cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span>' + (nbC ? NO_BUY_BADGE : '') + '</div>';
-          ctexts.push(r.id + ' ' + face + (nbC ? ' 🚫買わない推奨' : ''));
+          ctexts.push(r.id + ' ' + face + (nbC ? ' 🎯1点だけ' : ''));
         }
         panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🌩️ 未入力 ' + list.length + '件（荒れ度順）</div>' + pendingModeBtnsHtml() + cHtml;
         wirePendingModeBtns(panel);
@@ -12217,7 +12264,7 @@ cut461(selectExacta);
           if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
           if (bk) lines.push('星' + bk);
-          if (nbSb) lines.push('🚫買わない推奨');
+          if (nbSb) lines.push('🎯1点だけ');
           stexts.push(lines.join('\n'));
         }
         panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">⭐ 未入力 ' + list.length + '件（星順一覧）</div>' + pendingModeBtnsHtml() + sHtml;
@@ -12254,7 +12301,7 @@ cut461(selectExacta);
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starP) lines.push('星' + starP);
-        if (nbP) lines.push('🚫買わない推奨');
+        if (nbP) lines.push('🎯1点だけ');
         texts.push(lines.join('\n'));
       }
       panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🕐 未入力 ' + list.length + '件（発走時刻順）</div>' + pendingModeBtnsHtml() + htmlOut;
@@ -12974,8 +13021,8 @@ cut461(selectExacta);
     })();
 
 
-    const APP_RELEASE_VERSION = '3.463-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.463';
+    const APP_RELEASE_VERSION = '3.464-20261218';
+    const APP_RELEASE_LABEL = '更新版 v3.464';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
