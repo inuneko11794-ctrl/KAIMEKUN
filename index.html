@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.458</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.459</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.458 · 2026/12/17</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.459 · 2026/12/17</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -1824,7 +1824,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           }
           const tableMatch = line.match(/^\|\s*([1-9])\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|/);
           if (tableMatch) {
-            entries.push({ car: parseInt(tableMatch[1], 10), name: tableMatch[2].trim(), rawMark: tableMatch[7].trim() });
+            entries.push({ car: parseInt(tableMatch[1], 10), name: tableMatch[2].trim(), pref: tableMatch[3].trim(), rawMark: tableMatch[7].trim() });
           }
         });
         if (entries.length >= 5) races.push({ id: normalizeGirlsTitle(title), recordedAt: new Date().toISOString(), eventDate, startTime, meetingName, rawFormation, lines: parsedLines, resultOrder, payout, exactaPayout, entries });
@@ -11147,6 +11147,41 @@ if (band67_458 && tier458 === 3) {
 if (band67_458 && tier458 === -1) { pairThirds458('◎', '✖'); }
 }
 } catch (e) {}
+// 帯67・同県両入り3連単カット（v3.459、カレッタ決定
+// 「組み込むよー」・DNA #152）:
+// 同県測定（same_prefecture_work/report_one_remains.md、合体分
+// 帯67非ガールズ2,069R・v3.458ブック）で、現行3連単（本線＋厳選）
+// のうち同県選手が2人以上入った点は発動840R・2,396点・的中42件・
+// 失う払戻164,750円（中央値2,020円）・68.8円/点で、切ると
+// 差し引き+74,850円（前半+48,790/後半+26,060と両半プラス、
+// 荒れ度別も全帯プラス）。トントン298→294・全ハズレ+39と引き換え。
+// 帯89は差し引き−4,170円で帯を跨がないため触らない。ガールズ不触。
+// これにより府県が出走表取り込み（MDの府県欄）から買い目入力に
+// 加わる。府県が1人でも不明なレース（旧データ・手入力等）では
+// 発動しない。2車単・単勝・3連複は不変。組み込み監視員の
+// 累計監視対象（2026-12-17合体から）。
+try {
+if (!res.isGirlsRace && (res.entries || []).length <= 7) {
+const pref459 = {};
+let prefKnown459 = true;
+(res.entries || []).forEach(e => {
+  const pf = e && e.pref ? String(e.pref).trim() : '';
+  if (!pf) prefKnown459 = false;
+  pref459[Number(e.car)] = pf;
+});
+if (prefKnown459) {
+  const cut459 = arr => {
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const a = (Array.isArray(arr[i]) ? arr[i] : String(arr[i]).split('-')).map(Number);
+      const prefs = a.map(c => pref459[c]);
+      if (prefs.some((pf, j) => pf && prefs.indexOf(pf) !== j)) arr.splice(i, 1);
+    }
+  };
+  cut459(selected);
+  cut459(selectTrifecta);
+}
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12718,8 +12753,8 @@ if (band67_458 && tier458 === -1) { pairThirds458('◎', '✖'); }
     })();
 
 
-    const APP_RELEASE_VERSION = '3.458-20261217';
-    const APP_RELEASE_LABEL = '更新版 v3.458';
+    const APP_RELEASE_VERSION = '3.459-20261217';
+    const APP_RELEASE_LABEL = '更新版 v3.459';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
