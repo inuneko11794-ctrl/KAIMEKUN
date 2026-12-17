@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.459</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.460</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.459 · 2026/12/17</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.460 · 2026/12/17</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11179,6 +11179,23 @@ if (prefKnown459) {
   };
   cut459(selected);
   cut459(selectTrifecta);
+  // 帯67・同県両入り2車単カット（v3.460、カレッタ決定
+  // 「2車単も切ろう♪」・DNA #153）: 同県・隣の枝測定
+  // （same_prefecture_work/report_exa_branch.md、合体分帯67
+  // 非ガールズ2,069R・v3.458ブック）で、本線＋厳選2車単の
+  // 同県両入り点は発動282R・299点・失う的中34件・失う払戻
+  // 22,900円（中央値430円）・76.6円/点、切ると差し引き
+  // +7,000円（前半+4,160/後半+2,840と両半プラス）。大半は
+  // T0の◯→◎193点で、切るとそのレースの2車単保険が消える
+  // 交換（T0のみでトントン298→300・全ハズレ+24、全荒れ度で
+  // トントン298→297・全ハズレ+32）。T2は逆向き（切ると
+  // −4,640円）だが全荒れ度一律で組み込む。帯89は+4,930円
+  // だが66点と薄く触らない。ガールズは逆向きで不触。
+  // 3連単は選択可能なまま（上記カット以外不変）。単勝・
+  // 3連複不変。組み込み監視員の累計監視対象（2026-12-17
+  // 合体から）。
+  cut459(exacta);
+  cut459(selectExacta);
 }
 }
 } catch (e) {}
@@ -12753,8 +12770,8 @@ if (prefKnown459) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.459-20261217';
-    const APP_RELEASE_LABEL = '更新版 v3.459';
+    const APP_RELEASE_VERSION = '3.460-20261217';
+    const APP_RELEASE_LABEL = '更新版 v3.460';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
