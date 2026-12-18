@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.467</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.468</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.467 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.468 · 2026/12/18</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11454,6 +11454,28 @@ if (tierOfRace === 3 && Array.isArray(trioSpecial282)) {
   trioSpecial282 = trioSpecial282.filter(t => !(t || []).some(c => mark467[Number(c)] === '◎'));
 }
 } catch (e) {}
+
+// 帯67・3連複専用枠の全切除（v3.468、カレッタ決定
+// 「あーあれか切ろう！」・DNA #158）:
+// head_split_work/report_conditional.md の副産物測定。
+// 帯67のtrioSpecialは全体で-365,800円の出血で、全削除
+// すると8.96→7.75点/R・盤面+365,800円（前+90,790／
+// 後+275,010、両半プラス）。出血の中心はT0（◎入り
+// 83.4円/点・◎無し79.4）とT2（75.6／81.6）で、T3は
+// v3.467で◎入りを切った後に◎無し113.1円/点と黒字
+// だが、全体では切除が勝つ。ただしトントン-433件・
+// 払戻0件+1,131件の保険を外す交換。
+// 帯89は逆で全削除-89,680円（T2◎入り155.2円/点が
+// 稼ぐ）ため残す。ガールズも不触。
+// 注意: 盤面Bの3連複は専用枠trioSpecialのみで、表示・
+// コピーの3連複集合（3連単由来の組＋trioSpecial−
+// trioDrop）とは定義が違う。本切除で表示側は3連単由来
+// の組だけになる。組み込み監視で累計監視。
+try {
+if (!res.isGirlsRace && (res.entries || []).length <= 7) {
+  trioSpecial282 = [];
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -13121,8 +13143,8 @@ if (tierOfRace === 3 && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.467-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.467';
+    const APP_RELEASE_VERSION = '3.468-20261218';
+    const APP_RELEASE_LABEL = '更新版 v3.468';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
