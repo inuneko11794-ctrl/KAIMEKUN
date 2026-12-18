@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.472</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.473</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.472 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.473 · 2026/12/18</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11507,6 +11507,42 @@ if (!res.isGirlsRace && (res.entries || []).length >= 8 && Array.isArray(trioSpe
   }
 }
 } catch (e) {}
+// ◎頭・薄い芽の束の追加（v3.473、カレッタ決定
+// 「1れーす一点超えないなら入れよー」・DNA #162）:
+// head_split_work/report_honmei_high.md のB2束
+// ◎-●-★＋◎-✖-⑳＋◎-☆-⑳（帯67・非ガールズ、
+// 未購入分を本線3連単へ追加）。そのままでは帯67で
+// 230レースが2点になるため、カレッタ条件通り
+// 1レース1点キャップ（優先順は上記の並び＝単体
+// 円/点の高い順）。キャップ後は追加4,184点
+// （0.18点/R・発動4,184R）・的中19・191.6円/点・
+// 収支+383,110円（前+77,650／後+305,460、両半
+// プラス）で、無キャップ（4,414点・191.2円/点・
+// +402,440円）とほぼ同じ濃さ。帯89・ガールズ不触。
+// 同じデータのスキャン上位を選んだ釣り束で的中19件
+// と薄いため、組み込み監視で累計監視。
+try {
+if (!res.isGirlsRace && (res.entries || []).length <= 7) {
+  const have473 = new Set([...(selected || []), ...(selectTrifecta || [])].map(t => t.map(Number).join('-')));
+  const cars473 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
+  const pats473 = [['◎','●','★'], ['◎','✖','⑳'], ['◎','☆','⑳']];
+  let added473 = false;
+  for (const p473 of pats473) {
+    if (added473) break;
+    for (const a473 of cars473) {
+      if (added473 || markByCarShared[a473] !== p473[0]) continue;
+      for (const b473 of cars473) {
+        if (added473 || b473 === a473 || markByCarShared[b473] !== p473[1]) continue;
+        for (const c473 of cars473) {
+          if (c473 === a473 || c473 === b473 || markByCarShared[c473] !== p473[2]) continue;
+          const k473 = a473 + '-' + b473 + '-' + c473;
+          if (!have473.has(k473)) { selected.push([a473, b473, c473]); added473 = true; break; }
+        }
+      }
+    }
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -13159,8 +13195,8 @@ if (!res.isGirlsRace && (res.entries || []).length >= 8 && Array.isArray(trioSpe
     })();
 
 
-    const APP_RELEASE_VERSION = '3.472-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.472';
+    const APP_RELEASE_VERSION = '3.473-20261218';
+    const APP_RELEASE_LABEL = '更新版 v3.473';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
