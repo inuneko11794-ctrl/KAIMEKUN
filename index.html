@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.474</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.475</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.474 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.475 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11581,6 +11581,51 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpe
   }
 }
 } catch (e) {}
+// 自立3連複・印トリプル束の追加（v3.475、カレッタ決定
+// 「両方入れて♪」・DNA #164）:
+// head_split_work/report_trio_self.md。現行専用枠の上に、
+// 変換後印の組み合わせが一致する組を専用枠trioSpecialへ
+// 追加する（既存専用枠と重複する組は追加なし、trioDropに
+// あれば外す）。帯89・非ガールズは全体で
+// ◎△T＋⑳✕✖＋◎⑳✖（追加0.66点/R・的中32・
+// 165.9円/点・収支+105,620円、前+35,240／後+70,380、
+// 四分位全部プラス、トントン増14・減14で純増0・払戻0-16、盤面B
+// 22.01→22.67点/R）。帯67・非ガールズはT3限定で
+// ◯△☆＋◎⑳✖、超堅/T0限定で◯●▲（合体で追加
+// 0.10点/R・的中48・124.5円/点・収支+57,980円、
+// 前+47,670／後+10,310、トントン増35・減15で純増20・払戻0-35、
+// 盤面B 13.16→13.27点/R。ただし四分位直近は
+// -28,900円で釣り色つき）。ガールズは不触。広い探索
+// から選んだ候補のため、組み込み監視で累計監視し、
+// 効かなくなったら外す。
+try {
+if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
+  const n475 = (res.entries || []).length;
+  const pats475 = n475 >= 8
+    ? [['◎','△','T'], ['⑳','✕','✖'], ['◎','⑳','✖']]
+    : tierOfRace === 3
+      ? [['◯','△','☆'], ['◎','⑳','✖']]
+      : (tierOfRace >= -1 && tierOfRace <= 0)
+        ? [['◯','●','▲']]
+        : [];
+  if (pats475.length) {
+    const have475 = new Set(trioSpecial282.map(t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).sort((a, b) => a - b).join('-')));
+    const cars475 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
+    for (let i475 = 0; i475 < cars475.length; i475++)
+      for (let j475 = i475 + 1; j475 < cars475.length; j475++)
+        for (let k475 = j475 + 1; k475 < cars475.length; k475++) {
+          const trio475 = [cars475[i475], cars475[j475], cars475[k475]];
+          const marks475 = trio475.map(c => markByCarShared[c]).sort().join('');
+          if (!pats475.some(p => p.slice().sort().join('') === marks475)) continue;
+          const key475 = trio475.join('-');
+          if (have475.has(key475)) continue;
+          trioSpecial282.push(trio475);
+          have475.add(key475);
+          for (let d475 = trioDrop406.length - 1; d475 >= 0; d475--) if (trioDrop406[d475] === key475) trioDrop406.splice(d475, 1);
+        }
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -13279,8 +13324,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpe
     })();
 
 
-    const APP_RELEASE_VERSION = '3.474-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.474';
+    const APP_RELEASE_VERSION = '3.475-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.475';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
