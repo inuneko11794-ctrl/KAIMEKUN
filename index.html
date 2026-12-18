@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.470</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.471</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.470 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.471 · 2026/12/18</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -553,7 +553,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div class="rounded-xl bg-slate-950/70 border border-cyan-700/60 p-3"><div class="mb-2"><div class="text-xs text-cyan-200 font-bold">厳選2車単（印×車番セル）</div><span id="recSExa" class="hidden mt-1 px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[10px]">このタイプのおすすめ</span></div><div id="autoSelectExactaPicks" class="font-mono-code text-sm">--</div></div>
         <div class="rounded-xl bg-slate-950/70 border border-cyan-700/60 p-3"><div class="mb-2"><div class="text-xs text-cyan-200 font-bold">厳選3連単（厳選ペア＋3着流し）</div><span id="recSTri" class="hidden mt-1 px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[10px]">このタイプのおすすめ</span></div><div id="autoSelectTrifectaPicks" class="font-mono-code text-sm max-h-52 overflow-y-auto">--</div></div>
-        <div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3"><div class="mb-2"><div class="text-xs text-amber-200 font-bold">本線3連複（3連単と同組合せ・順不同）</div><span id="recTro" class="hidden mt-1 px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[10px]">このタイプのおすすめ</span></div><div id="autoTrioPicks" class="font-mono-code text-sm max-h-52 overflow-y-auto">--</div></div>
+        <div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3"><div class="mb-2"><div class="text-xs text-amber-200 font-bold">本線3連複</div><span id="recTro" class="hidden mt-1 px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/60 text-rose-200 text-[10px]">このタイプのおすすめ</span></div><div id="autoTrioPicks" class="font-mono-code text-sm max-h-52 overflow-y-auto">--</div></div>
       </div>
       <div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3 space-y-3">
         <div class="space-y-2"><div class="flex items-center justify-between gap-2"><div class="text-sm font-bold">期間指定成績</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="betStatsRows" data-copy-summary="betStatsSummary" data-copy-title="期間指定成績（券種別）">📋 コピー</button></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="betStatsDateBasis" class="bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm"><option value="event">開催日で検索</option><option value="entry" selected>データ入力日で検索</option></select><label class="text-xs text-slate-300">開始日<input id="betStatsFrom" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label><label class="text-xs text-slate-300">終了日<input id="betStatsTo" type="date" class="block w-full mt-1 bg-slate-900 border border-slate-600 rounded-lg px-2 py-2 text-sm"></label></div><div class="flex justify-end"><button id="clearBetStatsRangeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs">期間をクリア</button></div></div>
@@ -7332,7 +7332,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       (res.entries||[]).forEach(e=>{if(e&&e.mark)markByCarShared[Number(e.car)]=e.mark;});
       const carByMarkShared={};
       (res.entries||[]).forEach(e=>{if(e.mark&&!(e.mark in carByMarkShared))carByMarkShared[e.mark]=Number(e.car);});
-      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
+      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:!res.isGirlsRace,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
       let win=cars.slice(0,3);
       const exacta=pattern.exacta.map(x=>x.ticket);
       const selected=pattern.trifecta.map(x=>x.ticket);
@@ -11395,6 +11395,22 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
   trioSpecial282 = [];
 }
 } catch (e) {}
+// 表示3連複の由来組切除（v3.471、カレッタ決定
+// 「おけ、3連複切ろうか」・DNA #160）:
+// head_split_work/report_drop_which.md。表示・コピーの
+// 3連複集合（3連単由来組＋trioSpecial−trioDrop）は
+// 帯67 5.32点/R・80.0円/点・収支-2,451,590円、
+// 帯89 7.90点/R・96.3円/点・-71,320円と出血本体。
+// v3.470で3連単を厚くした分、由来組も膨らんで中熱の
+// 点数を二重に払っていた。非ガールズは表示3連複を
+// 専用枠trioSpecialだけにする（帯67はv3.468で専用枠
+// 0点のため3連複なし、帯89は専用枠117.5円/点・
+// +89,680円の黒字部品を残す）。由来組だけの収支は
+// 帯67 -2,451,590円（両半マイナス）、帯89 -161,000円。
+// ガールズは3連複払戻未測定のため不触（由来組のまま）。
+// 3連複は今後、由来系ではなく自立した形を別途設計する。
+// 組み込み監視で累計監視。
+const trioSpecialOnly471 = !res.isGirlsRace;
 // 中熱捕捉20%の追加（v3.470、カレッタ決定
 // 「やろう！ここはとらえないと意味ないからね」・DNA #159）:
 // head_split_work/report_chuunetsu_1in5.md の形そのまま。
@@ -11461,7 +11477,7 @@ if (!res.isGirlsRace) {
 }
 } catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
-      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
+      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
         predictionSnapshot:scored.map(x=>({car:x.car,mark:x.mark,basePoints:x.basePoints,adjustment:x.adjustment,featureContributions:x.featureContributions,reasons:x.reasons,totalPoints:x.totalPoints}))};
     }
@@ -11522,7 +11538,7 @@ if (!res.isGirlsRace) {
       const resultKnown = parseFinish(race).length >= 3 || !!race.resultRecordedAt;
       const staleUnresulted = !resultKnown &&
         race.autoTickets?.featureBaselineVersion !== FEATURE_POINT_BASELINE.version;
-      const staleScheme = !resultKnown && !(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa);
+      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined);
       if (!race.autoTickets || (!resultKnown && force) || staleUnresulted || staleScheme) race.autoTickets = buildRaceTickets(race);
       // 厳選は印・車番だけから決まる（結果・配当に触れない）ため、結果確定済みレースにも遡及で付与できる
       if (race.autoTickets && !Array.isArray(race.autoTickets.selectExacta)) { try { const res = analyzeRace(race); race.autoTickets.selectExacta = buildSelectExacta(res); race.autoTickets.selectTrifecta = buildSelectTrifecta(res); } catch (e) {} }
@@ -11887,8 +11903,8 @@ if (!res.isGirlsRace) {
         seen.add(key);
         entries.push({ c, key, idx, special });
       };
-      (tickets.trifecta || []).forEach((t, i) => pushSet(t, i, false));
-      const off = (tickets.trifecta || []).length;
+      if (!tickets.trioSpecialOnly) (tickets.trifecta || []).forEach((t, i) => pushSet(t, i, false));
+      const off = tickets.trioSpecialOnly ? 0 : (tickets.trifecta || []).length;
       (tickets.trioSpecial || []).forEach((t, j) => pushSet(t, off + j, true));
       return trioTokenizeCore(entries);
     }
@@ -12444,7 +12460,7 @@ if (!res.isGirlsRace) {
         if(fin.length>=3){
           const norm=t=>Array.isArray(t)?t.map(Number):String(t).split('-').map(Number);
           const hitN=(arr,len)=> (arr||[]).some(t=>norm(t).slice(0,len).every((v,i)=>v===fin[i]));
-          const trioSets=[...new Set([...(tickets.trifecta||[]),...(tickets.trioSpecial||[])].map(t=>norm(t).slice(0,3).sort((a,b)=>a-b).join('-')))].filter(sk=>!(tickets.trioDrop||[]).includes(sk));
+          const trioSets=[...new Set([...(tickets.trioSpecialOnly?[]:(tickets.trifecta||[])),...(tickets.trioSpecial||[])].map(t=>norm(t).slice(0,3).sort((a,b)=>a-b).join('-')))].filter(sk=>!(tickets.trioDrop||[]).includes(sk));
           const trioHit=trioSets.some(s=>s===fin.slice(0,3).sort((a,b)=>a-b).join('-'));
           const yen=n=>Number(n)>0?Number(n).toLocaleString()+'円':null;
           const row=(label,hit,n,pay)=>{
@@ -12578,7 +12594,7 @@ if (!res.isGirlsRace) {
           const ta = starTypeAgg[st];
           ta.exa.pts += exa.length; if (exaHit) { ta.exa.hits++; ta.exa.ret += Number(r.exactaPayout || 0); }
           ta.tri.pts += tri.length; if (triHit) { ta.tri.hits++; ta.tri.ret += Number(r.payout || 0); }
-          const trioSets390 = [...new Set([...(T.trifecta || []), ...(T.trioSpecial || [])].map(t => t.map(Number).slice(0, 3).sort((x, y) => x - y).join('-')))].filter(sk => !(T.trioDrop || []).includes(sk));
+          const trioSets390 = [...new Set([...(T.trioSpecialOnly ? [] : (T.trifecta || [])), ...(T.trioSpecial || [])].map(t => t.map(Number).slice(0, 3).sort((x, y) => x - y).join('-')))].filter(sk => !(T.trioDrop || []).includes(sk));
           ta.trio.pts += trioSets390.length;
           if (trioSets390.includes(fin.slice(0, 3).map(Number).sort((x, y) => x - y).join('-'))) ta.trio.hits++;
           const winT390 = T.win || [];
@@ -12594,7 +12610,7 @@ if (!res.isGirlsRace) {
           starTypeEl.innerHTML = [3, 2, 1].map(s => { const ta = starTypeAgg[s]; return moneyRow390(s, '2車単', ta.exa) + moneyRow390(s, '3連単', ta.tri) + liteRow390(s, '3連複', ta.trio) + liteRow390(s, '単勝', ta.win); }).join('');
         }
         const starSum = document.getElementById('starStatsSummary');
-        if (starSum) starSum.textContent = '星は買い目の期待度（v3.354・カバーする決着パターンの的中確率の合計）。上の表は2車単+3連単の合算。下の内訳表は星×券種ごと（2車単・3連単は本線+厳選の合算、3連複は3連単の組合せ＋専用枠、単勝・3連複は払戻データがないため的中率のみで回収率は—）。期間指定は上の設定と共通。';
+        if (starSum) starSum.textContent = '星は買い目の期待度（v3.354・カバーする決着パターンの的中確率の合計）。上の表は2車単+3連単の合算。下の内訳表は星×券種ごと（2車単・3連単は本線+厳選の合算、3連複は専用枠のみ（v3.471以前の生成分は3連単の組合せ＋専用枠）、単勝・3連複は払戻データがないため的中率のみで回収率は—）。期間指定は上の設定と共通。';
       }
       // 将棋盤（四分割トントン率）: 本線3連単+2車単の合算で、レースごとにトントン以上かを数える
       const shogiEl = document.getElementById('shogiBoardGrid'), shogiSum = document.getElementById('shogiBoardSummary');
@@ -13112,8 +13128,8 @@ if (!res.isGirlsRace) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.470-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.470';
+    const APP_RELEASE_VERSION = '3.471-20261218';
+    const APP_RELEASE_LABEL = '更新版 v3.471';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
