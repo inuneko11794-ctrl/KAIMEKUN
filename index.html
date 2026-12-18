@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.464</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.465</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.464 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.465 · 2026/12/18</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -2522,7 +2522,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       if(finish.length===3){if(ENN_F.some(p=>p[0]===finish[0]&&p[1]===finish[1])&&ENN_F.some(p=>p[0]===finish[1]&&p[1]===finish[2]))paths.push('エニアグラム統合軌道（順行）');if(ENN_R.some(p=>p[0]===finish[0]&&p[1]===finish[1])&&ENN_R.some(p=>p[0]===finish[1]&&p[1]===finish[2]))paths.push('エニアグラム分裂軌道（逆行）');if(finish.includes(3)&&finish.includes(6))paths.push('正三角形トライン（3・6）');if(Math.abs(finish[0]-finish[1])===1||Math.abs(finish[1]-finish[2])===1)paths.push('テトラクシス次元ステップ（隣接車番）');if(TEN.some(t=>t.slice().sort((a,b)=>a-b).join('-')===finish.slice().sort((a,b)=>a-b).join('-')))paths.push('聖数10（3車合計10）');}
       return {shape:shape,shapeInfo:TETRA_SHAPES[shape],converted:converted,rules:rules,finish:finish,p2:p2,p3:p3,paths:paths};
     }
-    function renderNumberLore(race,raw){const status=document.getElementById('numberLoreStatus'),dim=document.getElementById('numberLoreDimension'),lines=document.getElementById('numberLoreConvertedLines'),filters=document.getElementById('numberLoreFilters'),result=document.getElementById('numberLoreResult');if(!race||race.entries.length!==7){status.textContent='7車立て以外は対象外';dim.textContent='次元構造：7車立てが必要';lines.textContent='変換後ライン：--';filters.textContent='見送り（対象外）';result.textContent='結果検証：--';return;}const x=numberLoreAnalyze(race,raw),d=x.shapeInfo;status.textContent='7車立て・判定完了';dim.textContent=d?'次元型：'+d[3]+'｜構成 '+x.shape+'｜過去 '+d[0].toLocaleString()+'R｜3連単中央値 '+d[1].toLocaleString()+'円｜万車券率 '+d[2]+'%':'次元型：実測基準外（'+x.shape+'）';lines.textContent='変換後ライン：'+x.converted;filters.innerHTML=x.rules.length?x.rules.map(r=>'<div class="rounded-lg border border-violet-400/25 bg-slate-900/80 p-3"><b class="text-violet-200">'+r.id+'｜'+r.name+'</b><div class="mt-1 text-amber-200 font-mono-code">'+r.ticket+'（1点100円）</div><div class="mt-1">過去実測：対象'+r.n+'R／的中'+r.hits+'回（'+r.rate+'%）／回収率'+r.roi+'%／平均的中配当'+r.avg.toLocaleString()+'円</div></div>').join(''):'見送り（該当なし）';if(x.finish.length===3){const bets=x.rules.map(r=>{const t=r.ticket.split('-').map(Number),hit=t.every((v,i)=>v===x.finish[i]),pay=r.type==='exacta'?x.p2:x.p3;return r.id+' '+r.ticket+'：'+(hit?'的中':'不的中')+'／払戻 '+(hit?pay.toLocaleString():0)+'円／収支 '+(hit?(pay-100).toLocaleString():'-100')+'円';});result.textContent='確定着順 '+x.finish.join('-')+'\n'+(bets.join('\n')||'該当買い目なし')+'\n決着軌道：'+(x.paths.join('／')||'該当軌道なし')+(x.p2?'\n2車単払戻 '+x.p2.toLocaleString()+'円':'')+(x.p3?'\n3連単払戻 '+x.p3.toLocaleString()+'円':'');}else result.textContent='結果検証：着順未入力';}
+    function renderNumberLore(race,raw){const status=document.getElementById('numberLoreStatus'),dim=document.getElementById('numberLoreDimension'),lines=document.getElementById('numberLoreConvertedLines'),filters=document.getElementById('numberLoreFilters'),result=document.getElementById('numberLoreResult');if(!race||race.entries.length!==7){status.textContent='7車立て以外は対象外';dim.textContent='次元構造：7車立てが必要';lines.textContent='変換後ライン：--';filters.textContent='見送り（対象外）';result.textContent='結果検証：--';return;}const x=numberLoreAnalyze(race,raw),d=x.shapeInfo;status.textContent='7車立て・判定完了';dim.textContent=d?'次元型：'+d[3]+'｜構成 '+x.shape+'｜過去 '+d[0].toLocaleString()+'R｜3連単中央値 '+d[1].toLocaleString()+'円｜万車券率 '+d[2]+'%':'次元型：実測基準外（'+x.shape+'）';lines.textContent='変換後ライン：'+x.converted;filters.innerHTML=x.rules.length?x.rules.map(r=>'<div class="rounded-lg border border-violet-400/25 bg-slate-900/80 p-3"><b class="text-violet-200">'+r.id+'｜'+r.name+'</b><div class="mt-1 text-amber-200 font-mono-code">'+r.ticket+'（1点100円）</div><div class="mt-1">過去実測：対象'+r.n+'R／的中'+r.hits+'回（'+r.rate+'%）／回収率'+r.roi+'%／平均的中配当'+r.avg.toLocaleString()+'円</div></div>').join(''):'見送り';if(x.finish.length===3){const bets=x.rules.map(r=>{const t=r.ticket.split('-').map(Number),hit=t.every((v,i)=>v===x.finish[i]),pay=r.type==='exacta'?x.p2:x.p3;return r.id+' '+r.ticket+'：'+(hit?'的中':'不的中')+'／払戻 '+(hit?pay.toLocaleString():0)+'円／収支 '+(hit?(pay-100).toLocaleString():'-100')+'円';});result.textContent='確定着順 '+x.finish.join('-')+'\n'+(bets.join('\n')||'')+'\n決着軌道：'+(x.paths.join('／')||'')+(x.p2?'\n2車単払戻 '+x.p2.toLocaleString()+'円':'')+(x.p3?'\n3連単払戻 '+x.p3.toLocaleString()+'円':'');}else result.textContent='結果検証：着順未入力';}
     let latestInstantParsedRace = null;
     const instantPasteInput = document.getElementById('instantPasteInput');
 
@@ -11985,7 +11985,7 @@ if (target464) {
         const trio = trioUnifiedTokens(t).map(x => x.str);
         let starN = null;
         try { starN = starForRace(analyzeRace(r), t); } catch (e) {}
-        const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
+        const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
         const nb = noBuyMarkOf(r);
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (nb ? NO_BUY_BADGE : '') + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
@@ -11995,7 +11995,7 @@ if (target464) {
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) h += row('期待度', '星' + starN);
         h += '</div>';
-        const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '該当なし', '2車単', fmt(t.exacta, 'exa') || '該当なし', '3連複', trio.join(' ') || '該当なし'];
+        const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '', '2車単', fmt(t.exacta, 'exa') || '', '3連複', trio.join(' ') || ''];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) lines.push('星' + starN);
@@ -12132,7 +12132,7 @@ if (target464) {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
               if (!t) { parts.push(r.id); continue; }
               const trioC = trioUnifiedTokens(t).map(x => x.str);
-              const lines = [r.id, '3連単', fmtC(t.trifecta, 'tri') || '該当なし', '2車単', fmtC(t.exacta, 'exa') || '該当なし', '3連複', trioC.join(' ') || '該当なし'];
+              const lines = [r.id, '3連単', fmtC(t.trifecta, 'tri') || '', '2車単', fmtC(t.exacta, 'exa') || '', '3連複', trioC.join(' ') || ''];
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtC(t.selectExacta, 'exa'));
               let starC2 = null; try { starC2 = starForRace(analyzeRace(r), t); } catch (e) {}
@@ -12236,7 +12236,7 @@ if (target464) {
           return (b.sc - a.sc) || baseCmpSb(a, b);
         });
         const fmtSb = (arr, kind) => compactTicketTokens(arr, kind).join('　');
-        const rowSb = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
+        const rowSb = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
         const bucketOfSb = (sc, band) => sc === null ? 0 : starFromScore(sc, band);
         const stexts = [];
         let sHtml = '', sBucket = null;
@@ -12260,7 +12260,7 @@ if (target464) {
           if (bk) h += rowSb('期待度', '星' + bk);
           h += '</div>';
           sHtml += h;
-          const lines = [r.id, '3連単', fmtSb(t.trifecta, 'tri') || '該当なし', '2車単', fmtSb(t.exacta, 'exa') || '該当なし', '3連複', trioSb.join(' ') || '該当なし'];
+          const lines = [r.id, '3連単', fmtSb(t.trifecta, 'tri') || '', '2車単', fmtSb(t.exacta, 'exa') || '', '3連複', trioSb.join(' ') || ''];
           if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
           if (bk) lines.push('星' + bk);
@@ -12275,7 +12275,7 @@ if (target464) {
         return;
       }
       const fmt = (arr, kind) => compactTicketTokens(arr, kind).join('　');
-      const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '該当なし') + '</span></div>';
+      const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
       const texts = [];
       let htmlOut = '', lastDate = '';
       for (const { r, i } of list) {
@@ -12297,7 +12297,7 @@ if (target464) {
         if (starP) h += row('期待度', '星' + starP);
         h += '</div>';
         htmlOut += h;
-        const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '該当なし', '2車単', fmt(t.exacta, 'exa') || '該当なし', '3連複', trio.join(' ') || '該当なし'];
+        const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '', '2車単', fmt(t.exacta, 'exa') || '', '3連複', trio.join(' ') || ''];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starP) lines.push('星' + starP);
@@ -12342,11 +12342,11 @@ if (target464) {
       document.getElementById('autoWinPicks').innerHTML=show(tickets.win,4);
       document.getElementById('autoExactaPicks').innerHTML=showC(tickets.exacta,'exa');
       const selEl=document.getElementById('autoSelectExactaPicks');
-      if(selEl)selEl.innerHTML=(tickets.selectExacta&&tickets.selectExacta.length)?showC(tickets.selectExacta,'exa'):'該当なし';
+      if(selEl)selEl.innerHTML=(tickets.selectExacta&&tickets.selectExacta.length)?showC(tickets.selectExacta,'exa'):'';
       const selTriEl=document.getElementById('autoSelectTrifectaPicks');
-      if(selTriEl)selTriEl.innerHTML=(tickets.selectTrifecta&&tickets.selectTrifecta.length)?showC(tickets.selectTrifecta,'tri'):'該当なし';
+      if(selTriEl)selTriEl.innerHTML=(tickets.selectTrifecta&&tickets.selectTrifecta.length)?showC(tickets.selectTrifecta,'tri'):'';
       const trioEl=document.getElementById('autoTrioPicks');
-      if(trioEl){ const toks=trioUnifiedTokens(tickets); trioEl.innerHTML=toks.length?toks.map(x=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80'+(x.special?' border border-amber-400/70':'')+'">'+x.str+'</span>').join(''):'該当なし'; }
+      if(trioEl){ const toks=trioUnifiedTokens(tickets); trioEl.innerHTML=toks.length?toks.map(x=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80'+(x.special?' border border-amber-400/70':'')+'">'+x.str+'</span>').join(''):''; }
       const verifyEl=document.getElementById('raceVerifyBar');
       if(verifyEl){
         const fin=parseFinish(race);
@@ -12408,7 +12408,7 @@ if (target464) {
       const baseNote=document.getElementById('patternBaselineNote');
       if(baseNote)baseNote.textContent=`基準値 ${PATTERN_BASELINE.verifiedRaces.toLocaleString()}R照合済: ◎1着${PATTERN_BASELINE.marks['◎'].win}%・スジ${PATTERN_BASELINE.marks['◎'].suji}% ／ 二分戦スジ${PATTERN_BASELINE.lineSuji['二分戦']}% ／ 2-2-2-1は${PATTERN_BASELINE.lineSuji['2-2-2-1']}% ／ この買い目は2連単 的中${PATTERN_BASELINE.formation.exactaHit}%・回収${PATTERN_BASELINE.formation.exactaRoi}%、3連単 的中${PATTERN_BASELINE.formation.trifectaHit}%・回収${PATTERN_BASELINE.formation.trifectaRoi}%（見立て: ${tickets.patternMode||'--'}）` + (tickets.generatedAfterResult ? ' ｜ ※この買い目は結果登録後に静的情報だけで遡及生成したものです' : '');
       const rakushoLine=document.getElementById('rakushoAutoStatus');
-      if(rakushoLine)rakushoLine.textContent=(tickets.rakushoPicks&&tickets.rakushoPicks.length)?'洛書発動: '+tickets.rakushoPicks.map(p=>p.label+' '+p.ticket.join('-')+'（0点）').join(' / '):'洛書発動: 該当なし';
+      if(rakushoLine)rakushoLine.textContent=(tickets.rakushoPicks&&tickets.rakushoPicks.length)?'洛書発動: '+tickets.rakushoPicks.map(p=>p.label+' '+p.ticket.join('-')+'（0点）').join(' / '):'';
       renderBetStats();
     }
     let __betStatsSig = '';
@@ -12967,7 +12967,7 @@ if (target464) {
             .map(p => ({ name: p.label, ticket: p.ticket.join('→'), reason: p.reason }));
           const marksText = lines.map((line,i)=>'第'+(i+1)+'ライン：'+line.map(car=>car+'番['+carMark(car)+']').join(' - ')).join('<br>');
           $('rakushoGridOutput').innerHTML = '<div class="rounded-xl bg-slate-950/70 border border-slate-700 p-3"><div class="text-xs font-bold text-amber-200 mb-2">変換後のライン配置</div><div class="text-sm leading-7">'+marksText+'</div><div class="text-xs text-slate-400 mt-2">変換された車番：'+([...derived].sort((a,b)=>a-b).map(c=>c+'番='+carMark(c)).join(' / ')||'なし')+'</div></div>' + gridHtml(lines,marks,palace,'洛書・正位',new Set(picks.flatMap(p=>String(p.ticket).match(/[1-7]/g)||[]).map(Number))) + gridHtml(lines,marks,rotated,'洛書・左90度回転',new Set(picks.flatMap(p=>String(p.ticket).match(/[1-7]/g)||[]).map(Number)));
-          $('rakushoPickOutput').innerHTML = '<div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div>' + (picks.length ? picks.map(p=>'<div class="rounded-lg border border-amber-300/30 bg-amber-300/5 p-3"><div class="text-xs font-bold text-amber-200">'+p.name+'</div><div class="text-lg font-mono-code font-bold mt-1">'+p.ticket+'</div><div class="text-xs text-slate-300 mt-1">根拠：'+p.reason+'</div></div>').join('') : '<div class="text-sm text-slate-200">見送り（該当なし）</div>');
+          $('rakushoPickOutput').innerHTML = '<div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div>' + (picks.length ? picks.map(p=>'<div class="rounded-lg border border-amber-300/30 bg-amber-300/5 p-3"><div class="text-xs font-bold text-amber-200">'+p.name+'</div><div class="text-lg font-mono-code font-bold mt-1">'+p.ticket+'</div><div class="text-xs text-slate-300 mt-1">根拠：'+p.reason+'</div></div>').join('') : '');
         } catch (e) {
           $('rakushoError').textContent = e.message || '入力を確認してください';
           $('rakushoError').classList.remove('hidden');
@@ -12985,7 +12985,7 @@ if (target464) {
         raceSel.value = [...raceSel.options].some(o => o.value === cur) ? cur : 'auto';
       }
       function renderPicksAuto(picks) {
-        $('rakushoPickOutput').innerHTML = '<div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div>' + (picks.length ? picks.map(p => '<div class="rounded-lg border border-amber-300/30 bg-amber-300/5 p-3"><div class="text-xs font-bold text-amber-200">' + p.label + '</div><div class="text-lg font-mono-code font-bold mt-1">' + p.ticket.join('→') + '</div><div class="text-xs text-slate-300 mt-1">根拠：' + p.reason + '</div></div>').join('') : '<div class="text-sm text-slate-200">見送り（該当なし）</div>');
+        $('rakushoPickOutput').innerHTML = '<div class="text-sm font-bold text-amber-200">該当フィルターと推奨買い目</div>' + (picks.length ? picks.map(p => '<div class="rounded-lg border border-amber-300/30 bg-amber-300/5 p-3"><div class="text-xs font-bold text-amber-200">' + p.label + '</div><div class="text-lg font-mono-code font-bold mt-1">' + p.ticket.join('→') + '</div><div class="text-xs text-slate-300 mt-1">根拠：' + p.reason + '</div></div>').join('') : '');
       }
       function autoJudge() {
         if (!raceSel) return;
@@ -13021,8 +13021,8 @@ if (target464) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.464-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.464';
+    const APP_RELEASE_VERSION = '3.465-20261218';
+    const APP_RELEASE_LABEL = '更新版 v3.465';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
