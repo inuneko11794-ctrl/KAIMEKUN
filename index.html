@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.473</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.474</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.473 · 2026/12/18</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.474 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11543,6 +11543,44 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
   }
 }
 } catch (e) {}
+// 帯67・自立3連複「最強ライン先頭3車1点×盤面8点以下」
+// の追加（v3.474、カレッタ決定「Aにしよう」・DNA #163）:
+// head_split_work/report_trio_honmei_head.md の枝A（安い
+// 保険）。帯67・非ガールズで、盤面B点数（本線＋厳選
+// 2車単・3連単＋3連複専用枠の合算）が8点以下のレース
+// だけ、3車以上ラインのうち先頭3車の印ランク合計が一番
+// 小さいラインの先頭3車1点を専用枠trioSpecialへ追加する
+// （既存専用枠と重複する組は追加なし、trioDropにあれば
+// 外す）。v3.472測定時点（盤面12.75点/R）では発動
+// 5,521R・追加0.24点/R・83.0円/点・収支-93,730円
+// （前-48,130／後-45,600、両半マイナス）・トントン
+// +85件・払戻0-879件・保険料1,103円/件。両半プラスの
+// 組み込み候補ではなく、安い所の払戻0を減らす保険料を
+// 払う設計としてカレッタが選択。盤面点数はv3.473の
+// 芽束追加後の現行盤面で判定する。帯89はv3.472で
+// 全レース追加済みのため不触、ガールズも不触。
+// 組み込み監視で累計監視。
+try {
+if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpecial282)) {
+  const board474 = (exacta || []).length + (selectExacta || []).length
+    + (selected || []).length + (selectTrifecta || []).length + trioSpecial282.length;
+  if (board474 <= 8) {
+    const rank474 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'☽':9,'☾':10,'星':10,'T':11};
+    const lines474 = (res.lines || []).filter(L => (L || []).length >= 3);
+    if (lines474.length) {
+      const score474 = L => L.slice(0, 3).reduce((sum, c) => sum + (rank474[markByCarShared[Number(c)]] ?? 11), 0);
+      const best474 = lines474.slice().sort((a, b) => score474(a) - score474(b))[0];
+      const trio474 = best474.slice(0, 3).map(Number);
+      const key474 = trio474.slice().sort((a, b) => a - b).join('-');
+      const have474 = new Set(trioSpecial282.map(t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).sort((a, b) => a - b).join('-')));
+      if (!have474.has(key474)) {
+        trioSpecial282.push(trio474);
+        for (let i = trioDrop406.length - 1; i >= 0; i--) if (trioDrop406[i] === key474) trioDrop406.splice(i, 1);
+      }
+    }
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -12091,6 +12129,44 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     function starForRace(res, t) {
       return starFromScore(starScoreForRace(res, t), starBandOf(res));
     }
+    // 熱さ組み合わせ（v3.474・表示専用・買い目不変）。ガールズは出さない。
+    const HEAT_RANK = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'☽':12,'☾':13};
+    const HEAT_THRESHOLDS = { '67': { exa: [1, 3], tri: [8, 9], trio: [3, 6] }, '89': { exa: [4, 8], tri: [6, 9], trio: [9, 13] } };
+    function heatLabelForRace(res, t) {
+      try {
+        if (!res || res.isGirlsRace || !t) return null;
+        const band = (res.entries || []).length >= 8 ? '89' : '67';
+        const th = HEAT_THRESHOLDS[band]; if (!th) return null;
+        const mk = {};
+        (res.entries || []).forEach(e => { mk[Number(e.car)] = e.mark || '無'; });
+        const norm = tk => Array.isArray(tk) ? tk.map(Number) : String(tk).split('-').map(Number);
+        const levelOf = (tickets, key, sortKey) => {
+          const seen = new Set(), vals = [];
+          for (const tk of tickets) {
+            const a = norm(tk);
+            const k = sortKey ? [...a].sort((x, y) => x - y).join('-') : a.join('-');
+            if (seen.has(k)) continue; seen.add(k);
+            let sum = 0;
+            for (const c of a) {
+              const r = HEAT_RANK[mk[c]];
+              if (r === undefined) return undefined;
+              sum += r;
+            }
+            vals.push(sum);
+          }
+          if (!vals.length) return '無';
+          vals.sort((x, y) => x - y);
+          const v = vals[Math.floor(vals.length / 2)];
+          return v <= th[key][0] ? '低' : v <= th[key][1] ? '中' : '高';
+        };
+        const exa = levelOf([...(t.exacta || []), ...(t.selectExacta || [])], 'exa', false);
+        const tri = levelOf([...(t.trifecta || []), ...(t.selectTrifecta || [])], 'tri', false);
+        if (exa === undefined || tri === undefined) return null;
+        const trio = levelOf(t.trioSpecial || [], 'trio', true);
+        if (trio === undefined) return null;
+        return '🌡️ 2車' + exa + '・3単' + tri + '・3複' + trio;
+      } catch (e) { return null; }
+    }
     let ticketSheetText = '';
     let ticketSheetSortMode = 'num';
     let pendingSheetMode = 'tickets';
@@ -12157,8 +12233,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
           }
         }
         const trio = trioUnifiedTokens(t).map(x => x.str);
-        let starN = null;
-        try { starN = starForRace(analyzeRace(r), t); } catch (e) {}
+        let starN = null, heatN = null;
+        try { const resN = analyzeRace(r); starN = starForRace(resN, t); heatN = heatLabelForRace(resN, t); } catch (e) {}
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
         const nb = noBuyMarkOf(r);
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (nb ? NO_BUY_BADGE : '') + '</div>';
@@ -12168,11 +12244,13 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) h += row('期待度', '星' + starN);
+        if (heatN) h += row('熱さ', heatN);
         h += '</div>';
         const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '', '2車単', fmt(t.exacta, 'exa') || '', '3連複', trio.join(' ') || ''];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) lines.push('星' + starN);
+        if (heatN) lines.push(heatN);
         if (nb) lines.push('🎯1点だけ');
         texts.push(lines.join('\n'));
         return h;
@@ -12300,7 +12378,7 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
             const r = allRaces[i]; if (!r) continue;
             if (pendingSheetMode === 'chaos') {
               let face = '';
-              try { const cs = chaosSummaryForRace(r); if (cs) { if (cs.girls) face = '対象外'; else { face = facesC[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); } } } catch (e) {}
+              try { const cs = chaosSummaryForRace(r); if (cs) { if (cs.girls) face = '対象外'; else { face = facesC[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); try { const hlC = heatLabelForRace(analyzeRace(r), ensureRaceTickets(r)); if (hlC) face += ' ' + hlC; } catch (e2) {} } } } catch (e) {}
               parts.push(r.id + (face ? ' ' + face : ''));
             } else {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
@@ -12309,8 +12387,9 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
               const lines = [r.id, '3連単', fmtC(t.trifecta, 'tri') || '', '2車単', fmtC(t.exacta, 'exa') || '', '3連複', trioC.join(' ') || ''];
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtC(t.selectExacta, 'exa'));
-              let starC2 = null; try { starC2 = starForRace(analyzeRace(r), t); } catch (e) {}
+              let starC2 = null, heatC2 = null; try { const resC2 = analyzeRace(r); starC2 = starForRace(resC2, t); heatC2 = heatLabelForRace(resC2, t); } catch (e) {}
               if (starC2) lines.push('星' + starC2);
+              if (heatC2) lines.push(heatC2);
               parts.push(lines.join('\n'));
             }
           }
@@ -12380,7 +12459,7 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
           let face = '';
           if (cs) {
             if (cs.girls) face = '対象外';
-            else { face = faces[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); }
+            else { face = faces[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); try { const hl = heatLabelForRace(analyzeRace(r), ensureRaceTickets(r)); if (hl) face += ' ' + hl; } catch (e) {} }
           }
           const nbC = noBuyMarkOf(r);
           cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span>' + (nbC ? NO_BUY_BADGE : '') + '</div>';
@@ -12432,12 +12511,15 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
           if ((t.selectTrifecta || []).length) h += rowSb('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) h += rowSb('厳選2車単', fmtSb(t.selectExacta, 'exa'));
           if (bk) h += rowSb('期待度', '星' + bk);
+          let heatSb = null; try { heatSb = heatLabelForRace(analyzeRace(r), t); } catch (e) {}
+          if (heatSb) h += rowSb('熱さ', heatSb);
           h += '</div>';
           sHtml += h;
           const lines = [r.id, '3連単', fmtSb(t.trifecta, 'tri') || '', '2車単', fmtSb(t.exacta, 'exa') || '', '3連複', trioSb.join(' ') || ''];
           if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
           if (bk) lines.push('星' + bk);
+          if (heatSb) lines.push(heatSb);
           if (nbSb) lines.push('🎯1点だけ');
           stexts.push(lines.join('\n'));
         }
@@ -12466,15 +12548,17 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
         h += row('3連複', trio.join('　'));
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
-        let starP = null;
-        try { starP = starForRace(analyzeRace(r), t); } catch (e) {}
+        let starP = null, heatP = null;
+        try { const resP = analyzeRace(r); starP = starForRace(resP, t); heatP = heatLabelForRace(resP, t); } catch (e) {}
         if (starP) h += row('期待度', '星' + starP);
+        if (heatP) h += row('熱さ', heatP);
         h += '</div>';
         htmlOut += h;
         const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '', '2車単', fmt(t.exacta, 'exa') || '', '3連複', trio.join(' ') || ''];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starP) lines.push('星' + starP);
+        if (heatP) lines.push(heatP);
         if (nbP) lines.push('🎯1点だけ');
         texts.push(lines.join('\n'));
       }
@@ -13195,8 +13279,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.473-20261218';
-    const APP_RELEASE_LABEL = '更新版 v3.473';
+    const APP_RELEASE_VERSION = '3.474-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.474';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
