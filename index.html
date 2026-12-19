@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.487</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.488</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.487 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.488 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11997,6 +11997,35 @@ if (!res.isGirlsRace && tierOfRace === 0 && (res.entries || []).length >= 6 && (
   }
 }
 } catch (e) {}
+// 3連単✕頭・3番手以降切除（v3.488、カレッタ決定
+// 「帯67のみ・超堅除くで入れて♪」・DNA #172）:
+// gemini_review_work/report_branch_a.md。帯67・非ガールズ・
+// 超堅除く（T0〜T3）で、頭の変換後印が✕かつライン内
+// 位置が3番手以降の3連単（本線＋厳選。測定では対象は
+// 全点が本線側で厳選0点）を切除する。帯89は126点・
+// 的中0で釣り色のため対象外（カレッタは帯67のみ選択）。
+// 2車単・3連複・単勝・超堅・ガールズ不触（2車単側は
+// 帯89で逆向きのため絶対に混ぜない）。
+// 測定（v3.486盤面B・全リプレイ帯67 23,042R、実装前
+// 再現確認済み）: 発動997R・切る1,895点・失う的中14件/
+// 116,300円・61.4円/pt・差し引き+73,200円
+// （前+40,780／後+32,420、両半プラス）・トントン±0・
+// 払戻0+10・万車捕捉-4件。中身はほぼT0（点数の80.6%・
+// Δの83.8%）。留保: T2は40R・263点・的中0の分母、
+// T3は的中2件依存で逆向きΔ-15,570円、T1は5R・11点。
+// 最大5件除去でも27.7円/ptで薄さは残る。置き場所は
+// 最終段の最後（盤面8点跨ぎ114Rで門番連動を避ける）。
+// 組み込み監視で帯別・荒れ度別に累計監視し、T2/T3分が
+// 逆向きに固まれば戻す提案を上げる。
+try {
+if (!res.isGirlsRace && tierOfRace !== null && tierOfRace !== undefined && tierOfRace >= 0 && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+  const seatIdx488 = {};
+  (res.lines || []).forEach(L => (L || []).forEach((c, i) => { seatIdx488[Number(c)] = L.length === 1 ? -1 : i; }));
+  const cut488 = t => markByCarShared[Number(t[0])] === '✕' && seatIdx488[Number(t[0])] >= 2;
+  for (let i488 = (selected || []).length - 1; i488 >= 0; i488--) if (cut488(selected[i488])) selected.splice(i488, 1);
+  for (let i488 = (selectTrifecta || []).length - 1; i488 >= 0; i488--) if (cut488(selectTrifecta[i488])) selectTrifecta.splice(i488, 1);
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -13965,8 +13994,8 @@ if (!res.isGirlsRace && tierOfRace === 0 && (res.entries || []).length >= 6 && (
     })();
 
 
-    const APP_RELEASE_VERSION = '3.487-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.487';
+    const APP_RELEASE_VERSION = '3.488-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.488';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
