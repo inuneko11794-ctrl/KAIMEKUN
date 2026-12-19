@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.477</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.478</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.477 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.478 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11664,6 +11664,76 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace === 0 && A
       }
 }
 } catch (e) {}
+// 3連複・全レース最低1点保証（v3.478、カレッタ決定
+// 「3連複全部のレースに1個は入れよう♪」
+// 「今の条件だと3連複ないものもあるから大破り系で
+// どのレースにも採用されそうなのないかな？」・DNA #166）:
+// head_split_work/report_trio_guarantee.md。表示3連複が
+// 空のレースだけ、大破り系カスケードで1点を専用枠
+// trioSpecialへ追加する: ◎△T（v3.475帯89束）→
+// ◎✕✖（v3.476大破り補い）→最強ライン先頭3車
+// （v3.472/474形、3車以上ラインなしは印ランク合計
+// 最小の3車）。空レースは帯67 5,762R（25.0%、
+// T2がほぼ全部・T1/T3/超堅/T0残り）・帯89 2Rで、
+// ☆★系は空レースに★が1.4%しか居らず当たらない。
+// 測定（空レースのみ1点追加）: 帯67追加5,762点
+// （0.25点/R）・的中311・90.3円/点・収支-55,820円
+// （前-19,460／後-36,360、両半マイナスの保険設計）・
+// トントン純増26（増75・減49）・払戻0-217。
+// 盤面B 15.81→16.06点/R、収支+5,404,350→
+// +5,348,530円。帯89は2R・2点・-200円。最強ライン単体は81.2円/点・
+// トントン純減14、3連単本線1点目の組は95.1円/点と
+// 一番濃いが由来系のため採らない。ガールズは表示
+// 3連複（3連単由来組）が空の場合だけ発動する。
+// 組み込み監視で累計監視。
+try {
+if (Array.isArray(trioSpecial282) && trioSpecial282.length === 0) {
+  const drop478 = new Set(trioDrop406 || []);
+  const disp478 = trioSpecialOnly471 ? 0
+    : new Set((selected || []).map(t => t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-')).filter(k => !drop478.has(k))).size;
+  if (disp478 === 0) {
+    const cars478 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
+    const pats478 = [['◎','△','T'], ['◎','✕','✖']];
+    let trio478 = null;
+    for (const p478 of pats478) {
+      if (trio478) break;
+      const want478 = p478.slice().sort().join('');
+      for (let i478 = 0; i478 < cars478.length && !trio478; i478++)
+        for (let j478 = i478 + 1; j478 < cars478.length && !trio478; j478++)
+          for (let k478 = j478 + 1; k478 < cars478.length; k478++) {
+            const t478 = [cars478[i478], cars478[j478], cars478[k478]];
+            if (t478.map(c => markByCarShared[c]).sort().join('') === want478) { trio478 = t478; break; }
+          }
+    }
+    if (!trio478) {
+      const rank478 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'☽':9,'☾':10,'星':10,'T':11};
+      const lines478 = (res.lines || []).filter(L => (L || []).length >= 3);
+      if (lines478.length) {
+        let best478 = null, bestScore478 = Infinity;
+        for (const L478 of lines478) {
+          const s478 = L478.slice(0, 3).reduce((sum, c) => sum + (rank478[markByCarShared[Number(c)]] ?? 11), 0);
+          if (s478 < bestScore478) { bestScore478 = s478; best478 = L478; }
+        }
+        trio478 = best478.slice(0, 3).map(Number).sort((a, b) => a - b);
+      } else if (cars478.length >= 3) {
+        let bestScore478 = Infinity;
+        for (let i478 = 0; i478 < cars478.length; i478++)
+          for (let j478 = i478 + 1; j478 < cars478.length; j478++)
+            for (let k478 = j478 + 1; k478 < cars478.length; k478++) {
+              const t478 = [cars478[i478], cars478[j478], cars478[k478]];
+              const s478 = t478.reduce((sum, c) => sum + (rank478[markByCarShared[c]] ?? 11), 0);
+              if (s478 < bestScore478) { bestScore478 = s478; trio478 = t478; }
+            }
+      }
+    }
+    if (trio478) {
+      trioSpecial282.push(trio478);
+      const key478 = trio478.slice().sort((a, b) => a - b).join('-');
+      for (let d478 = trioDrop406.length - 1; d478 >= 0; d478--) if (trioDrop406[d478] === key478) trioDrop406.splice(d478, 1);
+    }
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -13362,8 +13432,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace === 0 && A
     })();
 
 
-    const APP_RELEASE_VERSION = '3.477-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.477';
+    const APP_RELEASE_VERSION = '3.478-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.478';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
