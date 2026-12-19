@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.481</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.482</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.481 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.482 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -1798,6 +1798,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const title = lines[0].trim() || `MD-RACE #${idx + 1}`;
         let rawFormation = '', parsedLines = [], resultOrder = '', payout = null, exactaPayout = null, eventDate = '', startTime = '', meetingName = '';
         const entries = [];
+        // v3.482: 出走表表の列位置を保持し、選手ごとの決まり手回数等を entries[].kimarite に保持する（保持のみ・買い目/荒れ度/星/学習には使わない）
+        let tableCols = null;
+        const KIMARITE_COLS = { 'S': 'S', 'H': 'H', 'B': 'B', '逃': 'nige', '捲': 'makuri', '差': 'sashi', 'マ': 'markCount', '1着': 'p1', '2着': 'p2', '3着': 'p3', '着外': 'pout' };
+        const kimariteNum = v => { const n = Number(String(v == null ? '' : v).trim()); return String(v == null ? '' : v).trim() !== '' && Number.isFinite(n) ? n : null; };
         lines.forEach(line => {
           if (!meetingName) {
             const mm = line.match(/^\|\s*開催\s*\|\s*([^|]+)\|/);
@@ -1828,9 +1832,32 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
               parsedLines = bracketMatches.map(b => b.match(/\d+/g)).filter(Boolean);
             }
           }
+          if (/^\|\s*車\s*\|/.test(line)) {
+            const hdr = line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+            // AI印のある出走表表だけを対象にする（直近成績等の後続テーブルで上書きしない）
+            tableCols = hdr.includes('AI印') ? Object.fromEntries(hdr.map((h, j) => [h, j])) : null;
+            return;
+          }
           const tableMatch = line.match(/^\|\s*([1-9])\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|/);
           if (tableMatch) {
-            entries.push({ car: parseInt(tableMatch[1], 10), name: tableMatch[2].trim(), pref: tableMatch[3].trim(), rawMark: tableMatch[7].trim() });
+            const car = parseInt(tableMatch[1], 10);
+            let kimarite = null;
+            if (tableCols) {
+              const cells = line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+              if (Object.keys(KIMARITE_COLS).some(col => col in tableCols)) {
+                kimarite = {};
+                Object.entries(KIMARITE_COLS).forEach(([col, key]) => { kimarite[key] = col in tableCols ? kimariteNum(cells[tableCols[col]]) : null; });
+                const parts = [kimarite.p1, kimarite.p2, kimarite.p3, kimarite.pout];
+                kimarite.starts = parts.every(v => v != null) ? parts.reduce((a, b) => a + b, 0) : null;
+              }
+            }
+            const existingEntry = entries.find(e => e.car === car);
+            if (existingEntry) {
+              // 同じ車番が再び現れたら先勝ち。保持が欠けている分だけ補い、既存の保持は欠けで上書きしない
+              if (!existingEntry.kimarite && kimarite) existingEntry.kimarite = kimarite;
+            } else {
+              entries.push({ car, name: tableMatch[2].trim(), pref: tableMatch[3].trim(), rawMark: tableMatch[7].trim(), kimarite });
+            }
           }
         });
         if (entries.length >= 5) races.push({ id: normalizeGirlsTitle(title), recordedAt: new Date().toISOString(), eventDate, startTime, meetingName, rawFormation, lines: parsedLines, resultOrder, payout, exactaPayout, entries });
@@ -2016,6 +2043,17 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     let allRaces = (DEMO_MODE && DEMO_RACES) || loadSavedRaces() || [];
     let currentRaceIdx = 0, gravityParticles = [], gravityAnimId = null;
+    // v3.482: 決まり手回数等の保持状況の確認用（コンソール専用・画面表示なし）
+    window.kaimekunKimariteCoverage = function () {
+      let races = 0, racesWith = 0, entries = 0, entriesWith = 0;
+      (allRaces || []).forEach(r => {
+        races++;
+        let has = false;
+        (r && r.entries || []).forEach(e => { entries++; if (e && e.kimarite) { entriesWith++; has = true; } });
+        if (has) racesWith++;
+      });
+      return { races, racesWithKimarite: racesWith, entries, entriesWithKimarite: entriesWith };
+    };
 
     // ライン初期並びの車番差分比率。ライン内の隣接車番のみを対象にする。
     function calculateLineGapRatio(race) {
@@ -2620,6 +2658,14 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const ex = allRaces[idx];
         if (!ex.eventDate && race.eventDate) ex.eventDate = race.eventDate;
         if (!ex.startTime && race.startTime) ex.startTime = race.startTime;
+        // v3.482: 再取り込みで決まり手回数等の保持だけを更新する（欠け・不明では既存の保持を上書きしない）
+        if (Array.isArray(ex.entries) && Array.isArray(race.entries)) {
+          race.entries.forEach(imp => {
+            if (!imp || !imp.kimarite) return;
+            const target = ex.entries.find(e => Number(e.car) === Number(imp.car));
+            if (target) target.kimarite = { ...imp.kimarite };
+          });
+        }
         if (parseFinish(ex).length < 3 && parseFinish(race).length >= 3) {
           ex.resultOrder = race.resultOrder;
           ex.payout = race.payout;
@@ -13548,8 +13594,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpe
     })();
 
 
-    const APP_RELEASE_VERSION = '3.481-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.481';
+    const APP_RELEASE_VERSION = '3.482-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.482';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
