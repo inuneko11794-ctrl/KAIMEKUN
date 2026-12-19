@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.478</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.479</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.478 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.479 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11734,6 +11734,59 @@ if (Array.isArray(trioSpecial282) && trioSpecial282.length === 0) {
   }
 }
 } catch (e) {}
+// 3連単・熱さ最低中（v3.479、カレッタ決定
+// 「それを最低中にするような買い目にして」
+// 「超堅とかはそのままでいいよT0ね」
+// 「3連単、低と高の買い目を合わせて中にできたら
+// 最高だねー」・DNA #167）:
+// head_split_work/report_heat_min.md。T0以降・非ガールズで、
+// 3連単（本線＋厳選）の熱さ（印ランク合計の中央値、
+// v3.474の境目 帯67は8・帯89は6）が低/無のレースだけ、
+// 未購入3連単を「合計が境目+2に近い順（同点は頭の印が
+// 強い順→合計小さい順）」に本線3連単へ追加し、中央値が
+// 境目を超えたら止める。既存の低sum買い目は残して高側を
+// 合わせる形で、最高熱から足す形（23.2円/点）や低除去形
+// （万車捕捉-106件）より捕捉が残る。測定（T0以降）:
+// 帯67発動9,708R・追加42,084点（1.97点/R）・52.2円/点・
+// 収支-2,009,590円（前-760,480／後-1,249,110、両半
+// マイナスの保険設計）・トントン-122・払戻0-98・
+// 万車捕捉777→842・中熱952→989。帯89発動834R・
+// 追加2,128点・46.2円/点・-114,400円。超堅・ガールズ・
+// 2車単・3連複は不触（2車・3複の低は残る。全券種追加は
+// Δ-3,483,930円と重く今回は3連単のみ）。
+// 組み込み監視で累計監視し、保険料が測定より大きく
+// 固まれば外す提案を上げる。
+try {
+if (!res.isGirlsRace && tierOfRace != null && tierOfRace >= 0) {
+  const rank479 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'☽':12,'☾':13};
+  const th479 = (res.entries || []).length >= 8 ? 6 : 8;
+  const cars479 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
+  if (cars479.every(c => rank479[markByCarShared[c]] !== undefined)) {
+    const sum479 = t => t.reduce((s, c) => s + rank479[markByCarShared[Number(c)]], 0);
+    const have479 = new Set([...(selected || []), ...(selectTrifecta || [])].map(t => t.map(Number).join('-')));
+    const vals479 = [...have479].map(k => sum479(k.split('-').map(Number))).sort((a, b) => a - b);
+    const median479 = () => vals479.length ? vals479[Math.floor(vals479.length / 2)] : null;
+    if (!vals479.length || median479() <= th479) {
+      const cand479 = [];
+      for (const a479 of cars479) for (const b479 of cars479) if (b479 !== a479)
+        for (const c479 of cars479) if (c479 !== a479 && c479 !== b479) {
+          const t479 = [a479, b479, c479];
+          if (have479.has(t479.join('-'))) continue;
+          cand479.push({ t: t479, s: sum479(t479), h: rank479[markByCarShared[a479]] });
+        }
+      cand479.sort((x, y) => Math.abs(x.s - (th479 + 2)) - Math.abs(y.s - (th479 + 2)) || x.h - y.h || x.s - y.s);
+      for (const x479 of cand479) {
+        if (vals479.length && median479() > th479) break;
+        selected.push(x479.t);
+        have479.add(x479.t.join('-'));
+        let lo479 = 0, hi479 = vals479.length;
+        while (lo479 < hi479) { const mid479 = (lo479 + hi479) >> 1; if (vals479[mid479] < x479.s) lo479 = mid479 + 1; else hi479 = mid479; }
+        vals479.splice(lo479, 0, x479.s);
+      }
+    }
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -13432,8 +13485,8 @@ if (Array.isArray(trioSpecial282) && trioSpecial282.length === 0) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.478-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.478';
+    const APP_RELEASE_VERSION = '3.479-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.479';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
