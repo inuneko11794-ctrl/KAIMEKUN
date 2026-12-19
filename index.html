@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.484</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.485</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.484 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.485 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -11143,7 +11143,7 @@ if (band67_458 && tier458 === -1) { pairThirds458('◎', '✖'); }
 // 発動しない。2車単・単勝・3連複は不変。組み込み監視員の
 // 累計監視対象（2026-12-17合体から）。
 try {
-if (!res.isGirlsRace && (res.entries || []).length <= 7) {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
 const pref459 = {};
 let prefKnown459 = true;
 (res.entries || []).forEach(e => {
@@ -11288,7 +11288,7 @@ cut461(selectExacta);
 }
 } catch (e) {}
 
-// 買わない候補セルは◎→◯1点だけ（v3.464、カレッタ決定
+// 買わない候補セルは◎→◯1点だけに置き換える（v3.464、カレッタ決定
 // 「え？！入れない理由がある？？笑」・DNA #155）:
 // 「買わない」検証（no_buy_work/report.md・report_one_point.md、
 // リプレイ帯67 23,042R・v3.462ブック・盤面B=本線+厳選
@@ -11308,6 +11308,12 @@ cut461(selectExacta);
 // クラス表記が無いレースでは発動しない。帯89・ガールズ不触。
 // 留保: セルは走査由来を含み前半fit→後半検証で改善がほぼ
 // 消える系統。組み込み監視（W-18〜W-21から移行）で累計監視。
+// 注（v3.485・定期監査矛盾1）: 後段の追加（466・470・473・
+// 474〜481等）で最終盤面は1点ではなくなっている（対象
+// 3,603Rで平均10.64点/R・中央値11点・1点ちょうど0R、
+// v3.483測定）。買い目は変えず、バッジ表示だけ実点数に
+// 直した。本当に1点へ戻す案（省34,747点・収支Δ+792,030円、
+// 超堅セルだけ逆向き）は別途判断材料として残す。
 try {
 const n464 = (res.entries || []).length;
 const shape464 = (race.lines || []).map(g => g.length).sort((a, b) => b - a).join('-');
@@ -11368,10 +11374,13 @@ if (!res.isGirlsRace && n466 >= 6 && n466 <= 7) {
 // head_split_work/report_try.md の試算形そのまま。
 // 3連単は◎頭/△頭/✕頭だけ、頭＋2着印の組み合わせで
 // 前半80円/点以上（点数30以上、ガールズ20以上）だった
-// 組み合わせだけ残す（他の頭は不触）。2車単は◯→◎
-// マスト＋安い5ペア（◎→◯・◯→◎・◎→△・◎→⑳・◎→✕）
-// 全部残しで☆頭/△頭だけ相手印で絞る。3連複専用枠は
-// T3の◎入り組を切る。本線＋厳選の両群に適用。
+// 組み合わせだけ残す（他の頭は不触）。2車単は☆頭/△頭
+// だけ相手印で絞る。3連複専用枠はT3の◎入り組を切る
+// （帯67分はv3.468の全切除で死んでいたためv3.485で
+// ガード追加、帯89・ガールズ分は現行通り）。本線＋厳選
+// の両群に適用。安い5ペア保護条項は切除対象の頭（☆・△）
+// と重ならず差分0だったためv3.485で削除（将来安い5ペアを
+// 組み込み直す時も影響なし）。
 // 残る組み合わせ（帯別）:
 // 帯67 3連単 ◎-⑳▲△◯★☆✕✖／△-▲◎◯✕✖／✕-▲△◎◯✖
 // 帯89 3連単 ◎-T⑳▲△●◯★☆✕✖／△-▲／✕-▲◎☆✖
@@ -11403,7 +11412,6 @@ const keepExa467 = {
   '89': new Set(['△→▲']),
   'girls': new Set(['△→✕'])
 }[band467];
-const cheap467 = new Set(['◎→◯','◯→◎','◎→△','◎→⑳','◎→✕']);
 const cutTri467 = arr => {
   for (let i = arr.length - 1; i >= 0; i--) {
     const t = arr[i], m0 = mark467[Number(t[0])], m1 = mark467[Number(t[1])];
@@ -11413,7 +11421,6 @@ const cutTri467 = arr => {
 const cutExa467 = arr => {
   for (let i = arr.length - 1; i >= 0; i--) {
     const t = arr[i], pair = mark467[Number(t[0])] + '→' + mark467[Number(t[1])];
-    if (cheap467.has(pair)) continue;
     const m0 = mark467[Number(t[0])];
     if (['☆','△'].includes(m0) && !keepExa467.has(pair)) arr.splice(i, 1);
   }
@@ -11422,7 +11429,7 @@ cutTri467(selected);
 cutTri467(selectTrifecta);
 cutExa467(exacta);
 cutExa467(selectExacta);
-if (tierOfRace === 3 && Array.isArray(trioSpecial282)) {
+if (tierOfRace === 3 && band467 !== '67' && Array.isArray(trioSpecial282)) {
   trioSpecial282 = trioSpecial282.filter(t => !(t || []).some(c => mark467[Number(c)] === '◎'));
 }
 } catch (e) {}
@@ -11444,7 +11451,7 @@ if (tierOfRace === 3 && Array.isArray(trioSpecial282)) {
 // trioDrop）とは定義が違う。本切除で表示側は3連単由来
 // の組だけになる。組み込み監視で累計監視。
 try {
-if (!res.isGirlsRace && (res.entries || []).length <= 7) {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
   trioSpecial282 = [];
 }
 } catch (e) {}
@@ -11614,7 +11621,7 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
 // 全レース追加済みのため不触、ガールズも不触。
 // 組み込み監視で累計監視。
 try {
-if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpecial282)) {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && Array.isArray(trioSpecial282)) {
   const board474 = (exacta || []).length + (selectExacta || []).length
     + (selected || []).length + (selectTrifecta || []).length + trioSpecial282.length;
   if (board474 <= 8) {
@@ -11740,10 +11747,14 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && tierOfRace === 0 && A
 // 3連複（3連単由来組）が空の場合だけ発動する。
 // 組み込み監視で累計監視。
 try {
-if (Array.isArray(trioSpecial282) && trioSpecial282.length === 0) {
+if (Array.isArray(trioSpecial282)) {
   const drop478 = new Set(trioDrop406 || []);
-  const disp478 = trioSpecialOnly471 ? 0
-    : new Set((selected || []).map(t => t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-')).filter(k => !drop478.has(k))).size;
+  // v3.485（定期監査矛盾3）: 専用枠が非空でも全組がtrioDrop入りだと
+  // 表示3連複が空になる穴があったため、発動条件を表示3連複の空判定に
+  // 寄せた（リプレイ25,477R＋ガールズ208Rで空0R、追加0点・Δ0円）。
+  const disp478 = new Set([...(trioSpecialOnly471 ? [] : (selected || [])), ...(trioSpecial282 || [])]
+    .map(t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).slice(0, 3).sort((a, b) => a - b).join('-'))
+    .filter(k => !drop478.has(k))).size;
   if (disp478 === 0) {
     const cars478 = (res.entries || []).map(e => Number(e.car)).sort((a, b) => a - b);
     const pats478 = [['◎','△','T'], ['◎','✕','✖']];
@@ -11780,8 +11791,9 @@ if (Array.isArray(trioSpecial282) && trioSpecial282.length === 0) {
       }
     }
     if (trio478) {
-      trioSpecial282.push(trio478);
       const key478 = trio478.slice().sort((a, b) => a - b).join('-');
+      const have478 = new Set(trioSpecial282.map(t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).slice(0, 3).sort((a, b) => a - b).join('-')));
+      if (!have478.has(key478)) trioSpecial282.push(trio478);
       for (let d478 = trioDrop406.length - 1; d478 >= 0; d478--) if (trioDrop406[d478] === key478) trioDrop406.splice(d478, 1);
     }
   }
@@ -12536,7 +12548,10 @@ if (!res.isGirlsRace) {
     let pendingSelectMode = false;
     const pendingSelected = new Set();
     let pendingSuppressClickUntil = 0;
-    // 1点だけ表示（v3.464）: 買わない候補セル（DNA #155で◎→◯1点化）の対象レースに印を出す。
+    // 🎯表示（v3.464対象セル・v3.485で実点数表示に修正）:
+    // 後段追加で最終盤面は1点ではなくなったため「1点だけ」をやめ、
+    // そのレースの合計点数（本線＋厳選union＋表示3連複＋単勝）を出す。
+    // 買い目一覧・荒れ度順・星順・時刻順の4か所とコピーテキストで一致させる。
     function noBuyMarkOf(r) {
       try {
         const n = (r.entries || []).length;
@@ -12552,7 +12567,30 @@ if (!res.isGirlsRace) {
         return false;
       } catch (e) { return false; }
     }
-    const NO_BUY_BADGE = ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-500/50">🎯 1点だけ</span>';
+    function noBuyPointCountOf(t) {
+      try {
+        if (!t) return null;
+        const norm = tk => (Array.isArray(tk) ? tk : String(tk).split('-')).map(Number);
+        const exa = new Set([...(t.exacta || []), ...(t.selectExacta || [])].map(tk => norm(tk).slice(0, 2).join('-')));
+        const tri = new Set([...(t.trifecta || []), ...(t.selectTrifecta || [])].map(tk => norm(tk).slice(0, 3).join('-')));
+        const win = new Set((t.win || []).map(Number));
+        const drop = new Set(t.trioDrop || []);
+        const trio = new Set([...(t.trioSpecialOnly ? [] : (t.trifecta || [])), ...(t.trioSpecial || [])]
+          .map(tk => norm(tk).slice(0, 3).sort((a, b) => a - b).join('-')).filter(k => !drop.has(k)));
+        return exa.size + tri.size + trio.size + win.size;
+      } catch (e) { return null; }
+    }
+    function noBuyBadgeTextOf(r, t) {
+      if (!noBuyMarkOf(r)) return '';
+      let tk = t || null;
+      if (!tk) { try { tk = ensureRaceTickets(r); } catch (e) {} }
+      const n = noBuyPointCountOf(tk);
+      return n === null ? '🎯' : '🎯' + n + '点';
+    }
+    function noBuyBadgeHtmlOf(r, t) {
+      const s = noBuyBadgeTextOf(r, t);
+      return s ? ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-500/50">' + s + '</span>' : '';
+    }
     function renderTicketSheet() {
       const panel = document.getElementById('ticketSheetPanel');
       if (!panel) return;
@@ -12599,8 +12637,8 @@ if (!res.isGirlsRace) {
         let starN = null, heatN = null;
         try { const resN = analyzeRace(r); starN = starForRace(resN, t); heatN = heatLabelForRace(resN, t); } catch (e) {}
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
-        const nb = noBuyMarkOf(r);
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (nb ? NO_BUY_BADGE : '') + '</div>';
+        const nb = noBuyBadgeTextOf(r, t);
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + noBuyBadgeHtmlOf(r, t) + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -12614,7 +12652,7 @@ if (!res.isGirlsRace) {
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starN) lines.push('星' + starN);
         if (heatN) lines.push(heatN);
-        if (nb) lines.push('🎯1点だけ');
+        if (nb) lines.push(nb);
         texts.push(lines.join('\n'));
         return h;
       }).join('');
@@ -12824,9 +12862,9 @@ if (!res.isGirlsRace) {
             if (cs.girls) face = '対象外';
             else { face = faces[String(cs.tier)] || ''; if (cs.solid) face += ' 🧊鉄板級'; if (cs.text && cs.text.indexOf('🎩') >= 0) face += ' 🎩参上'; face += chaosHeatMarksSuffix(r); try { const hl = heatLabelForRace(analyzeRace(r), ensureRaceTickets(r)); if (hl) face += ' ' + hl; } catch (e) {} }
           }
-          const nbC = noBuyMarkOf(r);
-          cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span>' + (nbC ? NO_BUY_BADGE : '') + '</div>';
-          ctexts.push(r.id + ' ' + face + (nbC ? ' 🎯1点だけ' : ''));
+          const nbC = noBuyBadgeTextOf(r);
+          cHtml += '<div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><span class="font-bold text-white">' + r.id + '</span><span class="text-amber-200 text-sm font-bold">' + face + '</span>' + noBuyBadgeHtmlOf(r) + '</div>';
+          ctexts.push(r.id + ' ' + face + (nbC ? ' ' + nbC : ''));
         }
         panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🌩️ 未入力 ' + list.length + '件（荒れ度順）</div>' + pendingModeBtnsHtml() + cHtml;
         wirePendingModeBtns(panel);
@@ -12866,8 +12904,8 @@ if (!res.isGirlsRace) {
             stexts.push('―― ' + gLabel + ' ――');
           }
           const trioSb = trioUnifiedTokens(t).map(x => x.str);
-          const nbSb = noBuyMarkOf(r);
-          let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (nbSb ? NO_BUY_BADGE : '') + '</div>';
+          const nbSb = noBuyBadgeTextOf(r, t);
+          let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + noBuyBadgeHtmlOf(r, t) + '</div>';
           h += rowSb('3連単', fmtSb(t.trifecta, 'tri'));
           h += rowSb('2車単', fmtSb(t.exacta, 'exa'));
           h += rowSb('3連複', trioSb.join('　'));
@@ -12883,7 +12921,7 @@ if (!res.isGirlsRace) {
           if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
           if (bk) lines.push('星' + bk);
           if (heatSb) lines.push(heatSb);
-          if (nbSb) lines.push('🎯1点だけ');
+          if (nbSb) lines.push(nbSb);
           stexts.push(lines.join('\n'));
         }
         panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">⭐ 未入力 ' + list.length + '件（星順一覧）</div>' + pendingModeBtnsHtml() + sHtml;
@@ -12904,8 +12942,8 @@ if (!res.isGirlsRace) {
         try { t = ensureRaceTickets(r); } catch (e) {}
         if (!t) continue;
         const trio = trioUnifiedTokens(t).map(x => x.str);
-        const nbP = noBuyMarkOf(r);
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (nbP ? NO_BUY_BADGE : '') + '</div>';
+        const nbP = noBuyBadgeTextOf(r, t);
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + noBuyBadgeHtmlOf(r, t) + '</div>';
         h += row('3連単', fmt(t.trifecta, 'tri'));
         h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -12922,7 +12960,7 @@ if (!res.isGirlsRace) {
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
         if (starP) lines.push('星' + starP);
         if (heatP) lines.push(heatP);
-        if (nbP) lines.push('🎯1点だけ');
+        if (nbP) lines.push(nbP);
         texts.push(lines.join('\n'));
       }
       panel.innerHTML = '<div class="font-bold text-cyan-100 text-sm">🕐 未入力 ' + list.length + '件（発走時刻順）</div>' + pendingModeBtnsHtml() + htmlOut;
@@ -13832,8 +13870,8 @@ if (!res.isGirlsRace) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.484-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.484';
+    const APP_RELEASE_VERSION = '3.485-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.485';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
