@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.482</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.483</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -479,7 +479,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.482 · 2026/12/19</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.483 · 2026/12/19</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -603,6 +603,11 @@
         <div id="rareStatsSummary" class="text-xs text-slate-200 mb-2"></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">区分</th><th>対象R</th><th>表通り</th><th>レア</th><th>レア率</th><th>小破り</th><th>中破り</th><th>大破り</th></tr></thead><tbody id="rareStatsRows"></tbody></table></div>
         <div class="mt-3 text-xs font-bold text-slate-200 mb-1">開催日ごとの推移（直近14日）</div><div id="rareDailyRows"></div></div>
+        <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-amber-200">《手盤》 // 逃・捲・差・マ</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="tebanLadderRows" data-copy-summary="tebanStatsSummary" data-copy-scope="all" data-copy-title="《手盤》">📋 コピー</button></div>
+        <div id="tebanStatsSummary" class="text-xs text-slate-200 mb-2"></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">《手盤》帯67</th><th>n</th><th>勝ち車率</th><th>3着内あり</th><th>累計n</th><th>累計・勝ち車率</th></tr></thead><tbody id="tebanLadderRows"></tbody></table></div>
+        <div class="mt-3 flex items-center justify-between gap-2"><div class="text-xs font-bold text-slate-200">役割×型（帯67）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="tebanRoleRows" data-copy-scope="all" data-copy-title="《手盤》役割×型（帯67）">📋 コピー</button></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">役割×型</th><th>n</th><th>勝率</th><th>2着率</th><th>3着内率</th></tr></thead><tbody id="tebanRoleRows"></tbody></table></div></div>
       </div>
     </section>
 
@@ -979,6 +984,7 @@
         </div>
       </div>
       <div id="convertedLinesVisual" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mt-3"></div>
+      <div id="tebanRacePanel" class="mt-4 pt-3 border-t border-slate-800"></div>
 
     </section>
 
@@ -5205,6 +5211,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         return `<div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800 space-y-2"><div class="flex items-center justify-between"><span class="px-2 py-0.5 rounded text-xs font-mono-code font-bold border ${badgeStyle}">${lObj.label}</span><span class="text-xs font-mono-code text-amber-200 font-bold">[${lObj.members.map(m => m.convertedMark).join(' ')}]</span></div><div class="space-y-1.5">${membersHtml}</div></div>`;
       }).join('');
 
+      try { renderTebanRace(race, res); } catch (error) { console.error('[KAIMEKUN] 手盤描画エラー', error); }
       const tierInfo = chaosTierOf(res);
       document.getElementById('dissonanceBadge').textContent = '形: ' + tierInfo.label;
       document.getElementById('chordDiagnosis').textContent = '🎼 ' + tierInfo.label + '（' + tierInfo.detail + '） ｜ 並び順に演奏中身： ◎は高く強く、単騎は間を空けて小さく鳴ります';
@@ -13256,6 +13263,7 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpe
       }
       renderDemePanel();
       renderRarePanel();
+      renderTebanPanel();
     }
     // 成績表のワンタップ・テキストコピー（v3.390、カレッタ指示）: 成績検証セクションの各表に付けた .stats-copy-btn から、その表の内容をプレーンテキスト（タブ区切り）でクリップボードへ送る。表示・集計のみで買い目には触れない。
     function __statsPeriodText390(scope) {
@@ -13474,6 +13482,195 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpe
       }
     }
 
+    // 《手盤》（v3.483、カレッタGO）: 表示・集計のみ。買い目・荒れ度・星・学習には触れない。
+    // 型と札の梯子は2026-12-19に事前固定。固定値は実戦分（2026-11-08〜12-18、帯67 2,145R）の実測。
+    // 累計は2026-12-19開催分から数え、事前固定前の測定分は累計に入れない（W-22と同じ累計0開始）。
+    const TEBAN_LADDER = [
+      { key: '逃頭+差3', n: 105, win: 63.8, any: 88.6 },
+      { key: '逃頭+マ番+差3', n: 84, win: 63.1, any: 81.0 },
+      { key: '差3', n: 111, win: 55.0, any: 78.4 },
+      { key: '逃頭+差番+差3', n: 329, win: 53.2, any: 82.7 },
+      { key: '差番+差3', n: 366, win: 48.4, any: 83.6 },
+      { key: 'マ番+差3', n: 97, win: 44.3, any: 82.5 },
+      { key: '逃頭+差番', n: 977, win: 41.9, any: 71.2 },
+      { key: '逃頭+マ番', n: 266, win: 38.3, any: 69.2 },
+      { key: '逃頭', n: 444, win: 35.8, any: 60.1 },
+      { key: 'マ番', n: 451, win: 31.5, any: 60.5 },
+      { key: '差番', n: 1555, win: 31.3, any: 64.4 },
+      { key: '他', n: 2216, win: 12.2, any: 33.8 }
+    ];
+    const TEBAN_ROLE_ROWS = [
+      ['番手・逃型', 62, 22.6, 22.6, 61.3], ['番手・捲型', 168, 28.0, 17.9, 57.7],
+      ['先頭・逃型', 2105, 24.2, 17.9, 54.3], ['番手・差型', 3227, 16.1, 19.4, 50.7],
+      ['先頭・捲型', 1203, 23.2, 13.8, 49.6], ['先頭・混合', 1227, 19.6, 14.6, 47.8],
+      ['先頭・マ型', 76, 7.9, 22.4, 46.1], ['先頭・少', 77, 27.3, 13.0, 45.5],
+      ['番手・マ型', 898, 11.1, 18.5, 45.5], ['単騎・捲型', 163, 17.2, 14.1, 42.3],
+      ['単騎・逃型', 100, 21.0, 9.0, 42.0], ['先頭・差型', 599, 14.2, 15.4, 41.2],
+      ['番手・混合', 727, 13.1, 15.0, 39.2], ['3番手以降・差型', 1180, 3.6, 10.3, 35.9],
+      ['番手・少', 92, 14.1, 13.0, 34.8], ['3番手以降・マ型', 461, 3.0, 5.9, 32.5],
+      ['単騎・差型', 558, 7.2, 10.2, 29.7], ['3番手以降・混合', 586, 1.2, 6.1, 28.2],
+      ['単騎・混合', 413, 7.7, 7.0, 27.4], ['単騎・マ型', 180, 5.0, 10.6, 25.0],
+      ['番手・無', 165, 6.1, 6.7, 22.4], ['3番手以降・少', 91, 2.2, 2.2, 18.7],
+      ['3番手以降・無', 233, 1.3, 3.0, 15.5], ['単騎・無', 193, 1.0, 1.0, 5.7]
+    ];
+    const TEBAN_CUM_FROM = '2026-12-19';
+    function tebanTypeOf(entry) {
+      const k = entry && entry.kimarite;
+      if (!k) return null;
+      const vals = [['逃', k.nige], ['捲', k.makuri], ['差', k.sashi], ['マ', k.markCount]];
+      if (vals.some(v => v[1] == null) || k.starts == null) return null;
+      if (k.starts < 10) return { ch: '少', label: '少' };
+      const tot = vals.reduce((s, v) => s + v[1], 0);
+      if (tot === 0) return { ch: '無', label: '無' };
+      let top = vals[0];
+      vals.forEach(v => { if (v[1] > top[1]) top = v; });
+      if (top[1] / tot >= 0.5 && top[1] >= 2) return { ch: top[0], label: top[0] + '型' };
+      return { ch: '混', label: '混合' };
+    }
+    function tebanLinesOf(race, res) {
+      const byCar = {};
+      (race.entries || []).forEach(e => { byCar[Number(e.car)] = e; });
+      let lineOrdinal = 0;
+      return (res.lineSummaryList || []).map((lObj, order) => {
+        const members = (lObj.members || []).map(m => ({
+          car: Number(m.car), name: m.name || '', type: tebanTypeOf(byCar[Number(m.car)])
+        }));
+        const isTanki = !!lObj.isTanki;
+        if (!isTanki) lineOrdinal++;
+        const headChars = members.slice(0, 3).map(m => m.type ? m.type.ch : '？').join('');
+        const name = '《' + headChars + (isTanki ? '単' : (CIRCLED_NUMS[lineOrdinal - 1] || lineOrdinal)) + '》';
+        const judged = members.slice(0, 3);
+        let profile = null;
+        if (judged.length && judged.every(m => m.type)) {
+          const tags = [];
+          if (members[0].type.label === '逃型') tags.push('逃頭');
+          if (members[1] && members[1].type.label === '差型') tags.push('差番');
+          if (members[1] && members[1].type.label === 'マ型') tags.push('マ番');
+          if (members[2] && members[2].type.label === '差型') tags.push('差3');
+          profile = tags.length ? tags.join('+') : '他';
+        }
+        const ladderIdx = profile ? TEBAN_LADDER.findIndex(x => x.key === profile) : -1;
+        return { order, isTanki, members, name, profile, ladderIdx };
+      });
+    }
+    function tebanHandOf(race, res) {
+      try {
+        if (isGirlsSavedRace(race)) return null;
+        const fin = parseFinish(race);
+        if (fin.length < 1) return null;
+        const lines = tebanLinesOf(race, res || analyzeRace(race));
+        if (!lines.length || lines.some(l => !l.profile)) return null;
+        const ranked = [...lines].sort((a, b) => (a.ladderIdx - b.ladderIdx) || (a.order - b.order));
+        const winLine = lines.find(l => l.members.some(m => m.car === fin[0]));
+        if (!winLine) return null;
+        const rank = ranked.indexOf(winLine) + 1;
+        const hand = Math.min(rank, 3);
+        return { hand, winLine, ranked };
+      } catch (e) { return null; }
+    }
+    function tebanCumulative() {
+      const out = {
+        '67': { races: 0, hands: [0, 0, 0], comp: {} },
+        '89': { races: 0, hands: [0, 0, 0], comp: {} }
+      };
+      allRaces.forEach(r => {
+        try {
+          if (!r || (r.eventDate || '') < TEBAN_CUM_FROM) return;
+          if (isGirlsSavedRace(r)) return;
+          const fin = parseFinish(r);
+          if (fin.length < 1) return;
+          const nCars = (r.entries || []).length;
+          if (nCars < 6) return;
+          const band = nCars >= 8 ? '89' : '67';
+          const res = analyzeRace(r);
+          const lines = tebanLinesOf(r, res);
+          if (!lines.length || lines.some(l => !l.profile)) return;
+          const handInfo = tebanHandOf(r, res);
+          if (!handInfo) return;
+          const agg = out[band];
+          agg.races++;
+          agg.hands[handInfo.hand - 1]++;
+          lines.forEach(l => {
+            const c = agg.comp[l.profile] || (agg.comp[l.profile] = { n: 0, win: 0, any: 0 });
+            c.n++;
+            if (l.members.some(m => m.car === fin[0])) c.win++;
+            if (l.members.some(m => fin.slice(0, 3).includes(m.car))) c.any++;
+          });
+        } catch (e) {}
+      });
+      return out;
+    }
+    function renderTebanRace(race, res) {
+      const el = document.getElementById('tebanRacePanel');
+      if (!el) return;
+      const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (res.isGirlsRace) {
+        el.innerHTML = '<div class="flex items-center gap-2"><span class="text-sm font-bold text-amber-200">《手盤》</span><span class="text-xs text-slate-400">対象外</span></div>';
+        return;
+      }
+      const band = (race.entries || []).length >= 8 ? '89' : '67';
+      const lines = tebanLinesOf(race, res);
+      const handInfo = tebanHandOf(race, res);
+      const fin = parseFinish(race);
+      const cum89 = band === '89' ? tebanCumulative()['89'].comp : null;
+      const handBadge = fin.length >= 1
+        ? (handInfo
+          ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold border ' + (handInfo.hand === 3 ? 'bg-rose-500/20 text-rose-200 border-rose-400/40' : 'bg-emerald-500/15 text-emerald-200 border-emerald-400/40') + '">' + handInfo.hand + '手・' + (handInfo.hand === 3 ? '破り' : '表通り') + '</span>'
+          : '<span class="text-xs text-slate-500">—</span>')
+        : '';
+      const cards = lines.map(l => {
+        const lad = l.ladderIdx >= 0 ? TEBAN_LADDER[l.ladderIdx] : null;
+        let nums = '—';
+        if (lad && band === '67') {
+          nums = lad.n >= 100
+            ? '勝ち車率 ' + lad.win.toFixed(1) + '% ・ 3着内あり ' + lad.any.toFixed(1) + '% ・ n=' + lad.n.toLocaleString()
+            : 'n=' + lad.n.toLocaleString();
+        } else if (lad && band === '89') {
+          nums = 'n=' + ((cum89[l.profile] || {}).n || 0).toLocaleString();
+        }
+        const members = l.members.map(m =>
+          '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-950/70 border border-slate-800 text-xs"><span class="font-bold text-slate-100">' + m.car + '</span><span class="text-slate-400">' + esc(m.name) + '</span><span class="font-bold ' + (m.type ? 'text-amber-200' : 'text-slate-600') + '">' + (m.type ? m.type.label : '—') + '</span></span>'
+        ).join('');
+        const isWin = handInfo && handInfo.winLine === l;
+        return '<div class="rounded-xl p-3 border ' + (isWin ? 'bg-amber-500/10 border-amber-400/40' : 'bg-slate-900/70 border-slate-800') + '">'
+          + '<div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-amber-100">' + l.name + '</span>'
+          + '<span class="text-[11px] font-mono-code text-slate-300">' + nums + '</span></div>'
+          + '<div class="flex flex-wrap gap-1.5 mt-2">' + members + '</div></div>';
+      }).join('');
+      el.innerHTML = '<div class="flex flex-wrap items-center gap-2 mb-2"><span class="text-sm font-bold text-amber-200">《手盤》</span>'
+        + '<span class="text-xs font-mono-code text-slate-400">帯' + band + '</span>' + handBadge + '</div>'
+        + '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">' + cards + '</div>';
+    }
+    function renderTebanPanel() {
+      const ladderEl = document.getElementById('tebanLadderRows');
+      if (!ladderEl) return;
+      const cum = tebanCumulative();
+      const handTxt = agg => agg.races
+        ? agg.hands.map((v, i) => (i + 1) + '手 ' + v + 'R（' + (v / agg.races * 100).toFixed(1) + '%）').join(' ・ ')
+        : '1手 — ・ 2手 — ・ 3手 —';
+      const sumEl = document.getElementById('tebanStatsSummary');
+      if (sumEl) sumEl.textContent = '累計 2026/12/19〜 帯67 ' + cum['67'].races + 'R ｜ ' + handTxt(cum['67'])
+        + ' ／ 帯89 ' + cum['89'].races + 'R ｜ ' + handTxt(cum['89']) + '（ガールズ除く）';
+      ladderEl.innerHTML = TEBAN_LADDER.map(x => {
+        const c = cum['67'].comp[x.key] || { n: 0, win: 0 };
+        const fixed = x.n >= 100
+          ? '<td>' + x.win.toFixed(1) + '%</td><td>' + x.any.toFixed(1) + '%</td>'
+          : '<td>—</td><td>—</td>';
+        const cumWin = c.n >= 100 ? (c.win / c.n * 100).toFixed(1) + '%' : '—';
+        return '<tr class="border-b border-slate-800"><td class="py-2 font-bold">《' + x.key.replace(/\+/g, '＋') + '》</td><td>' + x.n.toLocaleString() + '</td>'
+          + fixed + '<td>' + c.n.toLocaleString() + '</td><td>' + cumWin + '</td></tr>';
+      }).join('');
+      const roleEl = document.getElementById('tebanRoleRows');
+      if (roleEl) {
+        roleEl.innerHTML = TEBAN_ROLE_ROWS.map(r => {
+          const rates = r[1] >= 100
+            ? '<td>' + r[2].toFixed(1) + '%</td><td>' + r[3].toFixed(1) + '%</td><td>' + r[4].toFixed(1) + '%</td>'
+            : '<td>—</td><td>—</td><td>—</td>';
+          return '<tr class="border-b border-slate-800"><td class="py-2 font-bold">' + r[0] + '</td><td>' + r[1].toLocaleString() + '</td>' + rates + '</tr>';
+        }).join('');
+      }
+    }
+
     const demeTabAllBtn = document.getElementById('demeTabAll');
     if (demeTabAllBtn) demeTabAllBtn.addEventListener('click', () => { demeTabMode = 'all'; renderDemePanel(); });
     const demeTabManshaBtn = document.getElementById('demeTabMansha');
@@ -13594,8 +13791,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7 && Array.isArray(trioSpe
     })();
 
 
-    const APP_RELEASE_VERSION = '3.482-20261219';
-    const APP_RELEASE_LABEL = '更新版 v3.482';
+    const APP_RELEASE_VERSION = '3.483-20261219';
+    const APP_RELEASE_LABEL = '更新版 v3.483';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
