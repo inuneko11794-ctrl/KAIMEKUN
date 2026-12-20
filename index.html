@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.493</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.494</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.493 · 2026/12/20</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.494 · 2026/12/21</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -12176,6 +12176,35 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
       }
 }
 } catch (e) {}
+// ガールズ本線×厳選の被り解消（v3.494、カレッタ決定
+// 「案B入れて♪」・DNA #175）:
+// girls_dup_work/report_girls_dup_20261221.md。ガールズは
+// 本線2車単・本線3連単を厳選ペアから組み立てるため厳選が
+// 構造的に本線の部分集合になり、同じ目が本線行と厳選行に
+// 二重に出ていた（被り解消の既存ルールv3.219帯67・
+// v3.443帯89はどちらもガールズ対象外だった）。案Bは
+// v3.219形で、本線側から厳選と完全同一の点だけを外し、
+// 厳選行は残す。単勝・3連複・帯67・帯89・非ガールズ不触。
+// ゼロ化ガードなし（本線が厳選と完全一致するレースでは
+// 本線行が空になるのが設計。実戦110Rでは発現0件）。
+// 測定（合体済みガールズ110R、2026-12-01〜12-20）:
+// 重複あり89/110R・被り232点（2車単178＋3連単54、
+// 発動89Rあたり2.61点/R）で表示点数-232点、union盤面は
+// Δ0点・払戻Δ0円・トントンΔ0（厳選の固有点0のため）。
+// 本線行の顔とガールズ成績欄の本線集計は変わる。
+// 置き場所は最終段の最後（return直前）で、後段パッチの
+// 判定・キャップ・最低点保証には触れない。
+// 組み込み監視で合体のたびに発動・除去点数とunion盤面が
+// 動いていないことを累計確認し、効かなくなれば戻す提案を上げる。
+try {
+if (res.isGirlsRace) {
+  const key494 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
+  const selExa494 = new Set((selectExacta || []).map(key494));
+  const selTri494 = new Set((selectTrifecta || []).map(key494));
+  for (let i494 = (exacta || []).length - 1; i494 >= 0; i494--) if (selExa494.has(key494(exacta[i494]))) exacta.splice(i494, 1);
+  for (let i494 = (selected || []).length - 1; i494 >= 0; i494--) if (selTri494.has(key494(selected[i494]))) selected.splice(i494, 1);
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -14161,8 +14190,8 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
     })();
 
 
-    const APP_RELEASE_VERSION = '3.493-20261220';
-    const APP_RELEASE_LABEL = '更新版 v3.493';
+    const APP_RELEASE_VERSION = '3.494-20261221';
+    const APP_RELEASE_LABEL = '更新版 v3.494';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
