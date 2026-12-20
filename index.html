@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.492</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.493</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -463,6 +463,16 @@
 </div>
 
 
+  <!-- v3.493: 大きい的中（万車＝3連単1万円以上を本線/厳選3連単で的中）カットイン。表示・音のみ、買い目不変 -->
+  <div id="bigHitCutin" class="hidden" role="dialog" aria-label="大きい的中" style="position:fixed;inset:0;z-index:190;background:#160408;overflow:hidden;cursor:pointer">
+    <video id="bigHitCutinVideo" src="assets/big_hit_cutin_2026.mp4" poster="assets/big_hit_cutin_2026_poster.webp" preload="none" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+    <div style="position:absolute;left:0;right:0;bottom:0;padding:20px 16px 28px;text-align:center;background:linear-gradient(transparent,rgba(10,0,4,.82));pointer-events:none">
+      <div style="font-size:clamp(28px,8vw,54px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 0 18px rgba(255,45,85,.95),0 2px 0 rgba(0,0,0,.6)">🔥 万車的中！</div>
+      <div id="bigHitCutinLabel" style="margin-top:6px;font-size:clamp(14px,4vw,22px);font-weight:800;color:#ffe4ec;text-shadow:0 1px 8px rgba(0,0,0,.9)"></div>
+    </div>
+    <button id="bigHitCutinSkip" type="button" style="position:absolute;top:14px;right:14px;z-index:2;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.45);color:#fff;font-size:13px;font-weight:800">スキップ ▸</button>
+  </div>
+
   <div id="toastBox" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl glass-panel border-cyan-400 px-4 py-3 text-sm text-cyan-100 shadow-2xl transition-all"></div>
 
   <div class="max-w-7xl mx-auto space-y-6">
@@ -479,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.492 · 2026/12/20</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.493 · 2026/12/20</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -2652,6 +2662,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const batchKeys = new Set();
       const toAdd = [];
       const touchedIdx = [];
+      const newlyResulted = [];
       let dupCount = 0;
       importedRaces.forEach(race => {
         const key = keyOf(race);
@@ -2679,8 +2690,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           ex.resultRecordedAt = new Date().toISOString();
           if (!ex.autoTickets) ensureRaceTickets(ex);
           learnAdaptiveReasonPoints(ex);
+          newlyResulted.push(ex);
         }
       });
+      toAdd.forEach(race => { if (parseFinish(race).length >= 3) newlyResulted.push(race); });
       allRaces.push(...toAdd);
       if (!persistRaces()) { allRaces.splice(before); return; }
       toAdd.forEach(race => learnAdaptiveReasonPoints(race));
@@ -2713,6 +2726,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (typeof sfx === 'function') sfx('lose');
         }
       } catch (e) {}
+      maybeShowBigHitCutin(newlyResulted);
     });
 
     document.getElementById('dnaMatchList').addEventListener('click', (ev) => {
@@ -5589,10 +5603,12 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       document.getElementById('builderEntryDate').value = todayForEntry();
       renderBuilderRows();
       showToast(`✅ 「${newRace.id}」を追加しました！`);
+      maybeShowBigHitCutin([newRace]);
     });
 
     document.getElementById('saveLateResultBtn').addEventListener('click', () => {
       const race = allRaces[currentRaceIdx]; if (!race) return;
+      const beforeResult = String(race.resultOrder || '') + '|' + String(race.payout ?? '');
       race.resultOrder = document.getElementById('lateResultOrderInput').value.trim();
       const p = document.getElementById('lateResultPayoutInput').value.trim();
       race.payout = p ? Number(p) : null;
@@ -5618,6 +5634,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const anyHit = fin.length >= 3 && (hitT(T.exacta, 2) || hitT(T.trifecta, 3) || hitT(T.selectExacta, 2) || hitT(T.selectTrifecta, 3) || (Array.isArray(T.win) && T.win.map(Number).includes(fin[0])));
         sfx(fin.length >= 3 ? (anyHit ? 'win' : 'lose') : 'save');
       } catch (e) { sfx('save'); }
+      if (beforeResult !== String(race.resultOrder || '') + '|' + String(race.payout ?? '')) maybeShowBigHitCutin([race]);
     });
 
     // ===== 結果まとめて貼り付け合体 =====
@@ -5692,8 +5709,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     const bulkApplyBtn = document.getElementById('bulkResultApplyBtn');
     if (bulkApplyBtn) bulkApplyBtn.addEventListener('click', () => {
       let applied = 0;
+      const newlyResulted = [];
       bulkParsedRows.filter(r => r.ok).forEach(r => {
         const race = r.race;
+        const wasResulted = !!race.resultOrder;
         race.resultOrder = r.order.join('-');
         race.payout = r.payout;
         if (r.exactaPayout) race.exactaPayout = r.exactaPayout;
@@ -5701,11 +5720,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         race.resultRecordedAt = new Date().toISOString();
         if (!race.autoTickets) ensureRaceTickets(race);
         learnAdaptiveReasonPoints(race);
+        if (!wasResulted) newlyResulted.push(race);
         applied++;
       });
       if (applied) {
         persistRaces(); refreshVerticalStockList(); updateBatchStats(); renderCurrentRace(); renderBetLab();
         showToast('💾 ' + applied + '件の結果を合体しました！'); sfx('save');
+        maybeShowBigHitCutin(newlyResulted);
       }
       bulkParsedRows = []; renderBulkPreview(); refreshBulkMeetingSelect();
       document.getElementById('bulkResultInput').value = '';
@@ -5778,6 +5799,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     function applyManshaImportPlan() {
       let applied = 0;
+      const newlyResulted = [];
       manshaImportPlan.forEach(p => {
         const race = p.race;
         if (race.resultOrder) return;
@@ -5787,11 +5809,13 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         race.resultRecordedAt = new Date().toISOString();
         if (!race.autoTickets) ensureRaceTickets(race);
         learnAdaptiveReasonPoints(race);
+        newlyResulted.push(race);
         applied++;
       });
       if (applied) {
         persistRaces(); refreshVerticalStockList(); updateBatchStats(); renderCurrentRace(); renderBetLab(); refreshBulkMeetingSelect();
         showToast('🔥 万車ノートから ' + applied + '件の結果を反映しました！'); sfx('save');
+        maybeShowBigHitCutin(newlyResulted);
       }
       manshaImportPlan = [];
       manshaImportSummary = null;
@@ -6187,6 +6211,67 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           o.start(t0 + dt); o.stop(t0 + dt + dur + 0.05);
         });
       } catch (e) {}
+    }
+    // ===== 大きい的中カットイン（v3.493、表示・音のみ） =====
+    // 条件は既存の万車定義に合わせる: 3連単払戻1万円以上を、本線または厳選3連単で的中。
+    // 結果が新しく入ったレースだけを対象にし、同じ結果では二度出さない。
+    const bigHitCutinSeen = new Set();
+    let bigHitCutinTimer = null;
+    function hideBigHitCutin() {
+      const box = document.getElementById('bigHitCutin');
+      const video = document.getElementById('bigHitCutinVideo');
+      if (bigHitCutinTimer) { clearTimeout(bigHitCutinTimer); bigHitCutinTimer = null; }
+      if (video) { try { video.pause(); } catch (e) {} }
+      if (box) box.classList.add('hidden');
+    }
+    function maybeShowBigHitCutin(races) {
+      try {
+        const hits = (Array.isArray(races) ? races : [races]).filter(race => {
+          if (!race || Number(race.payout || 0) < 10000) return false;
+          const fin = parseFinish(race);
+          if (fin.length < 3) return false;
+          if (!race.autoTickets) ensureRaceTickets(race);
+          const T = race.autoTickets || {};
+          const hitIn = arr => Array.isArray(arr) && arr.some(t => {
+            const p = Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number);
+            return p.length >= 3 && p[0] === fin[0] && p[1] === fin[1] && p[2] === fin[2];
+          });
+          if (!hitIn(T.trifecta) && !hitIn(T.selectTrifecta)) return false;
+          const key = String(race.id || '') + '|' + fin.join('-') + '|' + Number(race.payout);
+          if (bigHitCutinSeen.has(key)) return false;
+          bigHitCutinSeen.add(key);
+          return true;
+        }).sort((a, b) => Number(b.payout || 0) - Number(a.payout || 0));
+        if (!hits.length) return false;
+        const box = document.getElementById('bigHitCutin');
+        const video = document.getElementById('bigHitCutinVideo');
+        const label = document.getElementById('bigHitCutinLabel');
+        const skip = document.getElementById('bigHitCutinSkip');
+        if (!box || !video) return false;
+        const top = hits[0];
+        if (label) label.textContent = String(top.id || '') + '　' + parseFinish(top).join('-') + '　3連単 ' + Number(top.payout).toLocaleString() + '円' + (hits.length > 1 ? '　ほか' + (hits.length - 1) + '件' : '');
+        box.classList.remove('hidden');
+        if (!box.dataset.bound) {
+          box.dataset.bound = '1';
+          box.addEventListener('click', hideBigHitCutin);
+          if (skip) skip.addEventListener('click', ev => { ev.stopPropagation(); hideBigHitCutin(); });
+          video.addEventListener('ended', hideBigHitCutin);
+          video.addEventListener('error', hideBigHitCutin);
+        }
+        if (bigHitCutinTimer) clearTimeout(bigHitCutinTimer);
+        bigHitCutinTimer = setTimeout(hideBigHitCutin, 12000);
+        try { video.currentTime = 0; } catch (e) {}
+        video.muted = !sfxOn();
+        const played = video.play();
+        if (played && played.catch) played.catch(() => {
+          // 自動再生制限で音声ありが拒否されたら、ミュート再生＋派手な効果音へ切り替える
+          video.muted = true;
+          const retry = video.play();
+          if (retry && retry.catch) retry.catch(hideBigHitCutin);
+          sfx('win');
+        });
+        return true;
+      } catch (e) { return false; }
     }
     const sfxToggleBtn = document.getElementById('sfxToggleBtn');
     const sfxLabel = () => { if (sfxToggleBtn) sfxToggleBtn.textContent = sfxOn() ? '🔊 効果音: ON' : '🔇 効果音: OFF'; };
@@ -14076,8 +14161,8 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
     })();
 
 
-    const APP_RELEASE_VERSION = '3.492-20261220';
-    const APP_RELEASE_LABEL = '更新版 v3.492';
+    const APP_RELEASE_VERSION = '3.493-20261220';
+    const APP_RELEASE_LABEL = '更新版 v3.493';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
