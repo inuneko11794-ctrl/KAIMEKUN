@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.498</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.499</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.498 · 2026/12/21</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.499 · 2026/12/21</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -13035,9 +13035,13 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     }
     // 熱さ組み合わせ（v3.474・表示専用・買い目不変、v3.477で帯67・3複境目を再較正）。
     // v3.492で3連単の中・高だけ −／無印／＋ に細分化（表示専用・買い目不変）。ガールズは出さない。
+    // v3.499で帯67の細分化の素だけ同ライン関係の値段平均へ差し替え（カレッタ委任・表示専用・買い目不変）。
+    // 低/中/高の骨格・2車・3複・帯89は現行のまま。画面に仕組みは書かない。
     const HEAT_RANK = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'☽':12,'☾':13};
     const HEAT_THRESHOLDS = { '67': { exa: [1, 3], tri: [8, 9], trio: [11, 18] }, '89': { exa: [4, 8], tri: [6, 9], trio: [9, 13] } };
     const HEAT_TRI_SUBDIVISIONS = { '67': { '中': [8.1, 9.2], '高': [7.9, 10.1] }, '89': { '中': [7.1, 9.0], '高': [10.3, 10.9] } };
+    const HEAT_REL_PRICE = { AAA: 750, AAB: 2920, ABB: 6640, ABA: 7255, ABC: 13860 };
+    const HEAT_TRI_REL_SUBDIVISIONS_67 = { '中': [4000, 4940], '高': [3990, 5230] };
     function heatLabelForRace(res, t) {
       try {
         if (!res || res.isGirlsRace || !t) return null;
@@ -13072,8 +13076,30 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
         const trio = levelOf(t.trioSpecial || [], 'trio', true);
         if (trio === undefined) return null;
         let tri = triBase.level;
-        const sub = (HEAT_TRI_SUBDIVISIONS[band] || {})[tri];
-        if (sub && triBase.mean !== null) tri += triBase.mean <= sub[0] ? '−' : triBase.mean <= sub[1] ? '' : '＋';
+        let subdivided = false;
+        if (band === '67' && HEAT_TRI_REL_SUBDIVISIONS_67[tri]) {
+          const lineOf = {};
+          (res.lineSummaryList || []).forEach((g, gi) => { (g.members || []).forEach(m => { lineOf[Number(m.car)] = gi; }); });
+          const seenTri = new Set(); let logSum = 0, cntTri = 0, okTri = true;
+          for (const tk of [...(t.trifecta || []), ...(t.selectTrifecta || [])]) {
+            const a = norm(tk); const k = a.join('-');
+            if (seenTri.has(k)) continue; seenTri.add(k);
+            const ls = a.map(c => lineOf[c]);
+            if (ls.length !== 3 || ls.some(v => v === undefined)) { okTri = false; break; }
+            const rel = ls[0] === ls[1] && ls[1] === ls[2] ? 'AAA' : ls[0] === ls[1] ? 'AAB' : ls[0] === ls[2] ? 'ABA' : ls[1] === ls[2] ? 'ABB' : 'ABC';
+            logSum += Math.log(HEAT_REL_PRICE[rel]); cntTri++;
+          }
+          if (okTri && cntTri) {
+            const relMean = Math.exp(logSum / cntTri);
+            const rsub = HEAT_TRI_REL_SUBDIVISIONS_67[tri];
+            tri += relMean <= rsub[0] ? '−' : relMean <= rsub[1] ? '' : '＋';
+            subdivided = true;
+          }
+        }
+        if (!subdivided) {
+          const sub = (HEAT_TRI_SUBDIVISIONS[band] || {})[tri];
+          if (sub && triBase.mean !== null) tri += triBase.mean <= sub[0] ? '−' : triBase.mean <= sub[1] ? '' : '＋';
+        }
         return '🌡️ 2車' + exa.level + '・3単' + tri + '・3複' + trio.level;
       } catch (e) { return null; }
     }
@@ -14470,8 +14496,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.498-20261221';
-    const APP_RELEASE_LABEL = '更新版 v3.498';
+    const APP_RELEASE_VERSION = '3.499-20261221';
+    const APP_RELEASE_LABEL = '更新版 v3.499';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
