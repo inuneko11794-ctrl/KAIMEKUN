@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.495</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.496</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.495 · 2026/12/21</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.496 · 2026/12/21</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -12245,6 +12245,55 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
   }
 }
 } catch (e) {}
+// 1位・2位セル印ランク9以下だけ残す（v3.496、
+// カレッタ決定「1位・2位とも印ランク9入れて♪」
+// ・DNA #177）:
+// cheap_only_work/report_cheap_only_20261221.md。
+// 「安いところなら安いやつだけで良くない？」は広い層では
+// 全部両半マイナスで成り立たず、降格候補1位・2位セルの
+// 中だけで両半プラスで残った形。帯67・非ガールズで、
+// (T1×◎◯同ライン) または (T2×形2-2-3) のレースだけ、
+// 印ランク（◎0・◯1・△2・✕3・⑳4・●5・▲6・✖7・☆8・
+// ★9・T10・星11、未知印は測定通り11）3車合計が9超の
+// 3連単を本線・厳選の両群から除去する。帯89・ガールズ・
+// 2車単・3連複・単勝不触。ゼロ化ガードなし（測定定義
+// 通り。残る点は1位10.37点/R・2位10.96点/R）。
+// 測定（v3.495盤面・全リプレイ帯67 23,042R、盤面は
+// 2車＋3単union、2車単不触の代理測定）:
+// 1位833R・省5,664点（6.80点/発動R）・65.5円/省点・
+// 盤面Δ+195,200円（前+38,010／後+157,190、両半プラス）
+// ・トントン+3・万車捕捉39→28件。実データ99Rでも
+// Δ+50,410円・両半プラス。
+// 2位846R・省8,161点（9.65点/発動R）・80.8円/省点・
+// 盤面Δ+156,730円（前+71,640／後+85,090、両半プラス）
+// ・トントン-20・万車捕捉49→25件。実データ71Rは
+// Δ+25,100円・両半割れ。
+// 留保: セル自体が1,005セル探索で見つけたもので実データ
+// は独立検証ではない。印ランク9の境目も階段で見た数字で、
+// 10以下に緩めると1位はΔがマイナスに転じる崖がある。
+// リプレイΔは設計期間への遡及適用の内側の数字で将来の
+// 期待値ではない。置き場所は最終段の最後（return直前）で、
+// 盤面8点判定（#163）・熱さ最低中（#167）・T0上限
+// （#171）・5車立て上限（#173）・25点以上安い5ペア
+// （#176）等の門番は全部上流のため下流ゲート跨ぎなし。
+// 🌡️熱さ・星は最終買い目から表示計算される。
+// 組み込み監視でセル別に累計監視し、効かなくなれば
+// 戻す提案を上げる。
+try {
+if (!res.isGirlsRace && (res.entries || []).length <= 7 && (tierOfRace === 1 || tierOfRace === 2)) {
+  const groups496 = (res.lineSummaryList || []).map(l => (l.members || []).map(m => Number(m.car))).filter(g => g.length);
+  const shape496 = groups496.map(g => g.length).join('-');
+  const carOf496 = mark496 => { const e496 = (res.entries || []).find(x => x && x.mark === mark496); return e496 ? Number(e496.car) : null; };
+  const hon496 = carOf496('◎'), mar496 = carOf496('◯');
+  const omSame496 = hon496 != null && mar496 != null && groups496.some(g => g.includes(hon496) && g.includes(mar496));
+  if ((tierOfRace === 1 && omSame496) || (tierOfRace === 2 && shape496 === '2-2-3')) {
+    const rank496 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11};
+    const cut496 = t => { const a496 = (Array.isArray(t) ? t : String(t).split('-')).map(Number); return a496.reduce((s496, c496) => s496 + (rank496[markByCarShared[c496]] ?? 11), 0) > 9; };
+    for (let i496 = (selected || []).length - 1; i496 >= 0; i496--) if (cut496(selected[i496])) selected.splice(i496, 1);
+    for (let i496 = (selectTrifecta || []).length - 1; i496 >= 0; i496--) if (cut496(selectTrifecta[i496])) selectTrifecta.splice(i496, 1);
+  }
+}
+} catch (e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -14230,8 +14279,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.495-20261221';
-    const APP_RELEASE_LABEL = '更新版 v3.495';
+    const APP_RELEASE_VERSION = '3.496-20261221';
+    const APP_RELEASE_LABEL = '更新版 v3.496';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
