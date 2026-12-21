@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.497</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.498</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.497 · 2026/12/21</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.498 · 2026/12/21</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -12328,6 +12328,163 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
   for (let i497 = (selectTrifecta || []).length - 1; i497 >= 0; i497--) if (cut497(selectTrifecta[i497])) selectTrifecta.splice(i497, 1);
 }
 } catch (e) {}
+
+// 被り4回以上カット（v3.498、カレッタ決定
+// 「被り4回以上カット入れて♪」・DNA #179）:
+// overlap_voters_work/report_overlap_voters_20261221.md。
+// 物差し8つ（現行ブック＋他7物差し）が各3連単12点を出し、
+// 現行ブックの点が他7物差しと被った回数を数える。被りが多い
+// ＝安い合意、被りが少ない＝荒れ寄りという読みで、安い側
+// （現行union点の被り0率40%以下）のレースだけ、被り4回以上
+// の点を本線・厳選の両群から除去する。帯67・非ガールズのみ。
+// 帯89・ガールズ・2車単・3連複・単勝不触。ゼロ化ガードなし。
+// 他7物差しは測定定義通り（各上位12点、同点は車番順列の
+// 辞書順）: 合成上位／印ランク加重（頭3・2着2・3着1）／
+// 熱さ（強印構成・頭強印）／ライン跨ぎ（3車別ライン）／
+// 単騎2着／強印分散／ライン完結。合成の重みは帯67の既存
+// 重みをそのまま埋め込み、投票の1票としてだけ使う。
+// 測定（v3.497盤面・全リプレイ帯67 23,042R、盤面は
+// 2車＋3単union）: 発動6,300R・省6,384点（1.01点/発動R）・
+// 76.3円/省点・盤面Δ+151,030円（前+74,670／後+76,360、
+// 両半・四分位全部プラス）・トントン-114・万車捕捉-2件。
+// 実データ2,284Rでも発動795R・省942点・Δ+20,890円両半
+// プラス・万車-1件。被り>=3カットはΔ+340,370円だが
+// トントン-201のため、カレッタは交換の軽い>=4を選んだ。
+// 留保: 54形探索由来で釣り色があり、物差しの選び方・各12点・
+// 印ランク×熱さの二重投票に依存する。合成を投票に入れるため
+// 解禁条件との関係は監視で見る。リプレイΔは設計期間への
+// 遡及適用の内側の数字で将来の期待値ではない。置き場所は
+// 最終段の最後（return直前）で門番は全部上流のため
+// 下流ゲート跨ぎなし。画面には仕組みを書かない。
+// 組み込み監視で累計監視し、効かなくなれば戻す提案を上げる。
+try {
+if (!res.isGirlsRace && (res.entries || []).length <= 7) {
+  const key498 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
+  const union498 = [...new Set([...(selected || []), ...(selectTrifecta || [])].map(key498))];
+  if (union498.length) {
+    const groups498 = (race.lines && race.lines.length)
+      ? race.lines
+      : (res.lineSummaryList || []).map(l => (l.members || []).map(m => m.car));
+    const riders498 = [];
+    let multi498 = 0;
+    groups498.forEach((ln, li) => {
+      const cars498 = (ln || []).map(Number).filter(x => x > 0);
+      const lp498 = cars498.length >= 2 ? multi498++ : -1;
+      cars498.forEach((c, p) => riders498.push({ car: c, mark: markByCarShared[c] || '無', line: li, linePos: lp498, pos: p, len: cars498.length }));
+    });
+    riders498.sort((a, b) => a.car - b.car);
+    if (riders498.length >= 3) {
+      const by498 = {};
+      riders498.forEach(r => { by498[r.car] = r; });
+      const rank498 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'無':11};
+      const rk498 = c => rank498[by498[c].mark] ?? 11;
+      const strong498 = new Set(['◎', '◯', '△', '✕']);
+      const perms498 = [];
+      for (const a of riders498) for (const b of riders498) {
+        if (b.car === a.car) continue;
+        for (const c of riders498) {
+          if (c.car === a.car || c.car === b.car) continue;
+          perms498.push([a.car, b.car, c.car]);
+        }
+      }
+      const top498 = (score, filt) => {
+        const cand = perms498.filter(p => !filt || filt(p));
+        cand.sort((p, q) => (score(q) - score(p)) || (p[0] - q[0]) || (p[1] - q[1]) || (p[2] - q[2]));
+        return new Set(cand.slice(0, 12).map(p => p.join('-')));
+      };
+      const w498 = [[1.2616239129435944,0.8663489123534394,0.3653773668898257,-0.016388788793679672,-0.49263237135710214,-0.6437508276264768,-0.5604297930576968,-0.776680726468369,-0.5666270423965858,-0.8553238337756942,-0.9940331361036578,-0.720701251400761,0.0,0.0,0.0,0.8080966920257056,0.5465951657293837,-0.566055917872048,-1.7478214451055645,0.1640922077002358,0.1640922077002358,-0.1921938284390961,-0.07806872662872427,0.33929724418558466,0.054949482075605245,-0.08995659058773074,-0.13668928725761864,0.0,0.1640922077002358,-0.03075099681507987,-0.035867636292168874,-0.2264555547726523,0.09097983738347769], [0.9239269288281006,0.7030769367882792,0.4208344770466386,0.14729048397500852,-0.21411105972755567,-0.19182563732697885,-0.3640048950955306,-0.39537827333738795,-0.4816310357361747,-0.5355928924673671,-0.5983102902439132,-0.9959171621485818,0.0,0.0,0.0,0.3823858660752841,0.1826859124938732,-0.24637399896569076,-0.6996038286311722,0.10476924739657223,0.10476924739657223,-0.08269910738314323,-0.0029367902451425195,0.10194988844729538,0.046987202225504565,-0.05088676365870562,-0.09882749059889115,0.0,0.10476924739657223,-0.07634021369620243,-0.08700904556871983,-0.32255941348776257,-0.19081972023142632,0.41202832538829093,0.0,1.1190316707971233,0.914775452800913,0.0,0.0], [0.6401562485768549,0.44750939621466407,0.4553198557421717,0.21276286271640965,-0.16621184828500848,-0.1969603404483806,-0.37189950000374344,-0.2894795482717809,-0.3573377344478517,-0.3473591919839318,-0.2809255249291997,-0.7131390736050909,0.0,0.0,0.0,0.0837951181306358,0.0829720479210856,-0.015387143065445811,-0.5291898540584308,0.05428276257414822,0.05428276257414822,-0.053502103732320616,-0.022261125094050337,0.12569988344112243,0.019014663539270428,-0.029450556418050722,-0.10201238377230652,0.0,0.05428276257414822,-0.15903648589452538,-0.11364937395627832,-0.32742630344786566,-0.1299661168404617,0.5254548322378264,0.619876375522557,0.5417305474477815,0.37340154916239626,0.5200600571955237,0.12710369286149997]];
+      const marks498 = ['◎','◯','△','✕','⑳','●','▲','✖','☆','★','T','星','☽','☾','無'];
+      const feats498 = riders498.map(r => {
+        const f = marks498.map(m => r.mark === m ? 1 : 0);
+        const role = r.len === 1 ? 4 : Math.min(r.pos, 3);
+        for (let i = 0; i < 5; i++) f.push(role === i ? 1 : 0);
+        for (const i of [1, 2, 3, 4]) f.push(r.len === i ? 1 : 0);
+        const lp = r.linePos < 0 ? 4 : Math.min(r.linePos, 3);
+        for (let i = 0; i < 5; i++) f.push(lp === i ? 1 : 0);
+        f.push((r.car - 4) / 3, r.car === 1 ? 1 : 0);
+        const lr = riders498.filter(x => x.line === r.line);
+        f.push(lr.some(x => x.mark === '◎' && x.car !== r.car) ? 1 : 0);
+        f.push(lr.some(x => x.mark === '◯' && x.car !== r.car) ? 1 : 0);
+        return f;
+      });
+      const base498 = [0, 1, 2].map(s => feats498.map(f => {
+        let v = 0;
+        for (let i = 0; i < 33; i++) v += f[i] * w498[s][i];
+        return v;
+      }));
+      const extraDot498 = (stage, prev, x) => {
+        const e = [0, 0, 0, 0, 0, 0];
+        prev.forEach((p, j) => {
+          if (x.line === p.line && x.car !== p.car) e[j] = 1;
+          if (x.line === p.line && x.pos === p.pos + 1) e[2 + 2 * j] = 1;
+          if (x.line === p.line && x.pos === p.pos - 1) e[3 + 2 * j] = 1;
+        });
+        let v = 0;
+        for (let i = 0; i < 6; i++) v += e[i] * w498[stage][33 + i];
+        return v;
+      };
+      const softmax498 = (scores, zeroIdx) => {
+        const mx = Math.max(...scores);
+        const p = scores.map(s => Math.exp(s - mx));
+        zeroIdx.forEach(i => { p[i] = 0; });
+        const sum = p.reduce((a, b) => a + b, 0);
+        return p.map(v => v / sum);
+      };
+      const idx498 = {};
+      riders498.forEach((r, i) => { idx498[r.car] = i; });
+      const p1_498 = softmax498(base498[0], []);
+      const syn498 = {};
+      riders498.forEach(a => {
+        const ia = idx498[a.car];
+        const s2 = riders498.map(x => x.car === a.car ? -1e9 : base498[1][idx498[x.car]] + extraDot498(1, [a], x));
+        const p2 = softmax498(s2, [ia]);
+        riders498.forEach(b => {
+          if (b.car === a.car) return;
+          const ib = idx498[b.car];
+          const s3 = riders498.map(x => (x.car === a.car || x.car === b.car) ? -1e9 : base498[2][idx498[x.car]] + extraDot498(2, [a, b], x));
+          const p3 = softmax498(s3, [ia, ib]);
+          riders498.forEach(c => {
+            if (c.car === a.car || c.car === b.car) return;
+            syn498[[a.car, b.car, c.car].join('-')] = Math.log(p1_498[ia] * p2[ib] * p3[idx498[c.car]] + 1e-300);
+          });
+        });
+      });
+      const weighted498 = p => 3 * rk498(p[0]) + 2 * rk498(p[1]) + rk498(p[2]);
+      const voters498 = [
+        top498(p => syn498[p.join('-')]),
+        top498(p => -weighted498(p)),
+        top498(p => p.filter(c => strong498.has(by498[c].mark)).length * 10 - weighted498(p),
+               p => strong498.has(by498[p[0]].mark)),
+        top498(p => -weighted498(p),
+               p => new Set(p.map(c => by498[c].line)).size === 3),
+        top498(p => -(3 * rk498(p[0]) + rk498(p[2])),
+               p => by498[p[1]].len === 1),
+        top498(p => {
+          const st = p.filter(c => strong498.has(by498[c].mark));
+          return new Set(st.map(c => by498[c].line)).size * 10 + st.length * 3 - weighted498(p) / 10;
+        }),
+        top498(p => {
+          const a = by498[p[0]], b = by498[p[1]], c = by498[p[2]];
+          let s = 0;
+          if (a.line === b.line && b.pos === a.pos + 1) s += 10;
+          if (a.line === c.line) s += 3;
+          if (b.line === c.line) s += 2;
+          return s - weighted498(p) / 10;
+        })
+      ];
+      const cnt498 = {};
+      voters498.forEach(s => s.forEach(k => { cnt498[k] = (cnt498[k] || 0) + 1; }));
+      const zeroShare498 = union498.filter(k => !cnt498[k]).length / union498.length;
+      if (zeroShare498 <= 0.4) {
+        const cut498 = t => (cnt498[key498(t)] || 0) >= 4;
+        for (let i = (selected || []).length - 1; i >= 0; i--) if (cut498(selected[i])) selected.splice(i, 1);
+        for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cut498(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+      }
+    }
+  }
+}
+} catch (e) {}
+
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -14313,8 +14470,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.497-20261221';
-    const APP_RELEASE_LABEL = '更新版 v3.497';
+    const APP_RELEASE_VERSION = '3.498-20261221';
+    const APP_RELEASE_LABEL = '更新版 v3.498';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
