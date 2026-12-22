@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.499</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.500</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.499 · 2026/12/21</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.500 · 2026/12/22</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -12485,6 +12485,88 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
 }
 } catch (e) {}
 
+// 免除＋買い戻し（v3.500、カレッタ決定
+// 「免除＋買い戻しのみ入れて♪」・DNA #180）:
+// himo_kyouka_work/grok_measurement_bug_recommendation_answer_20261222.md。
+// 初・三人寄れば文殊超え（カレッタ・Grokくん・薬用石鹸）の
+// 最初の一手。紐を厚くする形は全部両半マイナスで、効いたのは
+// 強い紐を切って弱い紐を少し戻す側だった。帯67・非ガールズ
+// 限定、最終段配置（門番は全部上流・下流ゲート跨ぎなし）。
+// 超堅・T0だけ、本線＋厳選3連単unionからSSM/SMS形
+// （S=◎◯・M=△✕。SSM=◎◯-◎◯-△✕、SMS=◎◯-△✕-◎◯）を
+// 切る。ただしSSMの3着✕だけ免除して残す（切る点の値段が
+// SSM100.4円/pt・SMS78.6円/ptで、稼ぎの本体はSMS側だった）。
+// 切った点数の1/4（切り捨て）を、現行に無い弱い形
+// SSC/SSW/SMC/SMW（C=⑳●▲✖・W=☆★T星無）から
+// 3着印ランク・2着印ランクの弱い順（同点は車番順列辞書順）
+// に戻す。戻し点は本線へ追加する。その後、層を問わず
+// 盤面（2車単union＋3連単union）が8点以下で◎-◯-✕が
+// 未保持なら1点買い戻す（本線へ追加）。帯89・ガールズ・
+// 2車単・単勝不触。ゼロ化ガードなし（測定で3単0点0件）。
+// 測定（v3.499盤面・全リプレイ帯67 23,042R、合算盤面は
+// 2車＋3単＋3複）: 免除＋買い戻しのみ14.01点/R・
+// Δ+194,570円（前+59,760／後+134,810、両半プラス）・
+// トントン75+69件・プラス100+43件・全ハズレ-22件・
+// 中熱/万車捕捉-79/-25件・差分13,566R。
+// 実データ2,308R（12/21合体分まで、合算点数・3複払戻
+// 未測定のため傷は参考値）でもΔ+47,560円・両半プラス・
+// トントン75+14件・全ハズレ-28件。
+// 留保: 探索の後に残った形で釣り色があり、リプレイは設計
+// 期間内で現行が良く見える側・実データは冷たい期間。
+// 案T-A（3連複安い集合切除）は測定バグ訂正後に置く決定
+// （正しくはΔ+56,970円・全ハズレ+922件で、保険を削る交換）。
+// DNA・監視は免除＋買い戻しのみで累計する。止める線は
+// 差分R分母で500差分R（傷の点検）：中熱捕捉減6件以上／
+// トントン75減8件以上／全ハズレ増10件以上（万車は記録のみ）、
+// 2,000差分R（判定）：中熱減24件以上／トントン75減8件以上／
+// 全ハズレ増18件以上／万車減8件以上。
+// 画面には仕組みを書かない。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7) {
+  const key500 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
+  const cat500 = {'◎':'S','◯':'S','△':'M','✕':'M','⑳':'C','●':'C','▲':'C','✖':'C','☆':'W','★':'W','T':'W','星':'W','無':'W'};
+  const rank500 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'無':12};
+  const pat500 = a => a.map(c => cat500[markByCarShared[c] || '無'] || 'W').join('');
+  const union500 = new Set([...(selected || []), ...(selectTrifecta || [])].map(key500));
+  if (tierOfRace === -1 || tierOfRace === 0) {
+    const cut500 = new Set();
+    union500.forEach(k => {
+      const a = k.split('-').map(Number);
+      const pat = pat500(a);
+      if ((pat === 'SSM' || pat === 'SMS') && !(pat === 'SSM' && markByCarShared[a[2]] === '✕')) cut500.add(k);
+    });
+    if (cut500.size) {
+      for (let i = (selected || []).length - 1; i >= 0; i--) if (cut500.has(key500(selected[i]))) selected.splice(i, 1);
+      for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cut500.has(key500(selectTrifecta[i]))) selectTrifecta.splice(i, 1);
+      cut500.forEach(k => union500.delete(k));
+      const cars500 = (res.entries || []).map(e => Number(e.car)).filter(c => c > 0);
+      const weak500 = new Set(['SSC', 'SSW', 'SMC', 'SMW']);
+      const adds500 = [];
+      for (const a of cars500) for (const b of cars500) {
+        if (b === a) continue;
+        for (const c of cars500) {
+          if (c === a || c === b) continue;
+          const t = [a, b, c], k = t.join('-');
+          if (!union500.has(k) && !cut500.has(k) && weak500.has(pat500(t))) adds500.push(t);
+        }
+      }
+      // 測定定義: 戻し候補は切除前の現行に無い点（切った点は戻さない）
+      adds500.sort((p, q) => ((rank500[markByCarShared[q[2]]] ?? 12) - (rank500[markByCarShared[p[2]]] ?? 12))
+        || ((rank500[markByCarShared[q[1]]] ?? 12) - (rank500[markByCarShared[p[1]]] ?? 12))
+        || (p.join('-') < q.join('-') ? -1 : 1));
+      adds500.slice(0, Math.floor(cut500.size * 0.25)).forEach(t => { selected.push(t); union500.add(t.join('-')); });
+    }
+  }
+  const exaUnion500 = new Set([...(exacta || []), ...(selectExacta || [])].map(key500));
+  const carOf500 = m => { const e = (res.entries || []).find(x => x && x.mark === m); return e ? Number(e.car) : null; };
+  const bb500 = ['◎', '◯', '✕'].map(carOf500);
+  if (bb500.every(c => c != null) && union500.size + exaUnion500.size <= 8 && !union500.has(bb500.join('-'))) {
+    selected.push(bb500);
+    union500.add(bb500.join('-'));
+  }
+}
+} catch (e) {}
+
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -14496,8 +14578,8 @@ if (!res.isGirlsRace && (res.entries || []).length <= 7) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.499-20261221';
-    const APP_RELEASE_LABEL = '更新版 v3.499';
+    const APP_RELEASE_VERSION = '3.500-20261222';
+    const APP_RELEASE_LABEL = '更新版 v3.500';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
