@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.502</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.503</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.502 · 2026/12/22</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.503 · 2026/12/22</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -12668,6 +12668,47 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
 }
 } catch (e) {}
 
+// 帯89候補C・◎-△-▲切除（v3.503、カレッタ決定
+// 「C入れよう！」＋Grokくん実行判断「入れていい」
+// ・DNA #183）:
+// band89_new_work/report_band89_new_20261222.md、
+// himo_kyouka_work/grok_band89_75_followup_answer_20261222.md。
+// 三人寄れば文殊超えの四つ目で、帯89向けに新たに測った
+// 最初の一手（帯67の3形はそのまま持ってくる根拠なし）。
+// 帯89（8〜9車）・非ガールズ限定、最終段配置
+// （門番は全部上流・下流ゲート跨ぎなし）。
+// ◎-△-▲の3連単を本線・厳選の両群から切る。
+// 帯67・ガールズ・2車単・3連複・単勝不触。
+// ゼロ化ガードなし。
+// 測定（v3.502盤面・リプレイ帯89・非ガールズ2,435R、
+// 合算盤面=2車単＋3連単＋表示3連複、現行22.63点/R）:
+// 差分673R・切る673点・22.36点/R・Δ+45,290円
+// （前+29,670／後+15,620、両半プラス）・トントン75+8件・
+// 全ハズレ+2件・中熱-2件・万車±0件。
+// 失う的中7件/22,010円・32.7円/pt。
+// 実戦218RでもΔ+4,500円と符号プラス。
+// 足す順番はC→✕-☆-✖→✕-◯-◎→◯-✕-◎（＝候補A）で、
+// どの段階でも符号プラス。今回はCだけ入れる。
+// 留保: 分母は帯67の約1/10と薄く、同じリプレイで
+// 選んで測った候補で釣り色がある。Δは縮む前提で読む。
+// 分母の留保はプラス側・マイナス側の両方に同じく付ける。
+// 止める線は差分R分母・75円/pt線で事前固定：
+// 200差分R（点検）：失う払戻15,000円超なら中身を見る
+// （超えても足す順番は止めない、期待通りでも約8%超える）。
+// 500差分R（判定）：失う払戻37,500円超なら外す候補
+// （検出66%・誤発火1.6%）。トントン75・全ハズレは
+// 線ではなく記録。差分ペース約1.02R/日で200差分Rは
+// 約196日・500差分Rは約490日が目安。
+// 外し方はこのブロックだけを外してv3.502へ戻す。
+// 画面には仕組みを書かない。
+try {
+if (!res.isGirlsRace && (res.entries || []).length >= 8 && (res.entries || []).length <= 9) {
+  const cut503 = t => { const a = (Array.isArray(t) ? t : String(t).split('-')).map(Number); return markByCarShared[a[0]] === '◎' && markByCarShared[a[1]] === '△' && markByCarShared[a[2]] === '▲'; };
+  for (let i = (selected || []).length - 1; i >= 0; i--) if (cut503(selected[i])) selected.splice(i, 1);
+  for (let i = (selectTrifecta || []).length - 1; i >= 0; i--) if (cut503(selectTrifecta[i])) selectTrifecta.splice(i, 1);
+}
+} catch (e) {}
+
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -14679,8 +14720,8 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
     })();
 
 
-    const APP_RELEASE_VERSION = '3.502-20261222';
-    const APP_RELEASE_LABEL = '更新版 v3.502';
+    const APP_RELEASE_VERSION = '3.503-20261222';
+    const APP_RELEASE_LABEL = '更新版 v3.503';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
