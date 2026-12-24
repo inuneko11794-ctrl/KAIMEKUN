@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.530</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.531</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.530 · 2026/12/24</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.531 · 2026/12/24</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -14166,6 +14166,30 @@ if (!res.isGirlsRace) {
 }
 } catch (e) {}
 
+// 60未満3セル切除（v3.531、カレッタ決定「60未満3セルも切って」
+// 2026-12-25・DNA #219）: 非ガールズ限定、最終段配置。
+// 印セル3種類を本線・厳選3連単から切る。
+// 点数・盤面（v3.530盤面）: リプレイで切る3,301点・
+// 58.2円/pt、Δ+138,120円。
+// 監視は2026-12-23分の合体から累計0。節目は200/500/1,000点。
+// 累計Δマイナス転じで報告、切る側75円/pt超で点検、
+// 100円/pt超で復活候補。自動では戻さない。
+// 外し方はこのブロックだけを外す。画面には仕組みを書かない。
+try {
+if (!res.isGirlsRace) {
+  const cut531 = new Set(['◎◯T','◎⑳△','★◎△']);
+  const keep531 = arr => {
+    if (!Array.isArray(arr)) return;
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const a = (Array.isArray(arr[i]) ? arr[i] : String(arr[i]).split('-')).map(Number);
+      if (a.length === 3 && cut531.has(a.map(c => markByCarShared[c] || '').join(''))) arr.splice(i, 1);
+    }
+  };
+  keep531(selected);
+  keep531(selectTrifecta);
+}
+} catch (e) {}
+
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -16180,8 +16204,8 @@ if (!res.isGirlsRace) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.530-20261224';
-    const APP_RELEASE_LABEL = '更新版 v3.530';
+    const APP_RELEASE_VERSION = '3.531-20261225';
+    const APP_RELEASE_LABEL = '更新版 v3.531';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
