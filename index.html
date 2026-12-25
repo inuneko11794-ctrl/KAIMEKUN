@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.539</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.540</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.539 · 2026/12/25</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.540 · 2026/12/25</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -14228,7 +14228,7 @@ let ratioT0Low534 = null;
 // 自動では戻さない。外し方はこのブロックだけを外す。
 // 画面には仕組みを書かない。
 try {
-if (!res.isGirlsRace && (tierOfRace === 0 || tierOfRace === 1 || tierOfRace === 2)) {
+if (!res.isGirlsRace && (tierOfRace === 0 || tierOfRace === 1 || tierOfRace === 2 || tierOfRace === 3)) {
   const cells533 = new Set(['T◎◯','⑳●◯','⑳◯◎','▲△◎','▲△◯','▲△☆','△▲◎','△▲◯','△▲★','△▲☆','△▲✕','△◎T','△◎⑳','△◎▲','△◎◯','△◎★','△◯●','△◯★','△◯☆','△◯✕','△☆▲','△☆◎','△✕▲','△✕◎','△✕◯','△✖◯','◎T△','◎T◯','◎⑳T','◎⑳▲','◎⑳☆','◎⑳✕','◎▲△','◎▲◯','◎△T','◎△●','◎△◯','◎△☽','◎△✖','◎●△','◎●◯','◎●★','◎●✕','◎◯⑳','◎◯★','◎◯✖','◎★◯','◎★☆','◎★☽','◎☆⑳','◎☆●','◎☆◯','◎☆★','◎☆☽','◎✕T','◎✕⑳','◎✕▲','◎✕●','◎✕★','◎✕☽','◎✖T','◎✖⑳','◎✖△','◎✖◯','◎✖☆','◎✖✕','●◯⑳','●◯◎','●◯★','●◯✕','◯⑳◎','◯⑳●','◯△T','◯△⑳','◯△▲','◯△◎','◯△★','◯△☆','◯△✕','◯△✖','◯◎●','◯◎✕','◯●⑳','◯●◎','◯●★','◯●☆','◯●✕','◯☆◎','◯✕◎','◯✕●','◯✕★','◯✕☆','★◎☆','★☆△','★☆星','☆◎△','☆◎◯','☆◎★','☆★△','☆★◎','☆★星','✕▲△','✕▲✖','✕△▲','✕△◎','✕◎▲','✕◎△','✕◎◯','✕◎✖','✕◯◎','✕◯●','✕◯✖','✕✖⑳','✕✖▲','✕✖△','✕✖◎','✕✖★','✕✖☆','✖✕△','✖✕◎','✖✕◯','✖✕★','✖✕☆']);
   const key533 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
   const tri533 = [...new Set((selected || []).concat(selectTrifecta || []).map(key533))];
@@ -14491,6 +14491,40 @@ if (!res.isGirlsRace && tierOfRace === 1 && ratioT0Low534 !== null && ratioT0Low
       if (a === b) return;
       const k = a + '-' + b;
       if (!seen539.has(k)) { seen539.add(k); exacta.push([a, b]); }
+    }));
+  });
+}
+} catch (e) {}
+
+// T3低割合層2車単追加（v3.540、カレッタ決定「そのままで次行こうー」
+// 2026-12-25・DNA #228）: 非ガールズ・T3限定、最終段配置。
+// 上の割合が5割未満のレースは通常の買い目のまま、
+// 2車単5形（✕-△・△-T・▲-◎・△-✕・T-◎）を
+// 既存2車単（本線・厳選）と重ならない分だけ本線へ足す。
+// 3連単・3連複・単勝は不触。
+// 点数・盤面（v3.539盤面）: リプレイ対象91Rで
+// 盤面19.74→23.34点/R（3連複込み。天井29点の中。3連単+2車単のみでは18.08→21.68点/R）、
+// 追加3.60点/R・追加的中14件・165.5円/pt、132.8→137.9円/pt、Δ+21,480円、
+// 3連単的中率23.1%不変、2車単込み的中率37.4→52.7%、
+// トントン75 23→34件（25.3→37.4%）、全ハズレ53→40件。
+// 実戦30Rでは16.50→20.80点/R、追加的中0件・0.0円/pt、Δ-12,900円、
+// 2車単込み的中率20.0%不変、トントン75 4→4件と跳ね返り留保つき。
+// 形選択は同リプレイの万車の2車単の顔上位からで釣りの影はある。
+// 監視は2026-12-23分の合体から累計0。節目は差分50/100/200R。
+// 自動では外さない。外し方はこのブロックだけを外す。
+// 画面には仕組みを書かない。
+try {
+if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low534 < 0.5) {
+  const cars540 = (res.entries || []).map(e => Number(e && e.car)).filter(c => c > 0);
+  const by540 = mk => cars540.filter(c => (markByCarShared[c] || '') === mk);
+  const exaFaces540 = [['✕','△'],['△','T'],['▲','◎'],['△','✕'],['T','◎']];
+  const key540 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
+  const seen540 = new Set((exacta || []).concat(selectExacta || []).map(key540));
+  exaFaces540.forEach(([m1, m2]) => {
+    by540(m1).forEach(a => by540(m2).forEach(b => {
+      if (a === b) return;
+      const k = a + '-' + b;
+      if (!seen540.has(k)) { seen540.add(k); exacta.push([a, b]); }
     }));
   });
 }
@@ -16510,8 +16544,8 @@ if (!res.isGirlsRace && tierOfRace === 1 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.539-20261225';
-    const APP_RELEASE_LABEL = '更新版 v3.539';
+    const APP_RELEASE_VERSION = '3.540-20261225';
+    const APP_RELEASE_LABEL = '更新版 v3.540';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
