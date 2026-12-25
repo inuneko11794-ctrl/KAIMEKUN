@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.564</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.565</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.564 · 2026/12/25</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.565 · 2026/12/25</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -1844,7 +1844,10 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (line.includes('並び予想')) {
             const bracketMatches = line.match(/\[[^\]]+\]/g);
             if (bracketMatches) {
-              rawFormation = bracketMatches.join(' ');
+              // v3.565: 「（各[ ]が1ライン…）」の説明用空ブラケットを並びに含めない。
+              // 含めると保存済み（空1個）と結果入り再取り込み（空2個）で照合キーがずれ、
+              // 結果が既存レースへ入らず別レースとして増えて「未入力のまま」に見えた（松山12/23）。
+              rawFormation = bracketMatches.filter(b => /\d/.test(b)).join(' ');
               parsedLines = bracketMatches.map(b => b.match(/\d+/g)).filter(Boolean);
             }
           }
@@ -2648,7 +2651,9 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       const text = instantPasteInput.value || '';
       try { ingestManshaNoteFromMdText(text); } catch (e) {}
       const mdRaces = parseMarkdownRaces(text);
-      const signature = mdRaces.map(r => r.id + ':' + r.entries.length + ':' + JSON.stringify(r.lines)).join('|');
+      // v3.565: 結果・配当・開催日も署名に入れる。結果なし版を貼った後に結果入り版を貼っても
+      // 署名が同じだと入力待ちが古いまま残り、結果が反映されなかった。
+      const signature = mdRaces.map(r => [r.id, r.entries.length, JSON.stringify(r.lines), r.eventDate || '', r.resultOrder || '', r.payout ?? '', r.exactaPayout ?? ''].join(':')).join('|');
       if (signature === lastInstantMdSignature) return;
       lastInstantMdSignature = signature;
       pendingInstantMdRaces = mdRaces.map(race => ({ ...race, eventDate: race.eventDate || '', dataEntryDate: todayForEntry(), exactaPayout: race.exactaPayout ?? null, payout: race.payout ?? null }));
@@ -2670,8 +2675,14 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         if (race.resultOrder && !race.resultRecordedAt) race.resultRecordedAt = new Date().toISOString();
         if (parseFinish(race).length >= 3) ensureRaceTickets(race);
       });
-      const keyOf = r => `${r.id}|${r.rawFormation || ''}`;
-      const existingByKey = new Map(allRaces.map((r, i) => [keyOf(r), i]));
+      // v3.565: 照合キーでは空ブラケットと空白の差を無視する（保存済みの末尾「[ ]」等）。
+      const keyOf = r => `${r.id}|${String(r.rawFormation || '').replace(/\[\s*\]/g, '').replace(/\s+/g, ' ').trim()}`;
+      const existingByKey = new Map();
+      allRaces.forEach((r, i) => {
+        const k = keyOf(r), prev = existingByKey.get(k);
+        // 同じキーが複数あるときは結果未入力の方を優先する（旧不具合で増えた重複があっても元の未入力へ結果が入る）
+        if (prev === undefined || (allRaces[prev].resultOrder && !r.resultOrder)) existingByKey.set(k, i);
+      });
       const batchKeys = new Set();
       const toAdd = [];
       const touchedIdx = [];
@@ -17389,8 +17400,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.564-20261225';
-    const APP_RELEASE_LABEL = '更新版 v3.564';
+    const APP_RELEASE_VERSION = '3.565-20261225';
+    const APP_RELEASE_LABEL = '更新版 v3.565';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
