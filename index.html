@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.563</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.564</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.563 · 2026/12/25</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.564 · 2026/12/25</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -1896,11 +1896,24 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
     }
     // ガールズの級名「ガ予1」「ガ予2」の数字は買い目の数字と見間違えやすいため、タイトルでは「ガ予」に統一する
     function normalizeGirlsTitle(title) { return String(title || '').replace(/ガ予\d+/g, 'ガ予'); }
+    // v3.564: 保存済み買い目に文字列形（"4-7-1"）が混ざっていると集計描画が例外で止まり、
+    // 登録ボタンの完了表示まで届かず「登録できない」ように見えた。読み込み時に配列形へそろえる（買い目の中身は不変）。
+    function normalizeStoredTickets(races) {
+      (Array.isArray(races) ? races : []).forEach(r => {
+        const at = r && r.autoTickets;
+        if (!at) return;
+        ['exacta', 'trifecta', 'selectExacta', 'selectTrifecta', 'trioSpecial'].forEach(key => {
+          if (!Array.isArray(at[key])) return;
+          at[key] = at[key].map(t => Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 9));
+        });
+      });
+      return races;
+    }
     function loadSavedRaces() {
       try {
         const saved = localStorage.getItem(RACE_STORAGE_KEY);
         const parsed = saved ? JSON.parse(saved) : null;
-        return Array.isArray(parsed) && parsed.length ? parsed : null;
+        return Array.isArray(parsed) && parsed.length ? normalizeStoredTickets(parsed) : null;
       } catch (err) { console.warn('保存データ読込失敗', err); return null; }
     }
     // ===== レース保存（IndexedDB主・localStorage予備） =====
@@ -2012,7 +2025,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
           if (raw) {
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed)) throw new Error('保存データ形式が不正');
-            if (parsed.length) { allRaces = parsed; idbReady = true; idbHydrated = true; break; }
+            if (parsed.length) { allRaces = normalizeStoredTickets(parsed); idbReady = true; idbHydrated = true; break; }
             // 空配列が保存されている場合は意図的に空。ただしlocalStorage側に旧データが残っていれば引っ越しを優先する
           }
           const ls = loadSavedRaces();
@@ -2699,7 +2712,8 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       toAdd.forEach(race => learnAdaptiveReasonPoints(race));
       persistRaces();
       if (toAdd.length) currentRaceIdx = before;
-      populateRaceSelector(); updateBatchStats(); renderCurrentRace(); refreshVerticalStockList(); renderBetLab();
+      populateRaceSelector(); updateBatchStats(); renderCurrentRace(); refreshVerticalStockList();
+      try { renderBetLab(); } catch (e) { console.error('集計描画エラー（登録自体は完了）', e); }
       instantPasteInput.value = '';
       document.getElementById('instantMdFileInput').value = '';
       runInstantDiagnosisFromTextarea();
@@ -6494,7 +6508,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
             throw new Error('KAIMEKUN形式のレース記録が見つかりません');
           }
           if (!confirm(`${imported.length.toLocaleString()}レースを読み込みます。現在の記録は置き換わります。続行しますか？`)) return;
-          allRaces = imported;
+          allRaces = normalizeStoredTickets(imported);
           if (parsed && parsed.adaptiveReasonPoints) {
             const ap = parsed.adaptiveReasonPoints;
             if (ap.exa || ap.tri) adaptiveReasonPoints = { exa: clampAdaptiveSet(ap.exa), tri: clampAdaptiveSet(ap.tri) };
@@ -15678,9 +15692,9 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     // その集合そのものから、どの組み合わせもちょうど1つのトークンにだけ属する分配として「A=B=C」トークンを構築する
     // （トークンの意味は「各グループから1車ずつ・全て異なる車の組み合わせ」）。合体は点数の大きい順・同点は初出順に
     function trioSpecialTokens(tickets) {
-      const base = new Set((tickets.trifecta || []).map(t => t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-')));
+      const base = new Set((tickets.trifecta || []).map(t => (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((a, b) => a - b).join('-')));
       const out = [];
-      (tickets.trioSpecial || []).forEach(t => { const k = t.map(Number).slice(0, 3).sort((a, b) => a - b).join('-'); if (!base.has(k) && !out.includes(k)) out.push(k); });
+      (tickets.trioSpecial || []).forEach(t => { const k = (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((a, b) => a - b).join('-'); if (!base.has(k) && !out.includes(k)) out.push(k); });
       return out;
     }
     function trioTokenizeCore(entries) {
@@ -16589,8 +16603,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
       const eligibleNormal = eligible.filter(r => !isGirlsSavedRace(r));
       const configs = [
         {key:'win',label:'単勝',rateOnly:true,tickets:r=>(r.autoTickets.win||[]).length,payout:'winPayout',hit:r=>(r.autoTickets.win||[]).includes(parseFinish(r)[0])},
-        {key:'exacta',label:'2車単',tickets:r=>(r.autoTickets.exacta||[]).length,payout:'exactaPayout',hit:r=>r.autoTickets.exacta.some(t=>t[0]===parseFinish(r)[0]&&t[1]===parseFinish(r)[1])},
-        {key:'trifecta',label:'3連単',tickets:r=>(r.autoTickets.trifecta||[]).length,payout:'payout',hit:r=>r.autoTickets.trifecta.some(t=>t.join('-')===parseFinish(r).join('-'))}
+        {key:'exacta',label:'2車単',tickets:r=>(r.autoTickets.exacta||[]).length,payout:'exactaPayout',hit:r=>r.autoTickets.exacta.some(t=>{const p=Array.isArray(t)?t.map(Number):String(t).split('-').map(Number);return p[0]===parseFinish(r)[0]&&p[1]===parseFinish(r)[1];})},
+        {key:'trifecta',label:'3連単',tickets:r=>(r.autoTickets.trifecta||[]).length,payout:'payout',hit:r=>r.autoTickets.trifecta.some(t=>(Array.isArray(t)?t.join('-'):String(t))===parseFinish(r).join('-'))}
       ];
       // v3.424（カレッタ指摘）: 対象券種の買い目が0点のレースは対象R（的中率の分母）から除外する。星別・将棋盤集計と揃える。
       const calcRows = pool => configs.map(c => {
@@ -16632,7 +16646,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
           const tri = [...(T.trifecta || []), ...(T.selectTrifecta || [])];
           const pts = exa.length + tri.length; if (!pts) continue;
           const exaHit = exa.some(t => Number(t[0]) === fin[0] && Number(t[1]) === fin[1]);
-          const triHit = tri.some(t => t.map(Number).join('-') === fin.join('-'));
+          const triHit = tri.some(t => (Array.isArray(t) ? t.map(Number).join('-') : String(t)) === fin.join('-'));
           const a = starAgg[st]; a.n++; a.inv += pts * 100;
           if (exaHit || triHit) a.any++;
           if (exaHit) a.ret += Number(r.exactaPayout || 0);
@@ -16640,7 +16654,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
           const ta = starTypeAgg[st];
           ta.exa.pts += exa.length; if (exaHit) { ta.exa.hits++; ta.exa.ret += Number(r.exactaPayout || 0); }
           ta.tri.pts += tri.length; if (triHit) { ta.tri.hits++; ta.tri.ret += Number(r.payout || 0); }
-          const trioSets390 = [...new Set([...(T.trioSpecialOnly ? [] : (T.trifecta || [])), ...(T.trioSpecial || [])].map(t => t.map(Number).slice(0, 3).sort((x, y) => x - y).join('-')))].filter(sk => !(T.trioDrop || []).includes(sk));
+          const trioSets390 = [...new Set([...(T.trioSpecialOnly ? [] : (T.trifecta || [])), ...(T.trioSpecial || [])].map(t => (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((x, y) => x - y).join('-')))].filter(sk => !(T.trioDrop || []).includes(sk));
           ta.trio.pts += trioSets390.length;
           if (trioSets390.includes(fin.slice(0, 3).map(Number).sort((x, y) => x - y).join('-'))) ta.trio.hits++;
           const winT390 = T.win || [];
@@ -16668,7 +16682,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
             const fin = parseFinish(r), T = r.autoTickets || {};
             const tri = T.trifecta || [], exa = T.exacta || [];
             const stake = (tri.length + exa.length) * 100; if (!stake) continue;
-            const triHit = tri.some(t => t.join('-') === fin.join('-'));
+            const triHit = tri.some(t => (Array.isArray(t) ? t.join('-') : String(t)) === fin.join('-'));
             const exaHit = exa.some(t => Number(t[0]) === fin[0] && Number(t[1]) === fin[1]);
             const back = (triHit ? Number(r.payout) : 0) + (exaHit ? Number(r.exactaPayout) : 0);
             n++; inv += stake; ret += back; if (back >= stake) tt++;
@@ -16714,8 +16728,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
       };
       const venueRows=Object.entries(byVenue).map(([v,rs])=>({
         v,n:rs.length,
-        ex:venueCalc(rs,'exactaPayout',r=>(r.autoTickets.exacta||[]).length,r=>r.autoTickets.exacta.some(t=>t[0]===parseFinish(r)[0]&&t[1]===parseFinish(r)[1])),
-        tri:venueCalc(rs,'payout',r=>(r.autoTickets.trifecta||[]).length,r=>r.autoTickets.trifecta.some(t=>t.join('-')===parseFinish(r).join('-')))
+        ex:venueCalc(rs,'exactaPayout',r=>(r.autoTickets.exacta||[]).length,r=>r.autoTickets.exacta.some(t=>{const p=Array.isArray(t)?t.map(Number):String(t).split('-').map(Number);return p[0]===parseFinish(r)[0]&&p[1]===parseFinish(r)[1];})),
+        tri:venueCalc(rs,'payout',r=>(r.autoTickets.trifecta||[]).length,r=>r.autoTickets.trifecta.some(t=>(Array.isArray(t)?t.join('-'):String(t))===parseFinish(r).join('-')))
       })).sort((a,b)=>b.n-a.n);
       const vTarget=document.getElementById('venueStatsRows');
       if(vTarget)vTarget.innerHTML=venueRows.map(x=>'<tr class="border-b border-slate-800"><td class="py-2">'+x.v+'</td><td>'+x.n+'</td><td>'+x.ex.rate.toFixed(2)+'%</td><td>'+x.ex.roi.toFixed(2)+'%</td><td>'+x.tri.rate.toFixed(2)+'%</td><td>'+x.tri.roi.toFixed(2)+'%</td></tr>').join('');
@@ -16783,7 +16797,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
         const girlsRaces=eligible.filter(isGirlsSavedRace);
         const girlsSelOf=(r,kind)=>{ const saved=r.autoTickets[kind]; if(Array.isArray(saved)) return saved; try { const res=analyzeRace(r); return kind==='selectExacta'?buildSelectExacta(res):buildSelectTrifecta(res); } catch(e) { return []; } };
         const hitLen=(list,r,len)=>{ const fin=parseFinish(r); return (list||[]).some(t=>t.slice(0,len).every((v,i)=>Number(v)===fin[i])); };
-        const trioSetsOf=r=>[...new Set((r.autoTickets.trifecta||[]).map(t=>t.map(Number).slice(0,3).sort((a,b)=>a-b).join('-')))];
+        const trioSetsOf=r=>[...new Set((r.autoTickets.trifecta||[]).map(t=>(Array.isArray(t)?t.map(Number):String(t).split('-').map(Number)).slice(0,3).sort((a,b)=>a-b).join('-')))];
         const girlsRow=(label,data0,hitOf,pointsOf,payoutKey)=>{
           const data=data0.filter(r=>pointsOf(r)>0); // v3.424: 0点レースは分母から除外
           const hits=data.filter(hitOf).length;
@@ -17375,8 +17389,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.563-20261225';
-    const APP_RELEASE_LABEL = '更新版 v3.563';
+    const APP_RELEASE_VERSION = '3.564-20261225';
+    const APP_RELEASE_LABEL = '更新版 v3.564';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
