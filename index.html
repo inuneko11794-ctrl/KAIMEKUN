@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.566</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.567</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.566 · 2026/12/25</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.567 · 2026/12/26</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -7495,7 +7495,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       (res.entries||[]).forEach(e=>{if(e&&e.mark)markByCarShared[Number(e.car)]=e.mark;});
       const carByMarkShared={};
       (res.entries||[]).forEach(e=>{if(e.mark&&!(e.mark in carByMarkShared))carByMarkShared[e.mark]=Number(e.car);});
-      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:!res.isGirlsRace,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
+      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
       let win=cars.slice(0,3);
       const exacta=pattern.exacta.map(x=>x.ticket);
       const selected=pattern.trifecta.map(x=>x.ticket);
@@ -11580,7 +11580,11 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
 // ガールズは3連複払戻未測定のため不触（由来組のまま）。
 // 3連複は今後、由来系ではなく自立した形を別途設計する。
 // 組み込み監視で累計監視。
-const trioSpecialOnly471 = !res.isGirlsRace;
+// v3.567（定期監査2026-12-25の矛盾1・カレッタ決定「全部ゴー」）:
+// ガールズ置換（v3.522）の宣言「厳選・3連複は出さない」に合わせ、
+// ガールズでも表示・コピー・集計の3連複は専用枠のみとし、
+// 3連単由来組を出さない（専用枠はv3.522で空化済みのため3連複なし）。
+const trioSpecialOnly471 = true;
 // 中熱捕捉20%の追加（v3.470、カレッタ決定
 // 「やろう！ここはとらえないと意味ないからね」・DNA #159）:
 // head_split_work/report_chuunetsu_1in5.md の形そのまま。
@@ -12618,6 +12622,8 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
 // T-Bに対して全軸劣位で候補落ち。上限1形はΔが大きいが
 // 傷が約3倍で保険の芯まで切るため不採用。T0限定刻みは
 // 層別後の選択で釣り色のため、T-Bそのまま（T0＋T3）。
+// v3.567（定期監査2026-12-25の食い違い候補3・カレッタ決定「全部ゴー」）:
+// 宣言（T0＋T3）に合わせtierガードを追加し、超堅・T1・T2では発火させない。
 // 留保: 同じリプレイで選んで測った候補で釣り色があり、
 // リプレイは設計期間内で現行が良く見える側。
 // 止める線は差分R分母で500差分R（傷の点検）：
@@ -12626,7 +12632,7 @@ if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).l
 // 全ハズレ増86件以上（中熱・万車は定義上±0）。
 // 画面には仕組みを書かない。
 try {
-if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && Array.isArray(trioSpecial282)) {
+if (!res.isGirlsRace && (res.entries || []).length >= 6 && (res.entries || []).length <= 7 && (tierOfRace === 0 || tierOfRace === 3) && Array.isArray(trioSpecial282)) {
   const rank501 = {'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10,'星':11,'無':12};
   const key501 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).slice(0, 3).sort((a, b) => a - b).join('-');
   const drop501 = new Set(trioDrop406 || []);
@@ -13891,7 +13897,7 @@ if (res.isGirlsRace) {
   cars522.forEach(c => { const m = markByCarShared[c]; mark522[c] = conv522[m] ? m : '無'; });
   cars522.forEach(c => {
     if (!conv522[mark522[c]]) return;
-    if (mark522[c - 1] === '無') mark522[c - 1] = conv522[mark522[c]];
+    if (mark522[c - 1] === '無' && line522(c - 1) === line522(c)) mark522[c - 1] = conv522[mark522[c]];
     else if (mark522[c + 1] === '無' && line522(c + 1) === line522(c)) mark522[c + 1] = conv522[mark522[c]];
   });
   const by522 = marks => cars522.filter(c => marks.includes(mark522[c]));
@@ -15450,6 +15456,11 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
         race.autoTickets?.featureBaselineVersion !== FEATURE_POINT_BASELINE.version;
       const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined);
       if (!race.autoTickets || (!resultKnown && force) || staleUnresulted || staleScheme) race.autoTickets = buildRaceTickets(race);
+      // v3.567: 保存済みガールズ買い目の3連複由来組表示を止める（券種の中身は変えず表示・コピー・集計の読みだけを宣言に合わせる）
+      try {
+        const girls567 = (race.entries || []).length > 0 && (race.lines || []).length === (race.entries || []).length && (race.lines || []).every(g => (g || []).length === 1);
+        if (girls567 && race.autoTickets && race.autoTickets.trioSpecialOnly === false) race.autoTickets.trioSpecialOnly = true;
+      } catch (e) {}
       // 厳選は印・車番だけから決まる（結果・配当に触れない）ため、結果確定済みレースにも遡及で付与できる
       if (race.autoTickets && !Array.isArray(race.autoTickets.selectExacta)) { try { const res = analyzeRace(race); race.autoTickets.selectExacta = buildSelectExacta(res); race.autoTickets.selectTrifecta = buildSelectTrifecta(res); } catch (e) {} }
       return race.autoTickets;
@@ -17405,8 +17416,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.566-20261225';
-    const APP_RELEASE_LABEL = '更新版 v3.566';
+    const APP_RELEASE_VERSION = '3.567-20261226';
+    const APP_RELEASE_LABEL = '更新版 v3.567';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
