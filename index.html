@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.565</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.566</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.565 · 2026/12/25</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.566 · 2026/12/25</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -15937,6 +15937,11 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     function starForRace(res, t) {
       return starFromScore(starScoreForRace(res, t), starBandOf(res));
     }
+    // v3.566（表示専用・買い目不変）: 買い目一覧・コピーでは星1の上下を出さず「星1」とだけ表示する。
+    // 内部の星1上／星1下の区分と星別集計はそのまま残す。
+    function starDisplayLabel(star) {
+      return star ? '星' + String(star).replace(/[上下]$/, '') : '';
+    }
     // 熱さ組み合わせ（v3.474・表示専用・買い目不変、v3.477で帯67・3複境目を再較正）。
     // v3.492で3連単の中・高だけ −／無印／＋ に細分化（表示専用・買い目不変）。ガールズは出さない。
     // v3.499で帯67の細分化の素だけ同ライン関係の値段平均へ差し替え（カレッタ委任・表示専用・買い目不変）。
@@ -16154,13 +16159,13 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
         h += row('3連複', trio.join('　'));
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
-        if (starN) h += row('期待度', '星' + starN);
+        if (starN) h += row('期待度', starDisplayLabel(starN));
         if (heatN) h += row('熱さ', heatN);
         h += '</div>';
         const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '', '2車単', fmt(t.exacta, 'exa') || '', '3連複', trio.join(' ') || ''];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
-        if (starN) lines.push('星' + starN);
+        if (starN) lines.push(starDisplayLabel(starN));
         if (heatN) lines.push(heatN);
         if (nb) lines.push(nb);
         if (gd) lines.push(gd);
@@ -16301,7 +16306,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtC(t.selectExacta, 'exa'));
               let starC2 = null, heatC2 = null; try { const resC2 = analyzeRace(r); starC2 = starForRace(resC2, t); heatC2 = heatLabelForRace(resC2, t); } catch (e) {}
-              if (starC2) lines.push('星' + starC2);
+              if (starC2) lines.push(starDisplayLabel(starC2));
               if (heatC2) lines.push(heatC2);
               const gdC2 = guardBadgeTextOf(r);
               if (gdC2) lines.push(gdC2);
@@ -16406,7 +16411,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
         });
         const fmtSb = (arr, kind) => compactTicketTokens(arr, kind).join('　');
         const rowSb = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
-        const bucketOfSb = (sc, band) => sc === null ? 0 : starFromScore(sc, band);
+        const bucketOfSb = (sc, band) => sc === null ? 0 : String(starFromScore(sc, band)).replace(/[上下]$/, '');
         const stexts = [];
         let sHtml = '', sBucket = null;
         for (const { r, i, t, sc, sBand } of sItems) {
@@ -16427,7 +16432,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
           h += rowSb('3連複', trioSb.join('　'));
           if ((t.selectTrifecta || []).length) h += rowSb('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) h += rowSb('厳選2車単', fmtSb(t.selectExacta, 'exa'));
-          if (bk) h += rowSb('期待度', '星' + bk);
+          if (bk) h += rowSb('期待度', starDisplayLabel(bk));
           let heatSb = null; try { heatSb = heatLabelForRace(analyzeRace(r), t); } catch (e) {}
           if (heatSb) h += rowSb('熱さ', heatSb);
           h += '</div>';
@@ -16435,7 +16440,7 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
           const lines = [r.id, '3連単', fmtSb(t.trifecta, 'tri') || '', '2車単', fmtSb(t.exacta, 'exa') || '', '3連複', trioSb.join(' ') || ''];
           if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtSb(t.selectTrifecta, 'tri'));
           if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtSb(t.selectExacta, 'exa'));
-          if (bk) lines.push('星' + bk);
+          if (bk) lines.push(starDisplayLabel(bk));
           if (heatSb) lines.push(heatSb);
           if (nbSb) lines.push(nbSb);
           if (gdSb) lines.push(gdSb);
@@ -16469,14 +16474,14 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         let starP = null, heatP = null;
         try { const resP = analyzeRace(r); starP = starForRace(resP, t); heatP = heatLabelForRace(resP, t); } catch (e) {}
-        if (starP) h += row('期待度', '星' + starP);
+        if (starP) h += row('期待度', starDisplayLabel(starP));
         if (heatP) h += row('熱さ', heatP);
         h += '</div>';
         htmlOut += h;
         const lines = [r.id, '3連単', fmt(t.trifecta, 'tri') || '', '2車単', fmt(t.exacta, 'exa') || '', '3連複', trio.join(' ') || ''];
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
-        if (starP) lines.push('星' + starP);
+        if (starP) lines.push(starDisplayLabel(starP));
         if (heatP) lines.push(heatP);
         if (nbP) lines.push(nbP);
         if (gdP) lines.push(gdP);
@@ -17400,8 +17405,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.565-20261225';
-    const APP_RELEASE_LABEL = '更新版 v3.565';
+    const APP_RELEASE_VERSION = '3.566-20261225';
+    const APP_RELEASE_LABEL = '更新版 v3.566';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
