@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.543</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.544</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.543 · 2026/12/25</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.544 · 2026/12/25</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -14632,6 +14632,47 @@ if (!res.isGirlsRace && tierOfRace === 0 && ratioT0Low534 !== null && ratioT0Low
 }
 } catch (e) {}
 
+// T0中割合層5上半分切り+2車単追加（v3.544、カレッタ決定「それ組み込んで次行こう」
+// 2026-12-25・DNA #232）: 非ガールズ・T0限定、最終段配置。
+// 上の割合が64.29%以上70%未満（T0 60〜70%層を約2,000Rずつに割った上半分）のレースは
+// 通常の買い目から3連単4セル（◎☆⑳・△▲☆・◎★△・◎◯★）を切り、
+// 2車単3形（◯-✕・✕-◯・☆-◯）を既存2車単（本線・厳選）と
+// 重ならない分だけ本線へ足す。3連複・単勝は不触。
+// 点数・盤面（v3.543盤面）: リプレイ対象1,765R（帯67 1,686R・帯89 79R）で
+// 盤面14.58→17.09点/R（3連複込み。天井16点を超える。3連単+2車単のみでは12.59→15.10点/Rで天井の中）、
+// 切り0.37点/R・切り的中0件、追加2.88点/R・追加的中106件・75.3円/pt、
+// 111.5→107.8円/pt、Δ-60,200円（100円/pt換算）、
+// 3連単的中率22.6%不変、2車単込み的中率23.2→28.3%、
+// トントン75 315→367件（17.8→20.8%、3連複込み）、全ハズレ1,262→1,173件。
+// 実戦128Rでは14.06→16.41点/R、追加145.8円/pt、Δ+12,050円、
+// 切り的中1件で3連単的中率20.3→19.5%、2車単込み的中率21.1→29.7%、
+// トントン75 21→29件と分母の薄さ留保つき。
+// 切りセル・追加形の選択は同リプレイ内からで釣りの影はある。
+// 監視は2026-12-23分の合体から累計0。節目は差分50/100/200R。
+// 自動では戻さない・外さない。外し方はこのブロックだけを外す。
+// 画面には仕組みを書かない。
+try {
+if (!res.isGirlsRace && tierOfRace === 0 && ratioT0Low534 !== null && ratioT0Low534 >= 0.6429 && ratioT0Low534 < 0.7) {
+  const cut544 = new Set(['◎☆⑳','△▲☆','◎★△','◎◯★']);
+  const key544 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
+  const keep544 = arr => (arr || []).filter(t => !cut544.has(key544(t).split('-').map(c => markByCarShared[c] || '').join('')));
+  const keptMain544 = keep544(selected), keptSel544 = keep544(selectTrifecta);
+  selected.length = 0; keptMain544.forEach(t => selected.push(t));
+  selectTrifecta.length = 0; keptSel544.forEach(t => selectTrifecta.push(t));
+  const cars544 = (res.entries || []).map(e => Number(e && e.car)).filter(c => c > 0);
+  const by544 = mk => cars544.filter(c => (markByCarShared[c] || '') === mk);
+  const exaFaces544 = [['◯','✕'],['✕','◯'],['☆','◯']];
+  const seen544 = new Set((exacta || []).concat(selectExacta || []).map(key544));
+  exaFaces544.forEach(([m1, m2]) => {
+    by544(m1).forEach(a => by544(m2).forEach(b => {
+      if (a === b) return;
+      const k = a + '-' + b;
+      if (!seen544.has(k)) { seen544.add(k); exacta.push([a, b]); }
+    }));
+  });
+}
+} catch (e) {}
+
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
       return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
@@ -16646,8 +16687,8 @@ if (!res.isGirlsRace && tierOfRace === 0 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.543-20261225';
-    const APP_RELEASE_LABEL = '更新版 v3.543';
+    const APP_RELEASE_VERSION = '3.544-20261225';
+    const APP_RELEASE_LABEL = '更新版 v3.544';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
