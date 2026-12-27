@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.567</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.568</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.567 · 2026/12/26</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.568 · 2026/12/27</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -4728,24 +4728,27 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         const triYen = Number(race.payout || 0), exaYen = Number(race.exactaPayout || 0);
         const triHit = tri.includes(win3), exaHit = exa.includes(win2);
         const sTriHit = sTri.includes(win3), sExaHit = sExa.includes(win2);
+        // v3.568: 全体は本線＋厳選のunionで数える（重なる点・払戻の二重数え防止、表示のみ・買い目不変）
+        const triU = [...new Set(tri.concat(sTri))], exaU = [...new Set(exa.concat(sExa))];
+        const triUHit = triU.includes(win3), exaUHit = exaU.includes(win2);
         if ((triHit || sTriHit) && !triYen) missingPay++;
         if ((exaHit || sExaHit) && !exaYen) missingPay++;
         const nets = [
-          (triHit ? triYen : 0) + (exaHit ? exaYen : 0) + (sTriHit ? triYen : 0) + (sExaHit ? exaYen : 0) - (tri.length + exa.length + sTri.length + sExa.length) * 100,
+          (triUHit ? triYen : 0) + (exaUHit ? exaYen : 0) - (triU.length + exaU.length) * 100,
           (triHit ? triYen : 0) - tri.length * 100,
           (exaHit ? exaYen : 0) - exa.length * 100,
           (sTriHit ? triYen : 0) - sTri.length * 100,
           (sExaHit ? exaYen : 0) - sExa.length * 100,
         ];
-        const totalPay = (triHit ? triYen : 0) + (exaHit ? exaYen : 0) + (sTriHit ? triYen : 0) + (sExaHit ? exaYen : 0);
+        const totalPay = (triUHit ? triYen : 0) + (exaUHit ? exaYen : 0);
         rows.push({
           id: String(race.id || ''), date: race.eventDate || race.dataEntryDate || '',
           time: race.startTime || '99:99', nets, totalPay,
-          pts: [tri.length + exa.length + sTri.length + sExa.length, tri.length, exa.length, sTri.length, sExa.length],
+          pts: [triU.length + exaU.length, tri.length, exa.length, sTri.length, sExa.length],
           hits: [triHit || exaHit || sTriHit || sExaHit, triHit, exaHit, sTriHit, sExaHit],
-          pays: [(triHit ? triYen : 0) + (exaHit ? exaYen : 0) + (sTriHit ? triYen : 0) + (sExaHit ? exaYen : 0), triHit ? triYen : 0, exaHit ? exaYen : 0, sTriHit ? triYen : 0, sExaHit ? exaYen : 0],
+          pays: [(triUHit ? triYen : 0) + (exaUHit ? exaYen : 0), triHit ? triYen : 0, exaHit ? exaYen : 0, sTriHit ? triYen : 0, sExaHit ? exaYen : 0],
           triHit, triPts: tri.length, triYen,
-          exaPayAll: (exaHit ? exaYen : 0) + (sExaHit ? exaYen : 0),
+          exaPayAll: exaUHit ? exaYen : 0,
         });
       }
       const vOf = id => { const m = id.match(/^(.+?)\d+R/); return m ? m[1] : id; };
@@ -4816,7 +4819,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
         rows.forEach(r => { wRun = r.totalPay > 0 ? wRun + 1 : 0; if (wRun > maxWRun) maxWRun = wRun; });
         const pct = x => x.toFixed(1) + '%';
         let mHtml = '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">';
-        mHtml += card('トントン率', pct(n ? tonton / n * 100 : 0), '払戻≧賭け金（本線＋厳選）', '#ffd166');
+        mHtml += card('トントン率', pct(n ? tonton / n * 100 : 0), '払戻≧賭け金（本線＋厳選union）', '#ffd166');
         mHtml += card('補い率', pct(coverRate), '3連単ミス時、2車単系が3連単点数をどれだけ戻すか', '#7ee2a8');
         mHtml += card('補い発生率', pct(coverOcc), '3連単ミス' + miss.length + 'R中、2車単系が払った割合', '#7ee2a8');
         mHtml += card('空当たり率', pct(kuAtariDen ? kuAtari / kuAtariDen * 100 : 0), '当たったのに賭け金に届かない割合', '#ff8fa3');
@@ -15032,12 +15035,7 @@ if (!res.isGirlsRace && tierOfRace === 1 && ratioT0Low534 !== null && ratioT0Low
 // 画面には仕組みを書かない。
 try {
 if (!res.isGirlsRace && tierOfRace === 1 && ratioT0Low534 !== null && ratioT0Low534 >= 0.9) {
-  const cut553 = new Set([]);
   const key553 = t => (Array.isArray(t) ? t : String(t).split('-')).map(Number).join('-');
-  const keep553 = arr => (arr || []).filter(t => !cut553.has(key553(t).split('-').map(c => markByCarShared[c] || '').join('')));
-  const keptMain553 = keep553(selected), keptSel553 = keep553(selectTrifecta);
-  selected.length = 0; keptMain553.forEach(t => selected.push(t));
-  selectTrifecta.length = 0; keptSel553.forEach(t => selectTrifecta.push(t));
   const cars553 = (res.entries || []).map(e => Number(e && e.car)).filter(c => c > 0);
   const by553 = mk => cars553.filter(c => (markByCarShared[c] || '') === mk);
   const exaFaces553 = [['✕','◎'],['△','✕'],['△','▲']];
@@ -15713,12 +15711,6 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     // 3連複は順不同の3車組み合わせの集合（本線3連単の各組を昇順に直して重複を除いたもの）。
     // その集合そのものから、どの組み合わせもちょうど1つのトークンにだけ属する分配として「A=B=C」トークンを構築する
     // （トークンの意味は「各グループから1車ずつ・全て異なる車の組み合わせ」）。合体は点数の大きい順・同点は初出順に
-    function trioSpecialTokens(tickets) {
-      const base = new Set((tickets.trifecta || []).map(t => (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((a, b) => a - b).join('-')));
-      const out = [];
-      (tickets.trioSpecial || []).forEach(t => { const k = (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((a, b) => a - b).join('-'); if (!base.has(k) && !out.includes(k)) out.push(k); });
-      return out;
-    }
     function trioTokenizeCore(entries) {
       // entries: [{ c:[a,b,c]（昇順）, key:'a-b-c', idx, special }] -> [{ idx, str, special }]
       // special=true は、そのトークンを構成する組が全て特別枠由来の場合のみ
@@ -17416,8 +17408,8 @@ if (!res.isGirlsRace && tierOfRace === 3 && ratioT0Low534 !== null && ratioT0Low
     })();
 
 
-    const APP_RELEASE_VERSION = '3.567-20261226';
-    const APP_RELEASE_LABEL = '更新版 v3.567';
+    const APP_RELEASE_VERSION = '3.568-20261227';
+    const APP_RELEASE_LABEL = '更新版 v3.568';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
