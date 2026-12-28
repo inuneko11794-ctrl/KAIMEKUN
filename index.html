@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.574</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.575</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.574 · 2026/12/28</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.575 · 2026/12/28</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -16300,7 +16300,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     }
     function wideTokensOf(t) {
       try {
-        return [...new Set(((t && t.wide) || []).map(tk => (Array.isArray(tk) ? tk : String(tk).split('-')).map(Number).slice(0, 2).sort((a, b) => a - b).join('-')))].filter(k => /^\d+-\d+$/.test(k));
+        return [...new Set(((t && t.wide) || []).map(tk => (Array.isArray(tk) ? tk : String(tk).split(/[-≡]/)).map(Number).slice(0, 2).sort((a, b) => a - b).join('≡')))].filter(k => /^\d+≡\d+$/.test(k));
       } catch (e) { return []; }
     }
     function renderTicketSheet() {
@@ -16768,7 +16768,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
             + row('本線2車単', hitN(tickets.exacta,2), (tickets.exacta||[]).length, Number(race.exactaPayout)>0?Number(race.exactaPayout):null)
             + row('本線3連単', hitN(tickets.trifecta,3), (tickets.trifecta||[]).length, Number(race.payout)>0?Number(race.payout):null)
             + (trioSets.length ? row('本線3連複', trioHit, trioSets.length, null) : '')
-            + (wideTokensOf(tickets).length ? row('ワイド', wideTokensOf(tickets).some(s=>{const p=s.split('-').map(Number);return fin.slice(0,3).includes(p[0])&&fin.slice(0,3).includes(p[1]);}), wideTokensOf(tickets).length, null) : '')
+            + (wideTokensOf(tickets).length ? row('ワイド', wideTokensOf(tickets).some(s=>{const p=s.split('≡').map(Number);return fin.slice(0,3).includes(p[0])&&fin.slice(0,3).includes(p[1]);}), wideTokensOf(tickets).length, null) : '')
             + row('厳選2車単', hitN(tickets.selectExacta,2), (tickets.selectExacta||[]).length, Number(race.exactaPayout)>0?Number(race.exactaPayout):null)
             + row('厳選3連単', hitN(tickets.selectTrifecta,3), (tickets.selectTrifecta||[]).length, Number(race.payout)>0?Number(race.payout):null);
           verifyEl.classList.remove('hidden');
@@ -17624,8 +17624,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.574-20261228';
-    const APP_RELEASE_LABEL = '更新版 v3.574';
+    const APP_RELEASE_VERSION = '3.575-20261228';
+    const APP_RELEASE_LABEL = '更新版 v3.575';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
