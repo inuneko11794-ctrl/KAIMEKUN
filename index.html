@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.576</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.577</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.576 · 2026/12/30</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.577 · 2026/12/30</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -7498,7 +7498,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       (res.entries||[]).forEach(e=>{if(e&&e.mark)markByCarShared[Number(e.car)]=e.mark;});
       const carByMarkShared={};
       (res.entries||[]).forEach(e=>{if(e.mark&&!(e.mark in carByMarkShared))carByMarkShared[e.mark]=Number(e.car);});
-      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:[],wide574:true,trioCap574:true,trioWideOnly576:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
+      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:[],wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
       let win=cars.slice(0,3);
       const exacta=pattern.exacta.map(x=>x.ticket);
       const selected=pattern.trifecta.map(x=>x.ticket);
@@ -15537,7 +15537,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
 }
 } catch(e) {}
 
-      // v3.576・DNA #259
+      // v3.577・DNA #260
       try {
       if (!res.isGirlsRace) {
         const entries576=(res.entries||[]).filter(e=>Number(e.car)>0);
@@ -15549,7 +15549,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
           const cmp576=(a,b)=>str576(a)-str576(b)||a[0]-b[0]||a[1]-b[1]||((a[2]||0)-(b[2]||0));
           const band89_576=cars576.length>=8;
           let tier576=0; try { tier576=chaosTierOf(res).tier; } catch(e) {}
-          const cap576=(band89_576?{'-1':5,'0':6,'1':7,'2':9,'3':13}:{'-1':2,'0':3,'1':4,'2':5,'3':6})[String(tier576)]||3;
+          const cap576=10;
           const share576={'-1':1,'0':1,'1':0.75,'2':0.75,'3':0.5}[String(tier576)]??1;
           const roundHalfEven576=v=>{const f=Math.floor(v),d=v-f;return d<0.5?f:d>0.5?f+1:(f%2===0?f:f+1);};
           const k576=roundHalfEven576(cap576*share576);
@@ -15577,7 +15577,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       }
       } catch(e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
-      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:wide574,wide574:true,trioCap574:true,trioWideOnly576:true,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
+      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:wide574,wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
         predictionSnapshot:scored.map(x=>({car:x.car,mark:x.mark,basePoints:x.basePoints,adjustment:x.adjustment,featureContributions:x.featureContributions,reasons:x.reasons,totalPoints:x.totalPoints}))};
     }
@@ -15642,7 +15642,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       const resultKnown = parseFinish(race).length >= 3 || !!race.resultRecordedAt;
       const staleUnresulted = !resultKnown &&
         race.autoTickets?.featureBaselineVersion !== FEATURE_POINT_BASELINE.version;
-      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined || race.autoTickets?.trioReverse570 === undefined || race.autoTickets?.cheapFace572 === undefined || race.autoTickets?.trioForm573 === undefined || race.autoTickets?.trioOverlap573 === undefined || race.autoTickets?.wide574 === undefined || race.autoTickets?.trioCap574 === undefined || race.autoTickets?.trioWideOnly576 === undefined);
+      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined || race.autoTickets?.trioReverse570 === undefined || race.autoTickets?.cheapFace572 === undefined || race.autoTickets?.trioForm573 === undefined || race.autoTickets?.trioOverlap573 === undefined || race.autoTickets?.wide574 === undefined || race.autoTickets?.trioCap574 === undefined || race.autoTickets?.trioWideOnly576 === undefined || race.autoTickets?.trioWide12_577 === undefined);
       if (!race.autoTickets || (!resultKnown && force) || staleUnresulted || staleScheme) race.autoTickets = buildRaceTickets(race);
       // v3.567: 保存済みガールズ買い目の3連複由来組表示を止める（券種の中身は変えず表示・コピー・集計の読みだけを宣言に合わせる）
       try {
@@ -17667,8 +17667,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.576-20261230';
-    const APP_RELEASE_LABEL = '更新版 v3.576';
+    const APP_RELEASE_VERSION = '3.577-20261230';
+    const APP_RELEASE_LABEL = '更新版 v3.577';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
