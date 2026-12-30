@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.581</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.583</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.581 · 2026/12/30</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.583 · 2026/12/30</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -16247,53 +16247,106 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     }
     // 安い・高い個数（v3.571・表示専用・買い目不変）。画面には名前と数字だけ出す。
     const CH_CELLS = new Set('T-△-✕ T-◎-◯ ⑳-●-◯ ⑳-◯-◎ ▲-△-◎ ▲-△-◯ ▲-△-☆ △-T-▲ △-▲-◎ △-▲-◯ △-▲-★ △-▲-☆ △-▲-✕ △-◎-T △-◎-⑳ △-◎-▲ △-◎-◯ △-◎-★ △-◎-☆ △-◎-✖ △-◯-▲ △-◯-◎ △-◯-● △-◯-★ △-◯-☆ △-◯-✕ △-☆-▲ △-☆-◎ △-✕-▲ △-✕-◎ △-✕-◯ △-✖-◯ ◎-T-△ ◎-T-◯ ◎-⑳-T ◎-⑳-▲ ◎-⑳-☆ ◎-⑳-✕ ◎-▲-△ ◎-▲-◯ ◎-△-T ◎-△-● ◎-△-◯ ◎-△-☆ ◎-△-☽ ◎-△-✖ ◎-●-△ ◎-●-◯ ◎-●-★ ◎-●-✕ ◎-◯-⑳ ◎-◯-▲ ◎-◯-★ ◎-◯-✖ ◎-★-△ ◎-★-◯ ◎-★-☆ ◎-★-☽ ◎-☆-⑳ ◎-☆-● ◎-☆-◯ ◎-☆-★ ◎-☆-☽ ◎-✕-⑳ ◎-✕-▲ ◎-✕-● ◎-✕-★ ◎-✕-☽ ◎-✖-T ◎-✖-⑳ ◎-✖-△ ◎-✖-◯ ◎-✖-☆ ◎-✖-✕ ●-◯-⑳ ●-◯-△ ●-◯-◎ ●-◯-★ ●-◯-✕ ◯-T-✕ ◯-⑳-◎ ◯-⑳-● ◯-▲-✕ ◯-△-⑳ ◯-△-▲ ◯-△-◎ ◯-△-★ ◯-△-☆ ◯-△-✕ ◯-△-✖ ◯-◎-● ◯-◎-✕ ◯-●-⑳ ◯-●-△ ◯-●-◎ ◯-●-★ ◯-●-☆ ◯-●-✕ ◯-☆-◎ ◯-✕-◎ ◯-✕-● ◯-✕-★ ◯-✕-☆ ★-△-◯ ★-◎-☆ ★-☆-△ ★-☆-星 ☆-◎-△ ☆-◎-◯ ☆-◎-★ ☆-★-△ ☆-★-◎ ☆-★-星 ✕-T-◯ ✕-▲-△ ✕-▲-◯ ✕-▲-✖ ✕-△-▲ ✕-△-◎ ✕-△-● ✕-◎-▲ ✕-◎-△ ✕-◎-◯ ✕-◎-✖ ✕-●-△ ✕-◯-▲ ✕-◯-◎ ✕-◯-● ✕-✖-▲ ✕-✖-△ ✕-✖-◎ ✕-✖-★ ✕-✖-☆ ✖-✕-△ ✖-✕-◎ ✖-✕-◯ ✖-✕-★ ✖-✕-☆'.split(' '));
+    // v3.583
     function cheapHighLabelForRace(res, t) {
       try {
         if (!res || res.isGirlsRace || !t) return null;
         const groups = res.lineSummaryList || [];
         if (!groups.length) return null;
-        const posOf = {};
-        groups.forEach((g, gi) => (g.members || []).forEach((m, i) => { if (!(m.convertedMark in posOf)) posOf[m.convertedMark] = { gi, i, g }; }));
-        const hon = posOf['◎'], maru = posOf['◯'], san = posOf['△'];
-        let cheap = 0, high = 0;
-        if (chaosTierOf(res).tier === -1) cheap++;
-        if (san && san.i >= 2) cheap++;
-        if (hon && maru && hon.gi === maru.gi) cheap++;
+        const band = (res.entries || []).length >= 8 ? '89' : '67';
+        const riders = [];
+        groups.forEach((g, gi) => (g.members || []).forEach((m, i) => riders.push({ car: Number(m.car), mark: m.convertedMark || '無', gi, i })));
+        if (!riders.length) return null;
+        const byMark = {}, mk = {}, lineOf = {};
+        riders.forEach(r => { if (!(r.mark in byMark)) byMark[r.mark] = r; mk[r.car] = r.mark; lineOf[r.car] = r.gi; });
+        const hon = riders.filter(r => '◎◯△✕'.includes(r.mark));
+        const lens = groups.map(g => (g.members || []).length);
+        const leaders = riders.filter(r => r.i === 0);
+        const dep = m => byMark[m] ? byMark[m].i : null;
+        const frontRank = m => { const r = byMark[m]; if (!r) return null; if (r.i === 0) return -1; const f = riders.find(x => x.gi === r.gi && x.i === r.i - 1); return f ? (HEAT_RANK[f.mark] ?? 14) : null; };
+        const sameLine = (a, b) => byMark[a] && byMark[b] && byMark[a].gi === byMark[b].gi ? 1 : 0;
+        const norm = tk => Array.isArray(tk) ? tk.map(Number) : String(tk).split(/[-≡]/).map(Number);
+        const trioMap = new Map();
+        for (const tk of (t.trioSpecial || [])) { const a = norm(tk).slice(0, 3).sort((x, y) => x - y); if (a.length === 3 && a.every(c => c > 0)) trioMap.set(a.join('-'), a); }
+        const trio = [...trioMap.values()];
+        const wideMap = new Map();
+        for (const tk of (t.wide || [])) { const a = norm(tk).slice(0, 2).sort((x, y) => x - y); if (a.length === 2 && a.every(c => c > 0)) wideMap.set(a.join('-'), a); }
+        const wide = [...wideMap.values()];
+        const perms = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+        const triPerms = [];
+        trio.forEach(a => perms.forEach(pm => triPerms.push(pm.map(i => a[i]))));
+        const rankOf = c => HEAT_RANK[mk[c]] ?? 99;
+        const median = v => { if (!v.length) return null; const a = [...v].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+        const trioHeat = median(trio.map(a => a.reduce((s2, c) => s2 + rankOf(c), 0)));
+        const wideHeat = median(wide.map(a => a.reduce((s2, c) => s2 + rankOf(c), 0)));
+        const sel = new Set(); trio.concat(wide).forEach(a => a.forEach(c => sel.add(c)));
+        const allRanks = triPerms.flatMap(a => a.map(rankOf));
+        const heads = triPerms.map(a => rankOf(a[0])), thirds = triPerms.map(a => rankOf(a[2]));
+        const cellRatio = triPerms.length ? triPerms.filter(a => CH_CELLS.has(a.map(c => mk[c] || '無').join('-'))).length / triPerms.length : null;
+        const relLogs = triPerms.map(a => { const ls = a.map(c => lineOf[c]); const rel = ls[0] === ls[1] && ls[1] === ls[2] ? 'AAA' : ls[0] === ls[1] ? 'AAB' : ls[0] === ls[2] ? 'ABA' : ls[1] === ls[2] ? 'ABB' : 'ABC'; return Math.log(HEAT_REL_PRICE[rel]); });
         const sc = starScoreForRace(res, t);
-        if (sc !== null && sc < (((res.entries || []).length >= 8) ? 0.479 : 0.745)) cheap++;
-        const mk = {};
-        (res.entries || []).forEach(e => { mk[Number(e.car)] = e.mark || '無'; });
-        const norm = tk => Array.isArray(tk) ? tk.map(Number) : String(tk).split('-').map(Number);
-        const seenTri = new Set(); let triCnt = 0, cellCnt = 0;
-        for (const tk of [...(t.trifecta || []), ...(t.selectTrifecta || [])]) {
-          const a = norm(tk); const k = a.slice(0, 3).join('-');
-          if (seenTri.has(k)) continue; seenTri.add(k); triCnt++;
-          if (CH_CELLS.has(a.slice(0, 3).map(c => mk[c] || '無').join('-'))) cellCnt++;
-        }
-        if (!triCnt) {
-          const seenTrioCH = new Set();
-          for (const tk of (t.trioSpecial || [])) {
-            const a = norm(tk).slice(0, 3).sort((x, y) => x - y), k = a.join('-');
-            if (a.length !== 3 || seenTrioCH.has(k)) continue; seenTrioCH.add(k); triCnt++;
-            const permsCH = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
-            if (permsCH.some(pm => CH_CELLS.has(pm.map(i => mk[a[i]] || '無').join('-')))) cellCnt++;
-          }
-        }
-        if (triCnt && cellCnt / triCnt < 0.50) cheap++;
-        const honGroups = new Set();
-        ['◎', '◯', '△', '✕'].forEach(m => { if (posOf[m]) honGroups.add(posOf[m].gi); });
-        if (honGroups.size === 3) high++;
-        if (hon && hon.i >= 1) {
-          const front = (hon.g.members || [])[hon.i - 1];
-          const fr = front ? HEAT_RANK[front.convertedMark] : undefined;
-          if ((fr === undefined ? 14 : fr) >= 3) high++;
-        }
-        if (groups.length >= 4) high++;
-        if (groups.filter(g => (g.members || []).length >= 2).length >= 3) high++;
-        if (maru && maru.i === 0) high++;
-        const diff = high - cheap;
-        const lean = diff <= -2 ? '安い寄り' : diff >= 2 ? '高い寄り' : '混在';
-        return '安い' + cheap + '・高い' + high + '（' + lean + '）';
+        const conv = riders.filter(r => '⑳●▲✖'.includes(r.mark));
+        const F = {
+          tier: chaosTierOf(res).tier, sanDep: dep('△'), honMaruSame: sameLine('◎', '◯'),
+          starLow: sc !== null && sc < (band === '89' ? 0.479 : 0.745) ? 1 : 0,
+          punpuka: cellRatio === null ? null : 1 - cellRatio,
+          conc: hon.length ? Math.max(...groups.map((g, gi) => hon.filter(r => r.gi === gi).length)) : 0,
+          maruFrontHon: byMark['◯'] && byMark['◯'].i > 0 && (riders.find(x => x.gi === byMark['◯'].gi && x.i === byMark['◯'].i - 1) || {}).mark === '◎' ? 1 : 0,
+          honHead: dep('◎') === 0 ? 1 : 0, trioHeat, multi: lens.filter(v => v >= 2).length,
+          lineCount: groups.length, maruSanSame: sameLine('◯', '△'), honSanSame: sameLine('◎', '△'),
+          maxLen: Math.max(...lens), honHeads: hon.filter(r => r.i === 0).length,
+          honLine: byMark['◎'] ? byMark['◎'].gi + 1 : null, maruLine: byMark['◯'] ? byMark['◯'].gi + 1 : null,
+          honLine1: hon.filter(r => r.gi === 0).length, triHeat: trioHeat, exaHeat: wideHeat,
+          totalPts: trio.length + wide.length,
+          headHonRatio: heads.length ? heads.filter(v => v === 0).length / heads.length : null,
+          triHonRatio: allRanks.length ? allRanks.filter(v => v <= 3).length / allRanks.length : null,
+          priceLog: median(relLogs), convCount: conv.length,
+          weakCount: riders.filter(r => (HEAT_RANK[r.mark] ?? 0) >= 8).length,
+          singleCount: lens.filter(v => v === 1).length,
+          honLineLen: byMark['◎'] ? lens[byMark['◎'].gi] : null,
+          maruLineLen: byMark['◯'] ? lens[byMark['◯'].gi] : null,
+          honDepthSum: hon.reduce((s2, r) => s2 + r.i, 0),
+          selRatio: riders.length ? sel.size / riders.length : null,
+          honCar: byMark['◎'] ? byMark['◎'].car : null, batsuDep: dep('✕'),
+          honPairs: ['◎','◯','△','✕'].filter(m => byMark[m]).reduce((s2, m, i, arr) => s2 + arr.slice(i + 1).filter(m2 => byMark[m].gi === byMark[m2].gi).length, 0),
+          twoLines: lens.filter(v => v === 2).length,
+          honLineHon: byMark['◎'] ? hon.filter(r => r.gi === byMark['◎'].gi).length : null,
+          triPts: trio.length, exaPts: wide.length, trioCount: trio.length,
+          cell75: cellRatio === null ? null : 1 - cellRatio, cell150: cellRatio === null ? null : 1 - cellRatio,
+          triConvRatio: allRanks.length ? allRanks.filter(v => v >= 4 && v <= 7).length / allRanks.length : null,
+          convKinds: new Set(conv.map(r => r.mark)).size,
+          honSpread: new Set(hon.map(r => r.gi)).size, honFrontRank: frontRank('◎'), maruFrontRank: frontRank('◯'),
+          maruHead: dep('◯') === 0 ? 1 : 0, honDep: dep('◎'), maruDep: dep('◯'),
+          sanHead: dep('△') === 0 ? 1 : 0, batsuHead: dep('✕') === 0 ? 1 : 0,
+          weakHeads: leaders.filter(r => (HEAT_RANK[r.mark] ?? 0) >= 8).length,
+          weakHeadRatio: leaders.length ? leaders.filter(r => (HEAT_RANK[r.mark] ?? 0) >= 8).length / leaders.length : null,
+          convHeads: leaders.filter(r => '⑳●▲✖'.includes(r.mark)).length,
+          missingConv: 4 - new Set(conv.map(r => r.mark)).size,
+          honMaruDepth: (dep('◎') || 0) + (dep('◯') || 0),
+          tCount: riders.filter(r => r.mark === 'T').length,
+          hoshiCount: riders.filter(r => r.mark === '☆' || r.mark === '★').length,
+          headWeakRatio: heads.length ? heads.filter(v => v >= 8).length / heads.length : null,
+          thirdWeakRatio: thirds.length ? thirds.filter(v => v >= 8).length / thirds.length : null,
+          headKinds: new Set(triPerms.map(a => a[0])).size,
+          weakLine1Head: leaders.some(r => r.gi === 0 && (HEAT_RANK[r.mark] ?? 0) >= 8) ? 1 : 0,
+        };
+        const ge = (k, v) => F[k] !== null && F[k] !== undefined && F[k] >= v;
+        const le = (k, v) => F[k] !== null && F[k] !== undefined && F[k] <= v;
+        const eq = (k, v) => F[k] === v;
+        const CHEAP583 = [
+          eq('tier', -1), ge('sanDep', 2), eq('honMaruSame', 1), eq('starLow', 1),
+          eq('maruFrontHon', 1), eq('honHead', 1), eq('multi', 2), eq('maruSanSame', 1),
+          eq('honSanSame', 1), eq('honLine', 1), eq('maruLine', 1),
+          F.honLine === 1 && F.maruLine === 1, ge('batsuDep', 2), le('trioCount', 1),
+        ];
+        const HIGH583 = [
+          eq('maruLineLen', 1), ge('honDep', 2), eq('honLineLen', 1), ge('tier', 2),
+          ge('maruFrontRank', 3), ge('honFrontRank', 3), ge('multi', 3), ge('honLine', 2),
+          eq('sanHead', 1), ge('maruLine', 2), eq('weakLine1Head', 1), eq('maruHead', 1),
+          (F.honLine || 0) >= 2 && (F.maruLine || 0) >= 2, ge('maruDep', 2), eq('batsuHead', 1),
+        ];
+        const cheap = CHEAP583.filter(Boolean).length, high = HIGH583.filter(Boolean).length;
+        return '高' + high + '安' + cheap;
       } catch (e) { return null; }
     }
     let ticketSheetText = '';
@@ -17716,8 +17769,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.581-20261230';
-    const APP_RELEASE_LABEL = '更新版 v3.581';
+    const APP_RELEASE_VERSION = '3.583-20261230';
+    const APP_RELEASE_LABEL = '更新版 v3.583';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
