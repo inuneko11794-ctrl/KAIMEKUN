@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.579</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.581</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.579 · 2026/12/30</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.581 · 2026/12/30</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -7498,7 +7498,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       (res.entries||[]).forEach(e=>{if(e&&e.mark)markByCarShared[Number(e.car)]=e.mark;});
       const carByMarkShared={};
       (res.entries||[]).forEach(e=>{if(e.mark&&!(e.mark in carByMarkShared))carByMarkShared[e.mark]=Number(e.car);});
-      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:[],wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
+      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:[],wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,trioEachLine581:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
       let win=cars.slice(0,3);
       const exacta=pattern.exacta.map(x=>x.ticket);
       const selected=pattern.trifecta.map(x=>x.ticket);
@@ -15562,6 +15562,20 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
           const hi576=band89_576?10:6;
           combos576.filter(a=>str576(a)>=hi576&&!picked576.has(key576(a))).slice(0,Math.max(0,cap576-k576)).forEach(a=>picked576.set(key576(a),a));
           for(const a of combos576){ if(picked576.size>=cap576)break; if(!picked576.has(key576(a)))picked576.set(key576(a),a); }
+          // v3.581・DNA #262
+          try {
+            const multi581=(res.lines||[]).map(g=>(g||[]).map(Number).filter(c=>c>0)).filter(g=>g.length>=2);
+            if (multi581.length===3) {
+              const lineOf581={}; multi581.forEach((g,gi)=>g.forEach(c=>{lineOf581[c]=gi;}));
+              const has581=[...picked576.values()].some(a=>a.every(c=>lineOf581[c]!==undefined)&&new Set(a.map(c=>lineOf581[c])).size===3);
+              if (!has581) {
+                const cand581=[];
+                multi581[0].forEach(a=>multi581[1].forEach(b=>multi581[2].forEach(c=>cand581.push([a,b,c].sort((x,y)=>x-y)))));
+                cand581.sort(cmp576);
+                if (cand581.length) picked576.set(key576(cand581[0]),cand581[0]);
+              }
+            }
+          } catch(e) {}
           trioSpecial282=[...picked576.values()].sort(cmp576);
           trioDrop406=[];
           const pairs576=[];
@@ -15577,7 +15591,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       }
       } catch(e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
-      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:wide574,wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
+      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:wide574,wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,trioEachLine581:true,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
         predictionSnapshot:scored.map(x=>({car:x.car,mark:x.mark,basePoints:x.basePoints,adjustment:x.adjustment,featureContributions:x.featureContributions,reasons:x.reasons,totalPoints:x.totalPoints}))};
     }
@@ -15642,7 +15656,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       const resultKnown = parseFinish(race).length >= 3 || !!race.resultRecordedAt;
       const staleUnresulted = !resultKnown &&
         race.autoTickets?.featureBaselineVersion !== FEATURE_POINT_BASELINE.version;
-      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined || race.autoTickets?.trioReverse570 === undefined || race.autoTickets?.cheapFace572 === undefined || race.autoTickets?.trioForm573 === undefined || race.autoTickets?.trioOverlap573 === undefined || race.autoTickets?.wide574 === undefined || race.autoTickets?.trioCap574 === undefined || race.autoTickets?.trioWideOnly576 === undefined || race.autoTickets?.trioWide12_577 === undefined || race.autoTickets?.trioWideLayer578 === undefined);
+      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined || race.autoTickets?.trioReverse570 === undefined || race.autoTickets?.cheapFace572 === undefined || race.autoTickets?.trioForm573 === undefined || race.autoTickets?.trioOverlap573 === undefined || race.autoTickets?.wide574 === undefined || race.autoTickets?.trioCap574 === undefined || race.autoTickets?.trioWideOnly576 === undefined || race.autoTickets?.trioWide12_577 === undefined || race.autoTickets?.trioWideLayer578 === undefined || race.autoTickets?.trioEachLine581 === undefined);
       if (!race.autoTickets || (!resultKnown && force) || staleUnresulted || staleScheme) race.autoTickets = buildRaceTickets(race);
       // v3.567: 保存済みガールズ買い目の3連複由来組表示を止める（券種の中身は変えず表示・コピー・集計の読みだけを宣言に合わせる）
       try {
@@ -16142,6 +16156,25 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     function starDisplayLabel(star) {
       return star ? '星' + String(star).replace(/[上下]$/, '') : '';
     }
+    // v3.580（表示専用・買い目不変）: 星表示のフォールバック。analyzeRace が例外でも
+    // 保存 entries の印と三連複組から現行方式（カバー確率）で星を出す。ガールズは星なしのまま。
+    function starLabelForDisplay(r, t) {
+      try {
+        const res = analyzeRace(r);
+        const st = starForRace(res, t);
+        if (st) return starDisplayLabel(st);
+        if (res && res.isGirlsRace) return '';
+      } catch (e) {}
+      try {
+        const entries = (r && r.entries) || [];
+        if (!entries.length || !t) return '';
+        const isGirls = (r.lines || []).length === entries.length && (r.lines || []).every(g => (g || []).length === 1);
+        if (isGirls) return '';
+        const fakeRes = { isGirlsRace: false, entries };
+        const st2 = starForRace(fakeRes, t);
+        return st2 ? starDisplayLabel(st2) : '';
+      } catch (e) { return ''; }
+    }
     // 熱さ組み合わせ（v3.474・表示専用・買い目不変、v3.477で帯67・3複境目を再較正）。
     // v3.492で3連単の中・高だけ −／無印／＋ に細分化（表示専用・買い目不変）。ガールズは出さない。
     // v3.499で帯67の細分化の素だけ同ライン関係の値段平均へ差し替え（カレッタ委任・表示専用・買い目不変）。
@@ -16406,11 +16439,11 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         }
         const trio = trioUnifiedTokens(t).map(x => x.str);
         let starN = null, heatN = null, chN = null, resN = null;
-        try { resN = analyzeRace(r); starN = starForRace(resN, t); heatN = heatLabelForRace(resN, t); chN = cheapHighLabelForRace(resN, t); } catch (e) {}
+        try { resN = analyzeRace(r); heatN = heatLabelForRace(resN, t); chN = cheapHighLabelForRace(resN, t); } catch (e) {} starN = starLabelForDisplay(r, t);
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
         const nb = noBuyBadgeTextOf(r, t);
         const gd = guardBadgeTextOf(r, resN);
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + noBuyBadgeHtmlOf(r, t) + guardBadgeHtmlOf(r, resN) + '</div>';
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2"><div class="font-bold text-white mb-1">' + r.id + (starN ? ' ⭐' + starN : '') + noBuyBadgeHtmlOf(r, t) + guardBadgeHtmlOf(r, resN) + '</div>';
         if ((t.trifecta||[]).length) h += row('3連単', fmt(t.trifecta, 'tri'));
         if ((t.exacta||[]).length) h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -16418,7 +16451,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         if (wideT.length) h += row('ワイド', wideT.join('　'));
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
-        if (starN) h += row('期待度', starDisplayLabel(starN));
+        if (starN) h += row('期待度', starN);
         if (heatN) h += row('熱さ', heatN);
         if (chN) h += row('見極め', chN);
         h += '</div>';
@@ -16426,7 +16459,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         if (wideT.length) lines.push('ワイド', wideT.join(' '));
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
-        if (starN) lines.push(starDisplayLabel(starN));
+        if (starN) lines.push(starN);
         if (heatN) lines.push(heatN);
         if (chN) lines.push(chN);
         if (nb) lines.push(nb);
@@ -16569,8 +16602,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
               if (wideC.length) lines.push('ワイド', wideC.join(' '));
               if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmtC(t.selectTrifecta, 'tri'));
               if ((t.selectExacta || []).length) lines.push('厳選2車単', fmtC(t.selectExacta, 'exa'));
-              let starC2 = null, heatC2 = null, chC2 = null; try { const resC2 = analyzeRace(r); starC2 = starForRace(resC2, t); heatC2 = heatLabelForRace(resC2, t); chC2 = cheapHighLabelForRace(resC2, t); } catch (e) {}
-              if (starC2) lines.push(starDisplayLabel(starC2));
+              let starC2 = null, heatC2 = null, chC2 = null; try { const resC2 = analyzeRace(r); heatC2 = heatLabelForRace(resC2, t); chC2 = cheapHighLabelForRace(resC2, t); } catch (e) {} starC2 = starLabelForDisplay(r, t);
+              if (starC2) lines.push(starC2);
               if (heatC2) lines.push(heatC2);
               if (chC2) lines.push(chC2);
               const gdC2 = guardBadgeTextOf(r);
@@ -16736,7 +16769,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         const trio = trioUnifiedTokens(t).map(x => x.str);
         const nbP = noBuyBadgeTextOf(r, t);
         const gdP = guardBadgeTextOf(r);
-        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + noBuyBadgeHtmlOf(r, t) + guardBadgeHtmlOf(r) + '</div>';
+        let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (starLabelForDisplay(r, t) ? ' ⭐' + starLabelForDisplay(r, t) : '') + noBuyBadgeHtmlOf(r, t) + guardBadgeHtmlOf(r) + '</div>';
         if ((t.trifecta||[]).length) h += row('3連単', fmt(t.trifecta, 'tri'));
         if ((t.exacta||[]).length) h += row('2車単', fmt(t.exacta, 'exa'));
         h += row('3連複', trio.join('　'));
@@ -16745,8 +16778,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         if ((t.selectTrifecta || []).length) h += row('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) h += row('厳選2車単', fmt(t.selectExacta, 'exa'));
         let starP = null, heatP = null, chP = null;
-        try { const resP = analyzeRace(r); starP = starForRace(resP, t); heatP = heatLabelForRace(resP, t); chP = cheapHighLabelForRace(resP, t); } catch (e) {}
-        if (starP) h += row('期待度', starDisplayLabel(starP));
+        try { const resP = analyzeRace(r); heatP = heatLabelForRace(resP, t); chP = cheapHighLabelForRace(resP, t); } catch (e) {} starP = starLabelForDisplay(r, t);
+        if (starP) h += row('期待度', starP);
         if (heatP) h += row('熱さ', heatP);
         if (chP) h += row('見極め', chP);
         h += '</div>';
@@ -16755,7 +16788,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         if (wideT.length) lines.push('ワイド', wideT.join(' '));
         if ((t.selectTrifecta || []).length) lines.push('厳選3連単', fmt(t.selectTrifecta, 'tri'));
         if ((t.selectExacta || []).length) lines.push('厳選2車単', fmt(t.selectExacta, 'exa'));
-        if (starP) lines.push(starDisplayLabel(starP));
+        if (starP) lines.push(starP);
         if (heatP) lines.push(heatP);
         if (chP) lines.push(chP);
         if (nbP) lines.push(nbP);
@@ -16790,7 +16823,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         if (!cs) chaosLineEl.classList.add('hidden');
         else {
           chaosLineEl.classList.remove('hidden');
-          chaosLineEl.textContent = cs.girls ? '波乱度・荒れ度タイプ: 対象外（ガールズ）' : cs.text;
+          chaosLineEl.textContent = (cs.girls ? '波乱度・荒れ度タイプ: 対象外（ガールズ）' : cs.text) + (starLabelForDisplay(race, tickets) ? ' ｜ ⭐' + starLabelForDisplay(race, tickets) : '');
         }
       }
       const selectedCars=new Set((tickets.rakushoPicks||[]).flatMap(p=>p.ticket.map(Number)));
@@ -17683,8 +17716,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.579-20261230';
-    const APP_RELEASE_LABEL = '更新版 v3.579';
+    const APP_RELEASE_VERSION = '3.581-20261230';
+    const APP_RELEASE_LABEL = '更新版 v3.581';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
