@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.592</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.593</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.592 · 2027/01/02</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.593 · 2027/01/02</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -16174,7 +16174,30 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       tokens.sort((p, q) => p.idx - q.idx);
       return tokens;
     }
-    function trioUnifiedTokens(tickets) {
+    // v3.593・DNA #272 表示のみ: 三連複トークンのグループ順・グループ内順を予測順序（印ランク、帯67非ガールズのみ+0.7×ライン内位置）へ並べ替える。組・点数・判定は不変。
+    function trioDisplayOrderTokens(tokens, race) {
+      if (!race || !tokens || !tokens.length) return tokens;
+      try {
+        const res593 = analyzeRace(race);
+        const rank593 = { '◎': 0, '◯': 1, '△': 2, '✕': 3, '⑳': 4, '●': 5, '▲': 6, '✖': 7, '☆': 8, '★': 9, 'T': 10 };
+        const pos593 = {};
+        (res593.lineSummaryList || []).forEach(g => (g.members || []).forEach((m, i) => { pos593[m.car] = i; }));
+        const usePos593 = !res593.isGirlsRace && (res593.entries || []).length <= 7;
+        const score593 = {};
+        (res593.entries || []).forEach(e => {
+          score593[e.car] = (rank593[e.mark] ?? 11) + (usePos593 ? 0.7 * (pos593[e.car] ?? 0) : 0);
+        });
+        const cmp593 = (a, b) => ((score593[a] ?? 99) - (score593[b] ?? 99)) || (a - b);
+        return tokens.map(tok => {
+          const groups = String(tok.str).split('=').map(g => g.split('').map(Number).sort(cmp593));
+          if (groups.length !== 3 || groups.some(g => !g.length)) return tok;
+          const keyOf = g => [Math.min(...g.map(c => score593[c] ?? 99)), g.reduce((s, c) => s + (score593[c] ?? 99), 0) / g.length];
+          groups.sort((g, h) => { const kg = keyOf(g), kh = keyOf(h); return (kg[0] - kh[0]) || (kg[1] - kh[1]); });
+          return { ...tok, str: groups.map(g => g.join('')).join('=') };
+        });
+      } catch (e) { return tokens; }
+    }
+    function trioUnifiedTokens(tickets, race) {
       const entries = [];
       const seen = new Set();
       const drop406u = new Set((tickets && tickets.trioDrop) || []);
@@ -16191,7 +16214,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       if (!tickets.trioSpecialOnly) (tickets.trifecta || []).forEach((t, i) => pushSet(t, i, false));
       const off = tickets.trioSpecialOnly ? 0 : (tickets.trifecta || []).length;
       (tickets.trioSpecial || []).forEach((t, j) => pushSet(t, off + j, true));
-      return trioTokenizeCore(entries);
+      return trioDisplayOrderTokens(trioTokenizeCore(entries), race);
     }
     // ===== 波乱度・荒れ度タイプの買い目表示用サマリ（表示専用：既存バナーと同じ計算値を使う） =====
     // 返り値: { girls:false, text:'波乱度62・T2', disp:62, tier:2, solid:false } / ガールズは { girls:true } / 取得できない場合は null
@@ -16659,7 +16682,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
             dispSum += cs.disp; dispCount++;
           }
         }
-        const trio = trioUnifiedTokens(t).map(x => x.str);
+        const trio = trioUnifiedTokens(t, r).map(x => x.str);
         let starN = null, heatN = null, chN = null, resN = null;
         try { resN = analyzeRace(r); heatN = heatLabelForRace(resN, t); chN = cheapHighLabelForRace(resN, t); } catch (e) {} starN = starLabelForDisplay(r, t);
         const row = (label, txt) => '<div class="flex gap-2 py-0.5"><span class="shrink-0 w-20 text-slate-400">' + label + '</span><span class="font-mono-code text-slate-100">' + (txt || '') + '</span></div>';
@@ -16818,7 +16841,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
             } else {
               let t = null; try { t = ensureRaceTickets(r); } catch (e) {}
               if (!t) { parts.push(r.id); continue; }
-              const trioC = trioUnifiedTokens(t).map(x => x.str);
+              const trioC = trioUnifiedTokens(t, r).map(x => x.str);
               const lines = [r.id]; if ((t.trifecta||[]).length) lines.push('3連単', fmtC(t.trifecta, 'tri')); if ((t.exacta||[]).length) lines.push('2車単', fmtC(t.exacta, 'exa')); lines.push('3連複', trioC.join(' ') || '');
               const wideC = wideTokensOf(t);
               if (wideC.length) lines.push('ワイド', wideC.join(' '));
@@ -16943,7 +16966,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
             sHtml += '<div class="pt-1 font-bold text-cyan-200 text-sm">' + gLabel + '</div>';
             stexts.push('―― ' + gLabel + ' ――');
           }
-          const trioSb = trioUnifiedTokens(t).map(x => x.str);
+          const trioSb = trioUnifiedTokens(t, r).map(x => x.str);
           const nbSb = noBuyBadgeTextOf(r, t);
           const gdSb = guardBadgeTextOf(r);
           let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + noBuyBadgeHtmlOf(r, t) + guardBadgeHtmlOf(r) + '</div>';
@@ -16988,7 +17011,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         let t = null;
         try { t = ensureRaceTickets(r); } catch (e) {}
         if (!t) continue;
-        const trio = trioUnifiedTokens(t).map(x => x.str);
+        const trio = trioUnifiedTokens(t, r).map(x => x.str);
         const nbP = noBuyBadgeTextOf(r, t);
         const gdP = guardBadgeTextOf(r);
         let h = '<div class="rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 cursor-pointer" data-pending-idx="' + i + '"><div class="font-bold text-white mb-1">' + r.id + (starLabelForDisplay(r, t) ? ' ⭐' + starLabelForDisplay(r, t) : '') + noBuyBadgeHtmlOf(r, t) + guardBadgeHtmlOf(r) + '</div>';
@@ -17059,7 +17082,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       const selTriEl=document.getElementById('autoSelectTrifectaPicks');
       if(selTriEl)selTriEl.innerHTML=(tickets.selectTrifecta&&tickets.selectTrifecta.length)?showC(tickets.selectTrifecta,'tri'):'';
       const trioEl=document.getElementById('autoTrioPicks');
-      if(trioEl){ const toks=trioUnifiedTokens(tickets); trioEl.innerHTML=toks.length?toks.map(x=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80'+(x.special?' border border-amber-400/70':'')+'">'+x.str+'</span>').join(''):''; }
+      if(trioEl){ const toks=trioUnifiedTokens(tickets, race); trioEl.innerHTML=toks.length?toks.map(x=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80'+(x.special?' border border-amber-400/70':'')+'">'+x.str+'</span>').join(''):''; }
       const wideEl=document.getElementById('autoWidePicks');
       if(wideEl){ const wt=wideTokensOf(tickets); wideEl.innerHTML=wt.length?wt.map(x=>'<span class="inline-block mr-2 mb-1 px-1.5 py-0.5 rounded bg-slate-800/80">'+x+'</span>').join(''):''; }
       const verifyEl=document.getElementById('raceVerifyBar');
@@ -17938,8 +17961,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.592-20270102';
-    const APP_RELEASE_LABEL = '更新版 v3.592';
+    const APP_RELEASE_VERSION = '3.593-20270102';
+    const APP_RELEASE_LABEL = '更新版 v3.593';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
