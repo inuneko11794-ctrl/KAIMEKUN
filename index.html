@@ -438,7 +438,7 @@
   <div class="boot-bracket b-bl" aria-hidden="true"></div>
   <div class="boot-bracket b-br" aria-hidden="true"></div>
   <div id="bootShutterTop" class="boot-shutter" aria-hidden="true"><span>SECTOR 09 // BIO-CONTAINMENT SEAL</span></div>
-  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.594</span></div>
+  <div id="bootShutterBottom" class="boot-shutter" aria-hidden="true"><span>KEIRIN GENOME SEQUENCER v3.595</span></div>
   <div id="bootStartHint">TAP TO START // タップでスタート</div>
   <div id="bootCushion" aria-hidden="true"><div class="card boot-glass">
     <div class="ctitle">GENOME LAB // 詰競輪ゲート</div>
@@ -489,7 +489,7 @@
         <div class="flex items-center gap-2 text-xs font-mono-code text-cyan-400 tracking-widest uppercase">
           <span>☣ BIOHAZARD RESEARCH FACILITY // GENOME ARCHIVE</span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">BASELINE CALIBRATED</span>
-          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.594 · 2027/01/02</button>
+          <button id="appUpdateBadge" type="button" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 tracking-normal normal-case" title="押すとこの更新を確認済みにします">更新版 v3.595 · 2027/01/02</button>
         </div>
         <h1 class="font-ancient hk-title3d font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-amber-200 to-cyan-300 mt-1 leading-none">
           <span class="block whitespace-nowrap text-[clamp(1.85rem,8.4vw,3.4rem)]">☣ GENOME LAB</span>
@@ -571,7 +571,7 @@
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="betStatsRows"></tbody></table></div>
         <div class="mt-3 flex items-center justify-between gap-2"><div class="text-xs font-bold text-amber-200">帯別（車立て）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="bandStatsRows" data-copy-title="帯別（車立て）">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="bandStatsRows"></tbody></table></div>
-        <div class="mt-3 flex items-center justify-between gap-2"><div class="text-xs font-bold text-amber-200">星別（買い目期待度・2車単+3連単）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="starStatsRows" data-copy-extra="starTypeStatsRows" data-copy-summary="starStatsSummary" data-copy-title="星別（買い目期待度）＋券種内訳">📋 コピー</button></div>
+        <div class="mt-3 flex items-center justify-between gap-2"><div class="text-xs font-bold text-amber-200">星別（買い目期待度）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="starStatsRows" data-copy-extra="starTypeStatsRows" data-copy-summary="starStatsSummary" data-copy-title="星別（買い目期待度）＋券種内訳">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">星</th><th>対象R</th><th>何か当たるR</th><th>当たる率</th><th>投資額</th><th>回収率</th><th>収支/R</th></tr></thead><tbody id="starStatsRows"></tbody></table></div>
         <div id="starStatsSummary" class="text-xs text-slate-400 mt-2"></div>
         <div class="mt-3 text-xs font-bold text-amber-200">星別・券種内訳</div>
@@ -585,7 +585,7 @@
         <div id="rakushoStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
         <details class="pt-3"><summary class="text-sm font-bold text-amber-200 mb-2 cursor-pointer select-none">会場別成績（自動買い目全体）</summary>
         <div class="flex justify-end mb-2"><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="venueStatsRows" data-copy-summary="venueStatsSummary" data-copy-title="会場別成績（自動買い目全体）">📋 コピー</button></div>
-        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">会場</th><th>対象R</th><th>2車単的中率</th><th>2車単回収率</th><th>3連単的中率</th><th>3連単回収率</th></tr></thead><tbody id="venueStatsRows"></tbody></table></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-amber-200 border-b border-slate-700"><tr><th class="py-2">会場</th><th>対象R</th><th>2車単的中率</th><th>2車単回収率</th><th>3連単的中率</th><th>3連単回収率</th><th>3連複的中率</th><th>ワイド的中率</th></tr></thead><tbody id="venueStatsRows"></tbody></table></div>
         <div id="venueStatsSummary" class="text-xs text-slate-400 mt-2"></div></details>
         <div class="pt-3"><div class="flex items-center justify-between gap-2 mb-2"><div class="text-sm font-bold text-cyan-200">厳選 成績（別表）</div><button type="button" class="stats-copy-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-600 text-[11px] font-bold text-slate-200" data-copy-target="selectStatsRows" data-copy-summary="selectStatsSummary" data-copy-title="厳選 成績（別表）">📋 コピー</button></div>
         <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-cyan-200 border-b border-slate-700"><tr><th class="py-2">券種</th><th>対象R</th><th>的中R</th><th>的中率</th><th>平均点数</th><th>投資額</th><th>回収率</th></tr></thead><tbody id="selectStatsRows"></tbody></table></div>
@@ -7498,7 +7498,7 @@ html.light-theme #floorGuide .fg-chip{background:linear-gradient(180deg,#fff,#ed
       (res.entries||[]).forEach(e=>{if(e&&e.mark)markByCarShared[Number(e.car)]=e.mark;});
       const carByMarkShared={};
       (res.entries||[]).forEach(e=>{if(e.mark&&!(e.mark in carByMarkShared))carByMarkShared[e.mark]=Number(e.car);});
-      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:[],wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,trioEachLine581:true,trioColdCut584:true,trioCore4_585:true,ratio15_586:true,ratio15_587:true,ratio15_588:true,girlsTrio589:true,bottomSingleCut590:true,wideDerivedTrio591:true,takaYasuDiff592:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
+      if(cars.length<3&&!pattern.trifecta.length)return {win:[],exacta:[],trifecta:[],trioSpecial:[],trioDrop:[],trioSpecialOnly:true,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:[],wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,trioEachLine581:true,trioColdCut584:true,trioCore4_585:true,ratio15_586:true,ratio15_587:true,ratio15_588:true,girlsTrio589:true,bottomSingleCut590:true,wideDerivedTrio591:true,takaYasuDiff592:true,auditFix595:true,selectExacta,selectTrifecta,rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,predictionSnapshot:scored};
       let win=cars.slice(0,3);
       const exacta=pattern.exacta.map(x=>x.ticket);
       const selected=pattern.trifecta.map(x=>x.ticket);
@@ -15538,6 +15538,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
 } catch(e) {}
 
       let takaYasu586=null;
+      const guardErrors595=[]; // v3.595・DNA #274 監査修正の記録（通常は空）
       // v3.579・DNA #261
       try {
       if (!res.isGirlsRace) {
@@ -15620,6 +15621,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
                 }
               }
               // v3.592・DNA #271
+              const snap592=new Map(trio586);
               try {
                 const diff592=(+ch586[1])-(+ch586[2]);
                 const swap592=(outK,inK)=>{ (tbm586[outK]||[]).forEach(a=>trio586.delete(key576(a))); (tbm586[inK]||[]).forEach(a=>{ if(!trio586.has(key576(a)))trio586.set(key576(a),a); }); };
@@ -15628,18 +15630,19 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
                   if(added588.length){
                     trio586.delete(key576(added588[added588.length-1]));
                     const inK592=diff592<=-1?'◎◯✖':(diff592<=3?'◎△T':(diff592<=6?'◎△☆':'◯△●'));
-                    (tbm586[inK592]||[]).forEach(a=>{ if(!trio586.has(key576(a)))trio586.set(key576(a),a); });
+                    {const c595=(tbm586[inK592]||[]).find(a=>!trio586.has(key576(a)));if(c595)trio586.set(key576(c595),c595);} // v3.595・DNA #274 入替は1点だけ
                   }
                 }
-              } catch(e) {}
+              } catch(e) { trio586.clear(); snap592.forEach((v,k)=>trio586.set(k,v)); guardErrors595.push('592'); }
               // v3.590・DNA #269
+              const snap590=new Map(trio586);
               try {
                 const sorted590=[...trio586.values()].sort(cmp576);
                 if(sorted590.length>4){
                   const bottom590=sorted590[sorted590.length-1];
                   const bottomKey590=key576(bottom590);
                   const bottomMark590=bottom590.map(c=>mk576[c]).sort((x,y)=>rk586(x)-rk586(y)).join('');
-                  if(!core586.includes(bottomMark590)){
+                  if(!core586.includes(bottomMark590)&&!((+ch586[1])-(+ch586[2])<=-5&&bottomMark590==='◎◯☆')){ // v3.595・DNA #274 差交換で入った組も土台扱いで守る
                     const entries590=sorted590.map((a,i)=>({c:a.slice(),key:key576(a),idx:i,special:false}));
                     const toks590=trioTokenizeCore(entries590);
                     let bottomSingle590=false;
@@ -15655,7 +15658,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
                     if(bottomSingle590)trio586.delete(bottomKey590);
                   }
                 }
-              } catch(e) {}
+              } catch(e) { trio586.clear(); snap590.forEach((v,k)=>trio586.set(k,v)); guardErrors595.push('590'); }
               const wide586=[];
               {
                 const cont586=new Set();
@@ -15673,6 +15676,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
                 cand586.slice(0,2).forEach(x=>wide586.push(x.q));
               }
               // v3.591・DNA #270
+              const snap591=new Map(trio586);
               try {
                 const rank591={'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10};
                 const rk591=c=>rank591[mk576[c]]??11;
@@ -15682,7 +15686,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
                   const t591=[...q,cand591[0]].sort((a,b)=>a-b);
                   if(!trio586.has(key576(t591)))trio586.set(key576(t591),t591);
                 });
-              } catch(e) {}
+              } catch(e) { trio586.clear(); snap591.forEach((v,k)=>trio586.set(k,v)); guardErrors595.push('591'); }
               trioSpecial282=[...trio586.values()].sort(cmp576);
               trioDrop406=[];
               wide574=wide586;
@@ -15692,53 +15696,44 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
             }
           } catch(e) {}
           if (!done586) {
-            // v3.584・DNA #263
-            try {
-              if (tier576<=1 && picked576.size>1) {
-                const weak584=[...picked576.values()].sort(cmp576).pop();
-                if (weak584) picked576.delete(key576(weak584));
-              }
-            } catch(e) {}
-            // v3.585・DNA #264
-            try {
-              const byMark585={};
-              cars576.forEach(c=>{const m=mk576[c];(byMark585[m]=byMark585[m]||[]).push(c);});
-              [['◎','◯','△'],['◎','◯','✕'],['◎','△','✕'],['◯','△','✕']].forEach(ms=>{
-                const [A,B,C]=ms.map(m=>byMark585[m]||[]);
-                A.forEach(a=>B.forEach(b=>C.forEach(c=>{
-                  if (new Set([a,b,c]).size!==3) return;
-                  const t=[a,b,c].sort((x,y)=>x-y);
-                  if (!picked576.has(key576(t))) picked576.set(key576(t),t);
-                })));
-              });
-            } catch(e) {}
-            trioSpecial282=[...picked576.values()].sort(cmp576);
+            // v3.595・DNA #274 監査修正: 旧盤面へは戻さず、現行形（土台4組＋未使用ワイド2点＋由来三複）で安全に落とす
+            guardErrors595.push('fallback595');
+            const trio595=new Map();
+            const byMark595={};
+            cars576.forEach(c=>{const m=mk576[c];(byMark595[m]=byMark595[m]||[]).push(c);});
+            [['◎','◯','△'],['◎','◯','✕'],['◎','△','✕'],['◯','△','✕']].forEach(ms=>{
+              const [A,B,C]=ms.map(m=>byMark595[m]||[]);
+              A.forEach(a=>B.forEach(b=>C.forEach(c=>{
+                if (new Set([a,b,c]).size!==3) return;
+                const t=[a,b,c].sort((x,y)=>x-y);
+                if (!trio595.has(key576(t))) trio595.set(key576(t),t);
+              })));
+            });
+            if (!trio595.size) combos576.slice(0,4).forEach(a=>trio595.set(key576(a),a));
+            const cont595=new Set();
+            trio595.forEach(a=>{[[a[0],a[1]],[a[0],a[2]],[a[1],a[2]]].forEach(q=>cont595.add(q.join('-')));});
+            const pairs595=[];
+            for(let i=0;i<cars576.length;i++)for(let j=i+1;j<cars576.length;j++)pairs595.push([cars576[i],cars576[j]]);
+            pairs595.sort(cmp576);
+            const wide595=pairs595.filter(q=>!cont595.has(q.join('-'))&&[mk576[q[0]],mk576[q[1]]].sort().join('')!=='◎◯'&&[mk576[q[0]],mk576[q[1]]].sort().join('')!=='◯◎').slice(0,2);
+            const rank595={'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10};
+            const rk595=c=>rank595[mk576[c]]??11;
+            wide595.forEach(q=>{
+              const cand595=cars576.filter(c=>!q.includes(c)).sort((a,b)=>rk595(a)-rk595(b)||a-b);
+              if(!cand595.length)return;
+              const t595=[...q,cand595[0]].sort((a,b)=>a-b);
+              if(!trio595.has(key576(t595)))trio595.set(key576(t595),t595);
+            });
+            trioSpecial282=[...trio595.values()].sort(cmp576);
             trioDrop406=[];
-            const pairs576=[];
-            for(let i=0;i<cars576.length;i++)for(let j=i+1;j<cars576.length;j++)pairs576.push([cars576[i],cars576[j]]);
-            pairs576.sort(cmp576);
-            const lo576=band89_576?4:1, mid576=band89_576?8:3;
-            const wide576=[];
-            const an576=pairs576.find(a=>str576(a)<=lo576); if(an576)wide576.push(an576);
-            const chu576=pairs576.find(a=>str576(a)>lo576&&str576(a)<=mid576&&!wide576.includes(a)); if(chu576)wide576.push(chu576);
-            wide574=wide576;
-            // v3.591・DNA #270
-            try {
-              const rank591b={'◎':0,'◯':1,'△':2,'✕':3,'⑳':4,'●':5,'▲':6,'✖':7,'☆':8,'★':9,'T':10};
-              const rk591b=c=>rank591b[mk576[c]]??11;
-              wide576.forEach(q=>{
-                const cand591b=cars576.filter(c=>!q.includes(c)).sort((a,b)=>rk591b(a)-rk591b(b)||a-b);
-                if(!cand591b.length)return;
-                const t591b=[...q,cand591b[0]].sort((a,b)=>a-b);
-                if(!picked576.has(key576(t591b)))picked576.set(key576(t591b),t591b);
-              });
-              trioSpecial282=[...picked576.values()].sort(cmp576);
-            } catch(e) {}
+            wide574=wide595;
           }
           exacta.length=0; selected.length=0; selectExacta.length=0; selectTrifecta.length=0;
         }
       }
-      } catch(e) {}
+      } catch(e) { guardErrors595.push('outer595'); }
+      // v3.595・DNA #274 監査修正: 非ガールズは例外時も旧券種を残さない
+      if (!res.isGirlsRace) { exacta.length=0; selected.length=0; selectExacta.length=0; selectTrifecta.length=0; }
       // v3.589・DNA #268
       try {
       if (res.isGirlsRace) {
@@ -15759,7 +15754,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       }
       } catch(e) {}
       const withReasons=arr=>arr.map(ticket=>{const key=Array.isArray(ticket)?ticket.join('-'):String(ticket);return {ticket:key,reason:reasonByKey.get(key)||reasonFor(Array.isArray(ticket)?ticket:[ticket])};});
-      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:wide574,wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,trioEachLine581:true,trioColdCut584:true,trioCore4_585:true,ratio15_586:true,ratio15_587:true,ratio15_588:true,girlsTrio589:true,bottomSingleCut590:true,wideDerivedTrio591:true,takaYasuDiff592:true,takaYasu586,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
+      return {win,exacta,trifecta:selected,trioSpecial:trioSpecial282,trioDrop:trioDrop406,trioSpecialOnly:trioSpecialOnly471,trioReverse570:true,cheapFace572:true,trioForm573:true,trioOverlap573:true,wide:wide574,wide574:true,trioCap574:true,trioWideOnly576:true,trioWide12_577:true,trioWideLayer578:true,trioEachLine581:true,trioColdCut584:true,trioCore4_585:true,ratio15_586:true,ratio15_587:true,ratio15_588:true,girlsTrio589:true,bottomSingleCut590:true,wideDerivedTrio591:true,takaYasuDiff592:true,auditFix595:true,guardErrors595,takaYasu586,selectExacta,selectTrifecta,patternMode:pattern.mode,winReasons:withReasons(win),exactaReasons:withReasons(exacta),trifectaReasons:withReasons(selected),
         rakushoPicks,ranked:cars,featureBaselineVersion:FEATURE_POINT_BASELINE.version,generatedAt,generatedAfterResult,adaptivePointSnapshot:adaptiveSnapshot,
         predictionSnapshot:scored.map(x=>({car:x.car,mark:x.mark,basePoints:x.basePoints,adjustment:x.adjustment,featureContributions:x.featureContributions,reasons:x.reasons,totalPoints:x.totalPoints}))};
     }
@@ -15824,7 +15819,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       const resultKnown = parseFinish(race).length >= 3 || !!race.resultRecordedAt;
       const staleUnresulted = !resultKnown &&
         race.autoTickets?.featureBaselineVersion !== FEATURE_POINT_BASELINE.version;
-      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined || race.autoTickets?.trioReverse570 === undefined || race.autoTickets?.cheapFace572 === undefined || race.autoTickets?.trioForm573 === undefined || race.autoTickets?.trioOverlap573 === undefined || race.autoTickets?.wide574 === undefined || race.autoTickets?.trioCap574 === undefined || race.autoTickets?.trioWideOnly576 === undefined || race.autoTickets?.trioWide12_577 === undefined || race.autoTickets?.trioWideLayer578 === undefined || race.autoTickets?.trioEachLine581 === undefined || race.autoTickets?.trioColdCut584 === undefined || race.autoTickets?.trioCore4_585 === undefined || race.autoTickets?.ratio15_586 === undefined || race.autoTickets?.ratio15_587 === undefined || race.autoTickets?.ratio15_588 === undefined || race.autoTickets?.girlsTrio589 === undefined || race.autoTickets?.bottomSingleCut590 === undefined || race.autoTickets?.wideDerivedTrio591 === undefined || race.autoTickets?.takaYasuDiff592 === undefined);
+      const staleScheme = !resultKnown && (!(race.autoTickets?.adaptivePointSnapshot && race.autoTickets.adaptivePointSnapshot.exa) || race.autoTickets?.trioSpecialOnly === undefined || race.autoTickets?.trioReverse570 === undefined || race.autoTickets?.cheapFace572 === undefined || race.autoTickets?.trioForm573 === undefined || race.autoTickets?.trioOverlap573 === undefined || race.autoTickets?.wide574 === undefined || race.autoTickets?.trioCap574 === undefined || race.autoTickets?.trioWideOnly576 === undefined || race.autoTickets?.trioWide12_577 === undefined || race.autoTickets?.trioWideLayer578 === undefined || race.autoTickets?.trioEachLine581 === undefined || race.autoTickets?.trioColdCut584 === undefined || race.autoTickets?.trioCore4_585 === undefined || race.autoTickets?.ratio15_586 === undefined || race.autoTickets?.ratio15_587 === undefined || race.autoTickets?.ratio15_588 === undefined || race.autoTickets?.girlsTrio589 === undefined || race.autoTickets?.bottomSingleCut590 === undefined || race.autoTickets?.wideDerivedTrio591 === undefined || race.autoTickets?.takaYasuDiff592 === undefined || race.autoTickets?.auditFix595 === undefined);
       if (!race.autoTickets || (!resultKnown && force) || staleUnresulted || staleScheme) race.autoTickets = buildRaceTickets(race);
       // v3.567: 保存済みガールズ買い目の3連複由来組表示を止める（券種の中身は変えず表示・コピー・集計の読みだけを宣言に合わせる）
       try {
@@ -16557,7 +16552,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     let pendingSuppressClickUntil = 0;
     // 🎯表示（v3.464対象セル・v3.485で実点数表示に修正）:
     // 後段追加で最終盤面は1点ではなくなったため「1点だけ」をやめ、
-    // そのレースの合計点数（本線＋厳選union＋表示3連複＋単勝）を出す。
+    // そのレースの合計点数（本線＋厳選union＋表示3連複＋ワイド、単勝は点数外）を出す。
     // 買い目一覧・荒れ度順・星順・時刻順の4か所とコピーテキストで一致させる。
     function noBuyMarkOf(r) {
       try {
@@ -16585,7 +16580,7 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         const trio = new Set([...(t.trioSpecialOnly ? [] : (t.trifecta || [])), ...(t.trioSpecial || [])]
           .map(tk => norm(tk).slice(0, 3).sort((a, b) => a - b).join('-')).filter(k => !drop.has(k)));
         const wide = new Set((t.wide || []).map(tk => norm(tk).slice(0, 2).sort((a, b) => a - b).join('-')));
-        return exa.size + tri.size + trio.size + win.size + wide.size;
+        return exa.size + tri.size + trio.size + wide.size; // v3.595・DNA #274 単勝は点数外
       } catch (e) { return null; }
     }
     function noBuyBadgeTextOf(r, t) {
@@ -17195,10 +17190,17 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       });
       // 通常集計はガールズを除外する（ガールズは専用欄でのみ集計）。
       const eligibleNormal = eligible.filter(r => !isGirlsSavedRace(r));
+      // v3.595・DNA #274 監査修正: 三連複＋ワイド盤面も成績集計に入れる（払戻未収録のため的中率のみ）
+      const trioSets595 = r => { const T = r.autoTickets || {}; return [...new Set([...(T.trioSpecialOnly ? [] : (T.trifecta || [])), ...(T.trioSpecial || [])].map(t => (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((a, b) => a - b).join('-')))].filter(k => !(T.trioDrop || []).includes(k)); };
+      const wideSets595 = r => [...new Set(((r.autoTickets || {}).wide || []).map(t => (Array.isArray(t) ? t.map(Number) : String(t).split(/[-≡]/).map(Number)).slice(0, 2).sort((a, b) => a - b).join('-')))];
+      const trioHit595 = r => trioSets595(r).includes(parseFinish(r).slice(0, 3).sort((a, b) => a - b).join('-'));
+      const wideHit595 = r => { const f = parseFinish(r).slice(0, 3); return wideSets595(r).some(k => { const a = k.split('-').map(Number); return f.includes(a[0]) && f.includes(a[1]); }); };
       const configs = [
         {key:'win',label:'単勝',rateOnly:true,tickets:r=>(r.autoTickets.win||[]).length,payout:'winPayout',hit:r=>(r.autoTickets.win||[]).includes(parseFinish(r)[0])},
         {key:'exacta',label:'2車単',tickets:r=>(r.autoTickets.exacta||[]).length,payout:'exactaPayout',hit:r=>r.autoTickets.exacta.some(t=>{const p=Array.isArray(t)?t.map(Number):String(t).split('-').map(Number);return p[0]===parseFinish(r)[0]&&p[1]===parseFinish(r)[1];})},
-        {key:'trifecta',label:'3連単',tickets:r=>(r.autoTickets.trifecta||[]).length,payout:'payout',hit:r=>r.autoTickets.trifecta.some(t=>(Array.isArray(t)?t.join('-'):String(t))===parseFinish(r).join('-'))}
+        {key:'trifecta',label:'3連単',tickets:r=>(r.autoTickets.trifecta||[]).length,payout:'payout',hit:r=>r.autoTickets.trifecta.some(t=>(Array.isArray(t)?t.join('-'):String(t))===parseFinish(r).join('-'))},
+        {key:'trio',label:'3連複（払戻未収録）',rateOnly:true,tickets:r=>trioSets595(r).length,payout:'',hit:trioHit595},
+        {key:'wide',label:'ワイド（払戻未収録）',rateOnly:true,tickets:r=>wideSets595(r).length,payout:'',hit:wideHit595}
       ];
       // v3.424（カレッタ指摘）: 対象券種の買い目が0点のレースは対象R（的中率の分母）から除外する。星別・将棋盤集計と揃える。
       const calcRows = pool => configs.map(c => {
@@ -17228,8 +17230,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
       // 星別・券種内訳（v3.390、カレッタ指示）: 同じ対象レースで星×券種ごと（2車単/3連単/3連複/単勝）に的中・点数・払戻を集計する。表示はv3.413で的中率・回収率のみに簡素化（平買い100円前提）。単勝・3連複は払戻データがないため回収率は—。
       const starEl = document.getElementById('starStatsRows');
       if (starEl) {
-        const starAgg = { '3': { n: 0, any: 0, inv: 0, ret: 0 }, '2': { n: 0, any: 0, inv: 0, ret: 0 }, '1上': { n: 0, any: 0, inv: 0, ret: 0 }, '1下': { n: 0, any: 0, inv: 0, ret: 0 } };
-        const starTypeAgg = { '3': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, '2': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, '1上': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, '1下': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } } };
+        const starAgg = { '3': { n: 0, any: 0, inv: 0, ret: 0, cur: 0 }, '2': { n: 0, any: 0, inv: 0, ret: 0, cur: 0 }, '1上': { n: 0, any: 0, inv: 0, ret: 0, cur: 0 }, '1下': { n: 0, any: 0, inv: 0, ret: 0, cur: 0 } };
+        const starTypeAgg = { '3': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, wide: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, '2': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, wide: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, '1上': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, wide: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } }, '1下': { exa: { hits: 0, pts: 0, ret: 0 }, tri: { hits: 0, pts: 0, ret: 0 }, trio: { hits: 0, pts: 0 }, wide: { hits: 0, pts: 0 }, win: { hits: 0, pts: 0 } } };
         for (const r of eligibleNormal) {
           const T = r.autoTickets || {};
           let st = null;
@@ -17238,57 +17240,63 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
           const fin = parseFinish(r); if (!fin || fin.length < 3) continue;
           const exa = [...(T.exacta || []), ...(T.selectExacta || [])];
           const tri = [...(T.trifecta || []), ...(T.selectTrifecta || [])];
-          const pts = exa.length + tri.length; if (!pts) continue;
+          const pts = exa.length + tri.length; if (!pts && !(trioSets595(r).length + wideSets595(r).length)) continue;
           const exaHit = exa.some(t => Number(t[0]) === fin[0] && Number(t[1]) === fin[1]);
           const triHit = tri.some(t => (Array.isArray(t) ? t.map(Number).join('-') : String(t)) === fin.join('-'));
-          const a = starAgg[st]; a.n++; a.inv += pts * 100;
-          if (exaHit || triHit) a.any++;
+          const trioSets390 = trioSets595(r);
+          const wideSets390 = wideSets595(r);
+          const curForm595 = !exa.length && !tri.length && (trioSets390.length + wideSets390.length) > 0;
+          const a = starAgg[st]; a.n++; a.inv += (pts + (curForm595 ? trioSets390.length + wideSets390.length : 0)) * 100;
+          if (curForm595) a.cur++;
+          if (exaHit || triHit || (curForm595 && (trioHit595(r) || wideHit595(r)))) a.any++;
           if (exaHit) a.ret += Number(r.exactaPayout || 0);
           if (triHit) a.ret += Number(r.payout || 0);
           const ta = starTypeAgg[st];
           ta.exa.pts += exa.length; if (exaHit) { ta.exa.hits++; ta.exa.ret += Number(r.exactaPayout || 0); }
           ta.tri.pts += tri.length; if (triHit) { ta.tri.hits++; ta.tri.ret += Number(r.payout || 0); }
-          const trioSets390 = [...new Set([...(T.trioSpecialOnly ? [] : (T.trifecta || [])), ...(T.trioSpecial || [])].map(t => (Array.isArray(t) ? t.map(Number) : String(t).split('-').map(Number)).slice(0, 3).sort((x, y) => x - y).join('-')))].filter(sk => !(T.trioDrop || []).includes(sk));
           ta.trio.pts += trioSets390.length;
           if (trioSets390.includes(fin.slice(0, 3).map(Number).sort((x, y) => x - y).join('-'))) ta.trio.hits++;
+          ta.wide.pts += wideSets390.length;
+          if (wideHit595(r)) ta.wide.hits++;
           const winT390 = T.win || [];
           ta.win.pts += winT390.length;
           if (winT390.map(Number).includes(Number(fin[0]))) ta.win.hits++;
         }
-        starEl.innerHTML = ['3', '2', '1上', '1下'].map(s => { const a = starAgg[s]; const bal = a.ret - a.inv; return '<tr class="border-b border-slate-800"><td class="py-2">' + s + '</td><td>' + a.n + '</td><td>' + a.any + '</td><td>' + (a.n ? (a.any / a.n * 100).toFixed(1) : '0.0') + '%</td><td>' + a.inv.toLocaleString() + '円</td><td>' + (a.inv ? (a.ret / a.inv * 100).toFixed(1) : '0.0') + '%</td><td>' + (a.n ? Math.round(bal / a.n).toLocaleString() : '0') + '円</td></tr>'; }).join('');
+        starEl.innerHTML = ['3', '2', '1上', '1下'].map(s => { const a = starAgg[s]; const bal = a.ret - a.inv; const curOnly595 = a.n > 0 && a.cur === a.n; return '<tr class="border-b border-slate-800"><td class="py-2">' + s + '</td><td>' + a.n + '</td><td>' + a.any + '</td><td>' + (a.n ? (a.any / a.n * 100).toFixed(1) : '0.0') + '%</td><td>' + a.inv.toLocaleString() + '円</td><td>' + (curOnly595 ? '—' : (a.inv ? (a.ret / a.inv * 100).toFixed(1) : '0.0') + '%') + '</td><td>' + (curOnly595 ? '—' : (a.n ? Math.round(bal / a.n).toLocaleString() : '0') + '円') + '</td></tr>'; }).join('');
         const starTypeEl = document.getElementById('starTypeStatsRows');
         if (starTypeEl) {
           // v3.413（カレッタ指示）: 平買い100円前提のため金額列を外し、星／券種／的中率／回収率のみ表示。単勝・3連複は払戻データがないため回収率は—
           const moneyRow390 = (s, label, d) => { const inv = d.pts * 100; return '<tr class="border-b border-slate-800"><td class="py-2">' + s + '</td><td>' + label + '</td><td>' + (d.pts ? (d.hits / d.pts * 100).toFixed(1) : '0.0') + '%</td><td>' + (inv ? (d.ret / inv * 100).toFixed(1) : '0.0') + '%</td></tr>'; };
           const liteRow390 = (s, label, d) => '<tr class="border-b border-slate-800 text-slate-400"><td class="py-2">' + s + '</td><td>' + label + '</td><td>' + (d.pts ? (d.hits / d.pts * 100).toFixed(1) : '0.0') + '%</td><td>—</td></tr>';
-          starTypeEl.innerHTML = ['3', '2', '1上', '1下'].map(s => { const ta = starTypeAgg[s]; return moneyRow390(s, '2車単', ta.exa) + moneyRow390(s, '3連単', ta.tri) + liteRow390(s, '3連複', ta.trio) + liteRow390(s, '単勝', ta.win); }).join('');
+          starTypeEl.innerHTML = ['3', '2', '1上', '1下'].map(s => { const ta = starTypeAgg[s]; return moneyRow390(s, '2車単', ta.exa) + moneyRow390(s, '3連単', ta.tri) + liteRow390(s, '3連複（払戻未収録）', ta.trio) + liteRow390(s, 'ワイド（払戻未収録）', ta.wide) + liteRow390(s, '単勝', ta.win); }).join('');
         }
         const starSum = document.getElementById('starStatsSummary');
-        if (starSum) starSum.textContent = '星は買い目の期待度（v3.354・カバーする決着パターンの的中確率の合計）。上の表は2車単+3連単の合算。下の内訳表は星×券種ごと（2車単・3連単は本線+厳選の合算、3連複は専用枠のみ（v3.471以前の生成分は3連単の組合せ＋専用枠）、単勝・3連複は払戻データがないため的中率のみで回収率は—）。期間指定は上の設定と共通。';
+        if (starSum) starSum.textContent = '星は買い目の期待度（カバーする決着パターンの的中確率の合計）。上の表は旧盤面は2車単+3連単の合算、現行盤面（三連複＋ワイド）は三連複＋ワイドの点数と何か当たるRを入れる。ただし三連複・ワイド払戻は未収録のため、現行盤面分は投資額だけ入り回収率・収支は低く出る（内数 ' + ['3','2','1上','1下'].reduce((sum,s)=>sum+starAgg[s].cur,0) + 'R）。下の内訳表は星×券種ごと（単勝・3連複・ワイドは払戻未収録のため的中率のみで回収率は—）。期間指定は上の設定と共通。';
       }
       // 将棋盤（四分割トントン率）: 本線3連単+2車単の合算で、レースごとにトントン以上かを数える
       const shogiEl = document.getElementById('shogiBoardGrid'), shogiSum = document.getElementById('shogiBoardSummary');
       if (shogiEl) {
         const shogiData = eligibleNormal.filter(r => Number(r.payout) > 0 && Number(r.exactaPayout) > 0);
         const shogiCalc = rs => {
-          let n = 0, tt = 0, inv = 0, ret = 0;
+          let n = 0, tt = 0, inv = 0, ret = 0, curN = 0, curAny = 0;
           for (const r of rs) {
             const fin = parseFinish(r), T = r.autoTickets || {};
             const tri = T.trifecta || [], exa = T.exacta || [];
+            if (!tri.length && !exa.length && (trioSets595(r).length + wideSets595(r).length) > 0) { curN++; if (trioHit595(r) || wideHit595(r)) curAny++; continue; }
             const stake = (tri.length + exa.length) * 100; if (!stake) continue;
             const triHit = tri.some(t => (Array.isArray(t) ? t.join('-') : String(t)) === fin.join('-'));
             const exaHit = exa.some(t => Number(t[0]) === fin[0] && Number(t[1]) === fin[1]);
             const back = (triHit ? Number(r.payout) : 0) + (exaHit ? Number(r.exactaPayout) : 0);
             n++; inv += stake; ret += back; if (back >= stake) tt++;
           }
-          return { n, tt, rate: n ? tt / n * 100 : 0, roi: inv ? ret / inv * 100 : 0 };
+          return { n, tt, rate: n ? tt / n * 100 : 0, roi: inv ? ret / inv * 100 : 0, curN, curAny, curRate: curN ? curAny / curN * 100 : 0 };
         };
         const __tierCache = new Map();
         const shogiTierOf = r => { if (!__tierCache.has(r)) { try { __tierCache.set(r, chaosTierOf(analyzeRace(r)).tier); } catch (e) { __tierCache.set(r, null); } } return __tierCache.get(r); };
         const shogiCells = [{ label: '全体', rs: shogiData }, { label: '超堅 🦥', rs: shogiData.filter(r => shogiTierOf(r) === -1) }, { label: 'T0 🐕', rs: shogiData.filter(r => shogiTierOf(r) === 0) }, { label: 'T1 🐈', rs: shogiData.filter(r => shogiTierOf(r) === 1) }, { label: 'T2 🐒', rs: shogiData.filter(r => shogiTierOf(r) === 2) }, { label: 'T3 🐦', rs: shogiData.filter(r => shogiTierOf(r) === 3) }];
         const shogiAll = shogiCalc(shogiData);
-        if (shogiSum) shogiSum.textContent = '本線合算 回収率 ' + shogiAll.roi.toFixed(1) + '% ／ トントン率 ' + shogiAll.rate.toFixed(1) + '%（' + shogiAll.tt + '/' + shogiAll.n + 'R）';
-        shogiEl.innerHTML = shogiCells.map(c => { const v = shogiCalc(c.rs); return '<div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5 text-center"><div class="text-[11px] text-slate-400">' + c.label + '</div><div class="text-lg font-extrabold text-amber-200">' + (v.n ? v.rate.toFixed(1) + '%' : '--') + '</div><div class="text-[11px] text-slate-400">トントン以上 ' + v.tt + '/' + v.n + 'R</div></div>'; }).join('');
+        if (shogiSum) shogiSum.textContent = '旧盤面 本線合算 回収率 ' + shogiAll.roi.toFixed(1) + '% ／ トントン率 ' + shogiAll.rate.toFixed(1) + '%（' + shogiAll.tt + '/' + shogiAll.n + 'R）。現行盤面（三連複＋ワイド）' + shogiAll.curN + 'Rは三連複・ワイド払戻未収録のためトントン判定に入れず、何か当たる率 ' + shogiAll.curRate.toFixed(1) + '%（' + shogiAll.curAny + '/' + shogiAll.curN + 'R）を各マスに併記。';
+        shogiEl.innerHTML = shogiCells.map(c => { const v = shogiCalc(c.rs); return '<div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5 text-center"><div class="text-[11px] text-slate-400">' + c.label + '</div><div class="text-lg font-extrabold text-amber-200">' + (v.n ? v.rate.toFixed(1) + '%' : '--') + '</div><div class="text-[11px] text-slate-400">トントン以上 ' + v.tt + '/' + v.n + 'R</div>' + (v.curN ? '<div class="text-[11px] text-cyan-200">現行 何か当たる ' + v.curRate.toFixed(1) + '% ' + v.curAny + '/' + v.curN + 'R</div>' : '') + '</div>'; }).join('');
       }
       const ruleIds=['L1','L2','L3','L4','L5','L6','R1','V1','V2','V3','V4','V5','Q1','Q2','Q3','H1','H2'];
       const ruleLabels={L1:'洛書L1',L2:'洛書L2',L3:'洛書L3',L4:'洛書L4',L5:'洛書L5',L6:'洛書L6',R1:'回転R1',V1:'縦1',V2:'縦2',V3:'縦3',V4:'縦4',V5:'縦5',Q1:'並び宮Q1',Q2:'並び宮Q2',Q3:'並び宮Q3',H1:'河図H1',H2:'河図H2'};
@@ -17320,15 +17328,18 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
         const ret=data.filter(hitOf).reduce((s,r)=>s+Number(r[payoutKey]),0);
         return {n:data.length,rate:data.length?hits/data.length*100:0,roi:inv?ret/inv*100:0};
       };
+      const venueRate595=(rs,ticketsOf,hitOf)=>{const data=rs.filter(r=>ticketsOf(r)>0);const hits=data.filter(hitOf).length;return{n:data.length,rate:data.length?hits/data.length*100:0};};
       const venueRows=Object.entries(byVenue).map(([v,rs])=>({
         v,n:rs.length,
+        trio:venueRate595(rs,r=>trioSets595(r).length,trioHit595),
+        wide:venueRate595(rs,r=>wideSets595(r).length,wideHit595),
         ex:venueCalc(rs,'exactaPayout',r=>(r.autoTickets.exacta||[]).length,r=>r.autoTickets.exacta.some(t=>{const p=Array.isArray(t)?t.map(Number):String(t).split('-').map(Number);return p[0]===parseFinish(r)[0]&&p[1]===parseFinish(r)[1];})),
         tri:venueCalc(rs,'payout',r=>(r.autoTickets.trifecta||[]).length,r=>r.autoTickets.trifecta.some(t=>(Array.isArray(t)?t.join('-'):String(t))===parseFinish(r).join('-')))
       })).sort((a,b)=>b.n-a.n);
       const vTarget=document.getElementById('venueStatsRows');
-      if(vTarget)vTarget.innerHTML=venueRows.map(x=>'<tr class="border-b border-slate-800"><td class="py-2">'+x.v+'</td><td>'+x.n+'</td><td>'+x.ex.rate.toFixed(2)+'%</td><td>'+x.ex.roi.toFixed(2)+'%</td><td>'+x.tri.rate.toFixed(2)+'%</td><td>'+x.tri.roi.toFixed(2)+'%</td></tr>').join('');
+      if(vTarget)vTarget.innerHTML=venueRows.map(x=>'<tr class="border-b border-slate-800"><td class="py-2">'+x.v+'</td><td>'+x.n+'</td><td>'+x.ex.rate.toFixed(2)+'%</td><td>'+x.ex.roi.toFixed(2)+'%</td><td>'+x.tri.rate.toFixed(2)+'%</td><td>'+x.tri.roi.toFixed(2)+'%</td><td>'+(x.trio.n?x.trio.rate.toFixed(2)+'%':'—')+'</td><td>'+(x.wide.n?x.wide.rate.toFixed(2)+'%':'—')+'</td></tr>').join('');
       const vSummary=document.getElementById('venueStatsSummary');
-      if(vSummary)vSummary.textContent='期間指定の対象レースを会場ごとに集計（自動買い目全体・1点100円）。会場はレース名から判定。';
+      if(vSummary)vSummary.textContent='期間指定の対象レースを会場ごとに集計（自動買い目全体・1点100円）。会場はレース名から判定。3連複・ワイドは払戻未収録のため的中率のみ（回収率は—）。';
       const selTarget=document.getElementById('selectStatsRows');
       if(selTarget){
         const selTicketsOf=(r,kind)=>{ const saved=r.autoTickets[kind]; if(Array.isArray(saved)) return saved; try { const res=analyzeRace(r); return kind==='selectExacta'?buildSelectExacta(res):buildSelectTrifecta(res); } catch(e) { return []; } };
@@ -17983,8 +17994,8 @@ if (!res.isGirlsRace && Array.isArray(trioSpecial282)) {
     })();
 
 
-    const APP_RELEASE_VERSION = '3.594-20270102';
-    const APP_RELEASE_LABEL = '更新版 v3.594';
+    const APP_RELEASE_VERSION = '3.595-20270102';
+    const APP_RELEASE_LABEL = '更新版 v3.595';
     function initUpdateBadge() {
       const badge = document.getElementById('appUpdateBadge');
       if (!badge) return;
